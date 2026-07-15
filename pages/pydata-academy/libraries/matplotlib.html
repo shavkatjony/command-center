@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Matplotlib — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <div class="flex items-center gap-2 mb-2 flex-wrap">
+          <span class="pill tier-tier-1">Tier 1 — Core</span>
+          <span class="pill pill-mid">Depth: Mid → Deep</span>
+          <span class="pill pill-muted">⏱ Learn 1–2 weeks · Confidence 3–4 weeks</span>
+          <span class="pill pill-muted">Direct + engine under Seaborn</span>
+        </div>
+        <h1 class="section-title">Matplotlib — figures, axes, full control</h1>
+        <p class="section-sub">The low-level plotting engine. Learn this first; Seaborn and pandas plotting are shortcuts on top.</p>
+
+        <div class="tabbar mt-4">
+          <div class="tabbtn active" data-tab="overview">Overview</div>
+          <div class="tabbtn" data-tab="lessons">Lessons</div>
+          <div class="tabbtn" data-tab="charts">Chart chooser</div>
+          <div class="tabbtn" data-tab="practice">Practice</div>
+          <div class="tabbtn" data-tab="guide">Deep / Mid / Pass guide</div>
+        </div>
+
+        <section data-pane="overview">
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <h3>What problem does it solve?</h3>
+              <p class="text-sm mt-2">Visualization is a thinking tool, not decoration. Matplotlib gives you complete control over what appears on a figure: axes, ticks, labels, colors, legends, layout, export. Almost every other plotting library in Python either uses Matplotlib or competes with it.</p>
+            </div>
+            <div class="card">
+              <h3>The mental model: Figure → Axes</h3>
+              <p class="text-sm mt-2">A <b>Figure</b> is the canvas. An <b>Axes</b> is one plotting area on that canvas. A figure has 1+ axes. Always use the explicit <code>fig, ax = plt.subplots()</code> API — never the implicit <code>plt.plot()</code> magic except for one-liners.</p>
+            </div>
+          </div>
+          <div class="lesson-block mt-3"><b>Big idea.</b> Don't think "draw a line." Think: "create a figure with one axes, draw a line on that axes, label it, then save the figure." Once you internalize this, every other plot becomes a pattern.</div>
+        </section>
+
+        <section data-pane="lessons" hidden>
+
+          <article class="card mt-3">
+            <h3>1. Figure vs Axes — the explicit API</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~30 min</span>
+            <pre><code class="language-python">import numpy as np, matplotlib.pyplot as plt
+
+x = np.linspace(0, 2*np.pi, 200)
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.plot(x, np.sin(x), label="sin")
+ax.plot(x, np.cos(x), label="cos", linestyle="--")
+ax.set(xlabel="x (rad)", ylabel="value", title="Sine and cosine")
+ax.legend(frameon=False)
+fig.tight_layout()
+fig.savefig("reports/sin_cos.png", dpi=200, bbox_inches="tight")</code></pre>
+            <div class="lesson-block bad mt-2"><b>Common mistake.</b> Using <code>plt.title()</code>, <code>plt.xlabel()</code>, etc. instead of methods on <code>ax</code>. The "stateful" pyplot API is fine for quick exploration but breaks down with multiple subplots.</div>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> One pattern for everything: <code>fig, ax = plt.subplots(...)</code> → draw on <code>ax</code> → <code>fig.savefig(...)</code>.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>2. Subplots and layout</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~35 min</span>
+            <pre><code class="language-python">fig, axes = plt.subplots(2, 2, figsize=(9, 7), sharex=True)
+axes[0, 0].hist(rng.normal(size=1000), bins=30)
+axes[0, 1].scatter(x, np.sin(x), s=6)
+axes[1, 0].bar(["a","b","c"], [3, 5, 2])
+axes[1, 1].plot(x, np.cumsum(rng.normal(size=x.size)))
+for ax, title in zip(axes.ravel(), ["hist","scatter","bar","walk"]):
+    ax.set_title(title)
+fig.suptitle("Four-panel report figure", fontsize=14, fontweight="bold")
+fig.tight_layout()</code></pre>
+            <div class="lesson-block warn mt-2"><b>Layout tip.</b> Reach for <code>constrained_layout=True</code> or <code>fig.tight_layout()</code> before fiddling with <code>subplots_adjust</code>. Use <code>GridSpec</code> for non-uniform layouts.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>3. The chart vocabulary</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~40 min</span>
+            <pre><code class="language-python">ax.plot(x, y)            # continuous trend over an ordered x
+ax.scatter(x, y, s=size, c=color)   # relationship between two variables
+ax.bar(categories, values)          # totals across discrete groups
+ax.hist(values, bins=30)            # distribution of one variable
+ax.boxplot([a, b, c])               # spread + outliers across groups
+ax.errorbar(x, y, yerr=se)          # uncertainty
+ax.fill_between(x, lower, upper, alpha=.2)  # bands</code></pre>
+            <div class="lesson-block mt-2"><b>Rule.</b> Choose the chart from the <i>question</i>, not the dataset. "How does X change over time?" → line. "Are A and B correlated?" → scatter. "Is the distribution skewed?" → histogram.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>4. Annotation and storytelling</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~25 min</span>
+            <pre><code class="language-python">ax.annotate("peak", xy=(x_peak, y_peak),
+            xytext=(x_peak + 0.5, y_peak + 0.3),
+            arrowprops=dict(arrowstyle="-&gt;"))
+ax.axvline(x_event, color="gray", linestyle=":")
+ax.text(0.02, 0.95, "n = 1,200", transform=ax.transAxes, fontsize=9)</code></pre>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> Every chart should answer one question in its title. "Sales by month" is a label. "Sales fell 12% after April" is a chart.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>5. Style, color, and accessibility</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~20 min</span>
+            <pre><code class="language-python">plt.style.use("seaborn-v0_8-whitegrid")
+plt.rcParams.update({
+    "figure.dpi": 110,
+    "axes.spines.top": False,
+    "axes.spines.right": False,
+    "font.family": "Inter",
+})
+# Use a colormap, not random colors
+ax.scatter(x, y, c=group, cmap="viridis")</code></pre>
+            <div class="lesson-block warn mt-2"><b>Color rules.</b> Use <code>viridis</code> or <code>cividis</code> for sequential data. Use diverging maps (<code>RdBu</code>) only when zero is meaningful. Avoid red/green pairs (color-blind unsafe).</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>6. Exporting like a professional</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~15 min</span>
+            <pre><code class="language-python">fig.savefig("fig.png", dpi=300, bbox_inches="tight")  # for slides/web
+fig.savefig("fig.pdf", bbox_inches="tight")           # for papers (vector)
+fig.savefig("fig.svg")                                # for the web</code></pre>
+            <div class="lesson-block bad mt-2"><b>Common mistake.</b> Screenshotting a Jupyter cell instead of <code>savefig</code>. Always export programmatically.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>7. When to choose Matplotlib vs Seaborn vs pandas plotting</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~15 min</span>
+            <table class="tab mt-2">
+              <tr><th>Need</th><th>Reach for</th></tr>
+              <tr><td>Quick look at a column</td><td>pandas <code>df["x"].hist()</code></td></tr>
+              <tr><td>Statistical chart with grouping/coloring</td><td>Seaborn</td></tr>
+              <tr><td>Custom multi-panel report figure</td><td>Matplotlib explicit API</td></tr>
+              <tr><td>Publication-quality, exact control</td><td>Matplotlib</td></tr>
+              <tr><td>Interactive web dashboards</td><td>Plotly / Bokeh (out of scope)</td></tr>
+            </table>
+          </article>
+
+        </section>
+
+        <section data-pane="charts" hidden>
+          <div class="card mt-3">
+            <h3>Chart chooser cheat sheet</h3>
+            <table class="tab mt-2">
+              <tr><th>Question</th><th>Chart</th><th>Notes</th></tr>
+              <tr><td>How does y change over an ordered x?</td><td>Line</td><td>Don't connect categorical points.</td></tr>
+              <tr><td>Are x and y related?</td><td>Scatter</td><td>Add a regression line if you'll claim a trend.</td></tr>
+              <tr><td>Compare a value across groups?</td><td>Bar</td><td>Sort bars by value. Start y-axis at 0.</td></tr>
+              <tr><td>Shape of one variable?</td><td>Histogram / KDE</td><td>Try a few bin counts before trusting the shape.</td></tr>
+              <tr><td>Spread + outliers across groups?</td><td>Box / violin</td><td>Box for compactness, violin for shape.</td></tr>
+              <tr><td>Correlation matrix?</td><td>Heatmap</td><td>Diverging colormap, annotate values, mask upper triangle.</td></tr>
+              <tr><td>Composition over time?</td><td>Stacked area</td><td>Only if parts sum to a meaningful whole.</td></tr>
+            </table>
+          </div>
+        </section>
+
+        <section data-pane="practice" hidden>
+          <div class="card mt-3">
+            <h3>Drills</h3>
+            <ol class="list-decimal pl-5 text-sm mt-2 space-y-1">
+              <li>Plot sine and cosine on one axes; label, legend, title; save to PNG at 300 dpi.</li>
+              <li>Two-panel figure: left = histogram of fares, right = boxplot by class. Share y-axis only where it helps.</li>
+              <li>Take a pandas <code>groupby</code> result and bar-chart it, sorted descending.</li>
+              <li>Annotate the maximum point of a noisy series with an arrow + label.</li>
+              <li>Add a 95% confidence band around a fitted line using <code>fill_between</code>.</li>
+              <li>Convert a chart to grayscale-friendly by changing colors to linestyles + markers.</li>
+              <li>Build a 2×2 dashboard figure for the Titanic dataset (survival by class, age dist, fare dist, embark counts).</li>
+            </ol>
+          </div>
+          <details class="collapsible mt-3">
+            <summary>Interview classics</summary>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>Difference between <code>plt.plot</code> and <code>ax.plot</code>?</li>
+              <li>What does <code>tight_layout</code> do, and why isn't it always enough?</li>
+              <li>How would you make a chart safe for color-blind readers?</li>
+              <li>You have 50 lines on one axes — how do you make it readable?</li>
+            </ul>
+          </details>
+        </section>
+
+        <section data-pane="guide" hidden>
+          <div class="grid-cards mt-3">
+            <div class="card"><span class="pill pill-pass">Pass</span><p class="text-sm mt-2">You can produce a labelled line chart and a histogram with the explicit API.</p></div>
+            <div class="card"><span class="pill pill-mid">Mid</span><p class="text-sm mt-2">You build multi-panel figures, annotate, style, and export reliably.</p></div>
+            <div class="card"><span class="pill pill-deep">Deep</span><p class="text-sm mt-2">You design charts deliberately, control every visual encoding, customize <code>rcParams</code>, and rebuild a Seaborn chart in pure Matplotlib if needed.</p></div>
+          </div>
+        </section>
+
+        <div class="h-rule"></div>
+        <div class="card flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h3>Mark complete</h3>
+            <p class="text-sm" style="color:var(--muted)">When you can build a 4-panel report figure from scratch without copy-paste, you're ready for Seaborn.</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="px-3 py-1.5 rounded-lg text-white font-semibold" style="background:var(--accent)"
+                    onclick="PDA.toggleDone('matplotlib')">Toggle done ✓</button>
+            <a class="px-3 py-1.5 rounded-lg border" style="border-color:var(--border)" href="seaborn.html">Next: Seaborn →</a>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "matplotlib", crumbs: [
+      {label:"Home", href:"../index.html"},{label:"Libraries"},{label:"Matplotlib"}]});
+    document.querySelectorAll(".tabbtn").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.tab;
+      document.querySelectorAll(".tabbtn").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-pane]").forEach(p => p.hidden = (p.dataset.pane !== k));
+    }));
+  </script>
+</body>
+</html>

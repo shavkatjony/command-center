@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>PyData Academy — Python Data Science, Taught Seriously</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="A university-grade learning platform for Python data science: NumPy, pandas, Matplotlib, Seaborn, scikit-learn, SciPy, statsmodels, and specializations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+
+      <section class="hero">
+        <div class="main-content">
+          <span class="pill mb-3">A serious curriculum, not a tutorial dump</span>
+          <h1 class="text-4xl md:text-5xl font-bold tracking-tight" style="letter-spacing:-.02em">
+            Become a real Python <span style="color:var(--accent)">data scientist</span> —
+            from arrays to production pipelines.
+          </h1>
+          <p class="mt-4 text-lg" style="color:var(--muted); max-width: 70ch">
+            Eight libraries. One coherent system. PyData Academy teaches you how to <i>think</i> in data —
+            arrays, dataframes, charts, statistics, and machine learning — in the order working professionals
+            actually learn them, with realistic time estimates, depth labels, and capstone projects.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <a class="px-4 py-2 rounded-lg font-semibold text-white" style="background:var(--accent)" href="foundations.html">Start here →</a>
+            <a class="px-4 py-2 rounded-lg border font-semibold" style="border-color:var(--border)" href="curriculum.html">View full curriculum</a>
+            <a class="px-4 py-2 rounded-lg border" style="border-color:var(--border)" href="pages/lab.html">Open practice lab</a>
+          </div>
+
+          <div class="mt-8 grid-cards">
+            <div class="card">
+              <div class="text-xs uppercase tracking-wide" style="color:var(--muted)">Tier 1 — Core</div>
+              <div class="font-semibold mt-1">NumPy · pandas · Matplotlib · Seaborn · scikit-learn</div>
+              <p class="text-sm mt-2" style="color:var(--muted)">The five libraries every data scientist must master. Roughly <b>3–5 months</b> to deep proficiency.</p>
+            </div>
+            <div class="card">
+              <div class="text-xs uppercase tracking-wide" style="color:var(--muted)">Tier 2 — Critical Support</div>
+              <div class="font-semibold mt-1">SciPy · statsmodels</div>
+              <p class="text-sm mt-2" style="color:var(--muted)">Adds rigor: distributions, hypothesis tests, inference, diagnostics. <b>4–8 weeks</b>.</p>
+            </div>
+            <div class="card">
+              <div class="text-xs uppercase tracking-wide" style="color:var(--muted)">Tier 3 — Specializations</div>
+              <div class="font-semibold mt-1">PyTorch · TensorFlow · Dask · PySpark · NLP · CV · Scraping</div>
+              <p class="text-sm mt-2" style="color:var(--muted)">Pick one path after Tiers 1 & 2. Depth varies by direction.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <main class="main-content">
+
+        <!-- Roadmap -->
+        <section>
+          <h2 class="section-title">The recommended order — and why it matters</h2>
+          <p class="section-sub">Skipping ahead causes 80% of beginner confusion. Each step is a prerequisite, not a preference.</p>
+          <ol id="roadmap" class="mt-5 grid-cards"></ol>
+        </section>
+
+        <div class="h-rule"></div>
+
+        <!-- Library cards -->
+        <section>
+          <h2 class="section-title">The library system</h2>
+          <p class="section-sub">Each library has a specific role in the workflow. Click in for the deep page.</p>
+          <div id="libcards" class="mt-5 grid-cards"></div>
+        </section>
+
+        <div class="h-rule"></div>
+
+        <!-- Path selector -->
+        <section>
+          <h2 class="section-title">Pick a learning path</h2>
+          <p class="section-sub">All paths share Tiers 1 & 2 — the difference is the specialization at the end.</p>
+          <div class="grid-cards mt-5">
+            <div class="card">
+              <h3>Analytics / BI</h3>
+              <p class="text-sm" style="color:var(--muted)">pandas-heavy, visualization-heavy, light ML. Add statsmodels for inference.</p>
+              <p class="text-sm mt-2"><b>Depth:</b> Deep pandas, Deep Matplotlib, Mid sklearn, Deep statsmodels.</p>
+              <p class="text-sm"><b>Time:</b> ~4 months.</p>
+            </div>
+            <div class="card">
+              <h3>Machine Learning Engineer</h3>
+              <p class="text-sm" style="color:var(--muted)">Pipelines, model selection, deployment. Tier 3: PyTorch or TensorFlow.</p>
+              <p class="text-sm mt-2"><b>Depth:</b> Deep numpy/pandas, Deep sklearn, Deep PyTorch.</p>
+              <p class="text-sm"><b>Time:</b> ~7–9 months.</p>
+            </div>
+            <div class="card">
+              <h3>Research / Scientific computing</h3>
+              <p class="text-sm" style="color:var(--muted)">Heavy SciPy + statsmodels; modeling for understanding, not just prediction.</p>
+              <p class="text-sm mt-2"><b>Depth:</b> Deep numpy/scipy/statsmodels, Mid sklearn.</p>
+              <p class="text-sm"><b>Time:</b> ~6 months.</p>
+            </div>
+            <div class="card">
+              <h3>Data Engineer leaning analyst</h3>
+              <p class="text-sm" style="color:var(--muted)">pandas + SQL + Dask/PySpark for scale. Visualization secondary.</p>
+              <p class="text-sm mt-2"><b>Depth:</b> Deep pandas, Mid sklearn, Mid Dask/PySpark.</p>
+              <p class="text-sm"><b>Time:</b> ~6 months.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="h-rule"></div>
+
+        <!-- Setup + datasets + ideas -->
+        <section class="grid-2">
+          <div class="card">
+            <h3>Recommended setup</h3>
+            <ol class="list-decimal pl-5 mt-2 text-sm space-y-1">
+              <li>Python 3.11+ from <code>python.org</code> or <code>uv</code> / <code>pyenv</code>.</li>
+              <li>Create a project venv: <code>python -m venv .venv &amp;&amp; source .venv/bin/activate</code>.</li>
+              <li>Install core: <code>pip install numpy pandas matplotlib seaborn scikit-learn scipy statsmodels jupyterlab</code>.</li>
+              <li>Use <b>JupyterLab</b> for exploration, a real IDE (VS Code / PyCharm) for projects.</li>
+              <li>Keep one repo per topic; commit often; never edit notebooks for production code.</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h3>Recurring datasets</h3>
+            <p class="text-sm" style="color:var(--muted)">We reuse a small, fixed set so concepts compound across libraries.</p>
+            <ul id="datasets" class="mt-2 text-sm space-y-1"></ul>
+          </div>
+        </section>
+
+        <div class="h-rule"></div>
+
+        <section>
+          <h2 class="section-title">Eight ideas to internalize</h2>
+          <p class="section-sub">If you only remember eight things from this course, remember these.</p>
+          <ul id="bigideas" class="mt-5 grid-cards"></ul>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "home", crumbs: [{label: "Home"}] });
+
+    // Roadmap
+    const rm = document.getElementById("roadmap");
+    rm.innerHTML = PYDATA.order.map(o => `
+      <li class="card">
+        <div class="flex items-center justify-between mb-1">
+          <span class="pill pill-muted">Step ${o.step}</span>
+          <span class="text-xs" style="color:var(--muted)">${o.id}</span>
+        </div>
+        <div class="font-semibold">${o.label}</div>
+        <p class="text-sm mt-1" style="color:var(--muted)">${o.why}</p>
+      </li>`).join("");
+
+    // Library cards
+    const lc = document.getElementById("libcards");
+    lc.innerHTML = PYDATA.libraries.filter(l => l.tier !== "tier-3").map(l => `
+      <a class="card block" href="libraries/${l.id}.html">
+        <div class="flex items-center justify-between">
+          <span class="pill tier-${l.tier}">${l.tier === 'tier-1' ? 'Core' : 'Critical Support'}</span>
+          <span class="pill ${l.depth.startsWith('Deep')?'pill-deep':'pill-mid'}">${l.depth}</span>
+        </div>
+        <div class="font-semibold mt-2">${l.name}</div>
+        <p class="text-sm mt-1" style="color:var(--muted)">${l.role}</p>
+        <div class="text-xs mt-2" style="color:var(--muted)">⏱ Learn ${l.time} · Confident ${l.confidence}</div>
+      </a>`).join("");
+
+    // Datasets
+    document.getElementById("datasets").innerHTML = PYDATA.datasets.map(d =>
+      `<li><b>${d.name}</b> — <span style="color:var(--muted)">${d.use}</span></li>`).join("");
+
+    // Big ideas
+    document.getElementById("bigideas").innerHTML = PYDATA.bigIdeas.map((b,i) => `
+      <li class="card">
+        <div class="text-xs uppercase tracking-wide" style="color:var(--muted)">Idea ${i+1}</div>
+        <p class="mt-1">${b}</p>
+      </li>`).join("");
+  </script>
+</body>
+</html>

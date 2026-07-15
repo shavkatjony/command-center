@@ -1,0 +1,13 @@
+# ============================================================================
+#  PRIVATE — never upload these to GitHub
+# ============================================================================
+# Everything in pages/private/ (your Islamic pages, the essay, private.js).
+# Because this folder is ignored, `git add .` can NEVER stage it by accident.
+pages/private/
+
+# ============================================================================
+#  Local junk
+# ============================================================================
+.DS_Store
+*.log
+Thumbs.db

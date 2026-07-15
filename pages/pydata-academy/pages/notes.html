@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Smart Notes — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+  <style>
+    .note-card { border: 1px solid var(--border); border-radius: 12px; padding: .9rem 1rem; background: var(--bg-card); }
+    .note-card.must  { border-left: 4px solid #f59e0b; }
+    .note-card.rule  { border-left: 4px solid #6366f1; }
+    .note-card.code  { border-left: 4px solid #22c55e; }
+    .note-meta { font-size: .72rem; color: var(--muted); }
+    .tag { font-size: .68rem; padding: .1rem .4rem; border-radius: 999px; background: var(--bg-soft);
+           color: var(--muted); border: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <h1 class="section-title">Smart notes</h1>
+        <p class="section-sub">Auto-generated "must remember" cards from every lesson, plus your own editable notes. Tagged, searchable, and exportable.</p>
+
+        <div class="tabbar mt-4">
+          <div class="tabbtn active" data-tab="auto">Auto-generated</div>
+          <div class="tabbtn" data-tab="mine">My notes</div>
+          <div class="tabbtn" data-tab="cards">Formula / syntax cards</div>
+          <div class="tabbtn" data-tab="export">Export</div>
+        </div>
+
+        <!-- Auto -->
+        <section data-pane="auto">
+          <div class="card mt-3">
+            <div class="flex flex-wrap gap-2 items-center">
+              <input id="auto-search" placeholder="Search notes…" class="px-3 py-2 rounded-md border w-full md:w-1/2"
+                     style="border-color:var(--border); background:var(--bg-soft); color:var(--text)" />
+              <div id="filters" class="flex flex-wrap gap-1"></div>
+            </div>
+          </div>
+          <div id="auto-list" class="grid-cards mt-3"></div>
+        </section>
+
+        <!-- My notes -->
+        <section data-pane="mine" hidden>
+          <div class="card mt-3">
+            <h3>Add a note</h3>
+            <div class="grid-2 mt-2">
+              <input id="my-title" placeholder="Title" class="px-3 py-2 rounded-md border" style="border-color:var(--border); background:var(--bg-soft); color:var(--text)"/>
+              <input id="my-tags" placeholder="Tags (comma-separated): pandas, groupby, must" class="px-3 py-2 rounded-md border" style="border-color:var(--border); background:var(--bg-soft); color:var(--text)"/>
+            </div>
+            <textarea id="my-body" rows="5" placeholder="Write the note. Markdown-ish: leading **bold**, `code`, bullets with -." class="mt-2 w-full px-3 py-2 rounded-md border" style="border-color:var(--border); background:var(--bg-soft); color:var(--text); font-family: 'JetBrains Mono', monospace; font-size:.9rem"></textarea>
+            <div class="flex gap-2 mt-2">
+              <button id="my-add" class="px-3 py-1.5 rounded-lg text-white font-semibold" style="background:var(--accent)">Add note</button>
+              <button id="my-clear" class="px-3 py-1.5 rounded-lg border" style="border-color:var(--border)">Clear all</button>
+            </div>
+          </div>
+          <div id="mine-list" class="mt-3 grid-cards"></div>
+        </section>
+
+        <!-- Formula / syntax cards -->
+        <section data-pane="cards" hidden>
+          <div id="syntax" class="grid-cards mt-3"></div>
+        </section>
+
+        <!-- Export -->
+        <section data-pane="export" hidden>
+          <div class="card mt-3">
+            <h3>Export</h3>
+            <p class="text-sm" style="color:var(--muted)">Download all your notes (auto + personal) as Markdown. You can paste it into Obsidian, Notion, or print to PDF.</p>
+            <div class="flex gap-2 mt-3">
+              <button id="export-md" class="px-3 py-1.5 rounded-lg text-white font-semibold" style="background:var(--accent)">⬇ Export Markdown</button>
+              <button id="export-print" class="px-3 py-1.5 rounded-lg border" style="border-color:var(--border)">🖨 Print as PDF</button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "notes", crumbs: [
+      {label:"Home", href:"../index.html"},{label:"Smart notes"}]});
+    document.querySelectorAll(".tabbtn").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.tab;
+      document.querySelectorAll(".tabbtn").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-pane]").forEach(p => p.hidden = (p.dataset.pane !== k));
+    }));
+
+    // ---- Auto notes ----
+    const AUTO = [
+      { kind:"must", lib:"foundations", title:"Workflow layers", body:"Raw → clean → transform → explore → visualize → statistics → model → evaluate → communicate. Always know which layer you're in." },
+      { kind:"rule", lib:"numpy", title:"Vectorize before anything else", body:"Any for-loop over array elements is suspect. Search for a NumPy/pandas equivalent first." },
+      { kind:"rule", lib:"numpy", title:"Broadcasting rule", body:"Aligned from the right, every dimension must be equal or 1. Size-1 dims are virtually stretched — no copy." },
+      { kind:"must", lib:"numpy", title:"View vs copy", body:"Basic slicing returns a view; boolean and fancy indexing return a copy. Mutating a view changes the original." },
+      { kind:"code", lib:"numpy", title:"Modern RNG", body:"`rng = np.random.default_rng(seed)` then `rng.normal(...)`. Don't use the legacy `np.random.seed`." },
+      { kind:"rule", lib:"pandas", title:"DataFrame = dict of Series with shared index", body:"Indexes drive arithmetic, joins, grouping, and reshaping. They are not just row numbers." },
+      { kind:"must", lib:"pandas", title:"Sanity-check every join", body:"Compare `len(left)` vs `len(result)`. A surprise increase = duplicate keys; a drop = missing keys." },
+      { kind:"code", lib:"pandas", title:"Method chain", body:"`df.assign(...).query(...).groupby(...).agg(...)` — readable, no intermediate variables, lint-friendly." },
+      { kind:"rule", lib:"pandas", title:"Tidy before pivoting", body:"Default to long form (one observation per row). Pivot only at the last step before display." },
+      { kind:"rule", lib:"matplotlib", title:"Use the explicit API", body:"Always `fig, ax = plt.subplots()`. Avoid stateful `plt.title()` / `plt.xlabel()`." },
+      { kind:"must", lib:"matplotlib", title:"One question per chart", body:"The title should answer it. 'Sales fell 12% after April' beats 'Sales by month'." },
+      { kind:"rule", lib:"seaborn", title:"Tidy data is required", body:"Seaborn maps column names to x/y/hue/size/style/col/row. Get the shape right and the chart is one line." },
+      { kind:"must", lib:"sklearn", title:"Pipeline prevents leakage", body:"Fit preprocessing on training data only. A `Pipeline` makes that automatic across CV and test." },
+      { kind:"rule", lib:"sklearn", title:"Test set is sacred", body:"Touch it once, at the end. CV scores after tuning are biased upward." },
+      { kind:"must", lib:"sklearn", title:"Imbalanced class metric", body:"Accuracy is meaningless on 99/1 splits. Use PR-AUC, F1, or balanced accuracy." },
+      { kind:"rule", lib:"sklearn", title:"Five leakage types", body:"Preprocessing, target, time, group, tuning. Audit every project against all five." },
+      { kind:"must", lib:"scipy", title:"Pick the test from the question", body:"Two means → t-test or Mann-Whitney. Categorical association → chi-square. 3+ groups → ANOVA or Kruskal." },
+      { kind:"rule", lib:"scipy", title:"Always report effect size + CI", body:"p-value alone is not evidence. Bootstrap when no closed-form CI exists." },
+      { kind:"rule", lib:"statsmodels", title:"Coefficient interpretation", body:'"For each one-unit increase in x, holding others fixed, y changes by β." Always include "holding others fixed."' },
+      { kind:"must", lib:"statsmodels", title:"Robust SEs when residuals look heteroskedastic", body:"Use `cov_type='HC3'`. Use cluster-robust when observations cluster (multiple rows per firm/user)." },
+      { kind:"must", lib:"statsmodels", title:"p-value without assumptions = not evidence", body:"Always check linearity, homoskedasticity, normality of residuals (small n), VIF, and independence." },
+    ];
+
+    function renderAuto(filterLib, q) {
+      const list = AUTO.filter(n =>
+        (!filterLib || n.lib === filterLib) &&
+        (!q || (n.title+n.body+n.lib).toLowerCase().includes(q.toLowerCase()))
+      );
+      document.getElementById("auto-list").innerHTML = list.map(n => `
+        <div class="note-card ${n.kind}">
+          <div class="flex items-center justify-between">
+            <span class="tag">${n.lib}</span>
+            <span class="tag">${n.kind === "must" ? "Must remember" : n.kind === "rule" ? "Rule" : "Code pattern"}</span>
+          </div>
+          <div class="font-semibold mt-1">${n.title}</div>
+          <p class="text-sm mt-1" style="color:var(--muted)">${n.body}</p>
+        </div>`).join("");
+    }
+    function renderFilters() {
+      const libs = [...new Set(AUTO.map(n => n.lib))];
+      const f = document.getElementById("filters");
+      f.innerHTML = `<span class="tag" data-f="" style="cursor:pointer">all</span>` +
+        libs.map(l => `<span class="tag" data-f="${l}" style="cursor:pointer">${l}</span>`).join("");
+      f.querySelectorAll("[data-f]").forEach(s => s.addEventListener("click", () =>
+        renderAuto(s.dataset.f, document.getElementById("auto-search").value)));
+    }
+    document.getElementById("auto-search").addEventListener("input", e => renderAuto("", e.target.value));
+    renderFilters(); renderAuto("", "");
+
+    // ---- My notes (localStorage) ----
+    function loadMine() { try { return JSON.parse(localStorage.getItem("pda-mynotes")||"[]"); } catch { return []; } }
+    function saveMine(x) { localStorage.setItem("pda-mynotes", JSON.stringify(x)); }
+    function renderMine() {
+      const items = loadMine();
+      document.getElementById("mine-list").innerHTML = items.length
+        ? items.map((n, i) => `
+          <div class="note-card">
+            <div class="flex items-center justify-between">
+              <span class="font-semibold">${escape(n.title)}</span>
+              <button onclick="delMine(${i})" class="text-sm" style="color:var(--muted)">×</button>
+            </div>
+            <div class="flex flex-wrap gap-1 mt-1">${(n.tags||[]).map(t=>`<span class="tag">${escape(t)}</span>`).join("")}</div>
+            <pre class="mt-2 text-sm" style="white-space:pre-wrap; font-family:inherit">${escape(n.body)}</pre>
+            <div class="note-meta mt-2">${new Date(n.t).toLocaleString()}</div>
+          </div>`).join("")
+        : `<p class="text-sm" style="color:var(--muted)">No personal notes yet.</p>`;
+    }
+    function escape(s) { return (s||"").replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+    window.delMine = (i) => { const x = loadMine(); x.splice(i,1); saveMine(x); renderMine(); };
+    document.getElementById("my-add").addEventListener("click", () => {
+      const title = document.getElementById("my-title").value.trim();
+      const body  = document.getElementById("my-body").value.trim();
+      const tags  = document.getElementById("my-tags").value.split(",").map(s=>s.trim()).filter(Boolean);
+      if (!title || !body) return;
+      const x = loadMine(); x.unshift({ title, body, tags, t: Date.now() }); saveMine(x);
+      document.getElementById("my-title").value = "";
+      document.getElementById("my-body").value = "";
+      document.getElementById("my-tags").value = "";
+      renderMine();
+    });
+    document.getElementById("my-clear").addEventListener("click", () => {
+      if (confirm("Delete all personal notes?")) { saveMine([]); renderMine(); }
+    });
+    renderMine();
+
+    // ---- Syntax cards ----
+    const SYNTAX = [
+      { lib: "numpy", title: "Standard imports + RNG", code: `import numpy as np\nrng = np.random.default_rng(seed=0)`},
+      { lib: "numpy", title: "Reshape + axis aggregations", code: `a.reshape(-1, n_cols)\na.mean(axis=0)   # per column\na.sum(axis=1)    # per row`},
+      { lib: "pandas", title: "Read CSV the right way", code: `pd.read_csv(path, parse_dates=["date"], dtype={"id":"string"}, na_values=["", "NA"])`},
+      { lib: "pandas", title: "GroupBy with named aggs", code: `df.groupby("k").agg(\n  avg_x=("x","mean"),\n  n=("x","size"),\n  p90=("x", lambda s: s.quantile(0.9)),\n)`},
+      { lib: "pandas", title: "Merge with leak check", code: `m = a.merge(b, on="k", how="left", indicator=True)\nassert (m["_merge"]=="both").mean() > 0.95`},
+      { lib: "matplotlib", title: "Multi-panel report", code: `fig, axes = plt.subplots(2, 2, figsize=(9,6), constrained_layout=True)\naxes[0,0].plot(x, y); axes[0,0].set_title(...)`},
+      { lib: "seaborn", title: "Faceted distribution", code: `sns.displot(df, x="fare", col="class", row="sex", kde=True)`},
+      { lib: "sklearn", title: "Leak-proof pipeline", code: `Pipeline([\n  ("pre", ColumnTransformer([\n    ("num", Pipeline([("imp", SimpleImputer()), ("sc", StandardScaler())]), num_cols),\n    ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),\n  ])),\n  ("clf", LogisticRegression(max_iter=1000)),\n])`},
+      { lib: "sklearn", title: "Stratified CV", code: `cv = StratifiedKFold(5, shuffle=True, random_state=0)\ncross_val_score(model, X, y, cv=cv, scoring="roc_auc").mean()`},
+      { lib: "scipy", title: "Welch's t-test + bootstrap CI", code: `stats.ttest_ind(a, b, equal_var=False)\nstats.bootstrap((a,), np.mean, n_resamples=10000).confidence_interval`},
+      { lib: "statsmodels", title: "OLS with robust SEs", code: `smf.ols("y ~ x1 + x2 + C(g)", data=df).fit(cov_type="HC3").summary()`},
+    ];
+    document.getElementById("syntax").innerHTML = SYNTAX.map(s => `
+      <div class="note-card code">
+        <div class="flex items-center justify-between"><span class="tag">${s.lib}</span></div>
+        <div class="font-semibold mt-1">${s.title}</div>
+        <pre><code class="language-python">${escape(s.code)}</code></pre>
+      </div>`).join("");
+    if (window.Prism) Prism.highlightAll();
+
+    // ---- Export ----
+    function buildMarkdown() {
+      const mine = loadMine();
+      let md = "# PyData Academy notes\n\n## Auto-generated\n\n";
+      AUTO.forEach(n => {
+        md += `### [${n.lib} · ${n.kind}] ${n.title}\n\n${n.body}\n\n`;
+      });
+      md += "\n## My notes\n\n";
+      mine.forEach(n => {
+        md += `### ${n.title}\n_Tags: ${(n.tags||[]).join(", ")}_\n\n${n.body}\n\n`;
+      });
+      md += "\n## Syntax cards\n\n";
+      SYNTAX.forEach(s => { md += `### ${s.lib}: ${s.title}\n\n\`\`\`python\n${s.code}\n\`\`\`\n\n`; });
+      return md;
+    }
+    document.getElementById("export-md").addEventListener("click", () => {
+      const blob = new Blob([buildMarkdown()], { type: "text/markdown" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pydata-notes.md";
+      a.click();
+    });
+    document.getElementById("export-print").addEventListener("click", () => window.print());
+  </script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Capstone Projects — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <h1 class="section-title">Capstone projects</h1>
+        <p class="section-sub">End-to-end exercises that integrate multiple libraries. Each project says exactly which libraries are used and why, what to deliver, and how to evaluate yourself.</p>
+
+        <div class="card mt-3">
+          <h3>How to use this page</h3>
+          <ol class="list-decimal pl-5 text-sm mt-2 space-y-1">
+            <li>Pick a project that matches the libraries you've finished.</li>
+            <li>Create a fresh repo with the project structure from <a class="link" href="../foundations.html">Foundations</a>.</li>
+            <li>Work in numbered notebooks: <code>01-eda</code>, <code>02-features</code>, <code>03-model</code>, <code>04-report</code>.</li>
+            <li>Hand yourself the deliverable below. If you can't, do the prerequisite library again.</li>
+          </ol>
+        </div>
+
+        <div class="grid-cards mt-4" id="projects"></div>
+
+        <div class="h-rule"></div>
+
+        <h2 class="section-title">Self-evaluation rubric</h2>
+        <div class="card mt-3" style="overflow-x:auto">
+          <table class="tab">
+            <tr><th>Criterion</th><th>Pass</th><th>Mid</th><th>Deep</th></tr>
+            <tr><td>Reproducibility</td><td>Runs on a fresh venv</td><td>requirements.txt + seeds</td><td>One-command setup, deterministic outputs, README</td></tr>
+            <tr><td>Code quality</td><td>Works</td><td>Clear, no copy-paste</td><td>Modular <code>src/</code>, type hints, tested utilities</td></tr>
+            <tr><td>EDA</td><td>Some plots</td><td>Tells a story</td><td>Every chart answers one question; figures saved</td></tr>
+            <tr><td>Modeling rigor</td><td>One model fit</td><td>Pipeline, CV, metric chosen for the question</td><td>Multiple baselines, leakage audit, calibration / interpretation</td></tr>
+            <tr><td>Communication</td><td>Notebook output</td><td>Short README</td><td>Report figure + 1-paragraph summary a stakeholder can read</td></tr>
+          </table>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "projects", crumbs: [
+      {label:"Home", href:"../index.html"},{label:"Capstone projects"}]});
+
+    const PROJECTS = [
+      { id:"sales", title:"Sales analytics dashboard", level:"Beginner",
+        libs:["pandas","Matplotlib","Seaborn"],
+        why:"You'll spend more time joining and grouping than you expect. This project forces you to do it cleanly.",
+        deliverable:"A 6-panel report figure (revenue trend, top products, region heatmap, YoY delta, seasonality, monthly outliers) + 2-paragraph executive summary.",
+        steps:["Load monthly retail sales (use load_sales() in the lab)",
+               "Tidy + add derived columns (month, year, qoq_pct)",
+               "Group by region × category for revenue",
+               "YoY delta with shift()",
+               "Build the figure with explicit Matplotlib API",
+               "Write a stakeholder-ready summary"],
+        evalq:"Does the figure title tell a story? Are joins sanity-checked? Do dates parse?" },
+      { id:"students", title:"Student performance analysis", level:"Beginner",
+        libs:["pandas","Seaborn","statsmodels"],
+        why:"Mixes EDA with inference: are study hours actually predictive after controlling for prior GPA?",
+        deliverable:"EDA storyboard + OLS table with HC3 SEs + interpretation in plain English.",
+        steps:["Load students (use load_students())",
+               "Distribution plots and group comparisons",
+               "OLS: exam_score ~ hours_studied + attendance + prior_gpa",
+               "HC3 robust SEs, VIF, residual diagnostics",
+               "Write coefficient interpretations in plain English"],
+        evalq:"Did you say 'holding others fixed'? Are diagnostics shown, not skipped?" },
+      { id:"customer-seg", title:"Customer segmentation", level:"Intermediate",
+        libs:["pandas","scikit-learn","Matplotlib"],
+        why:"Real-world clustering needs scaling, k-selection, and a profile-the-clusters phase.",
+        deliverable:"K segments with named profiles + 2D PCA visualization + business recommendation per segment.",
+        steps:["Build RFM features from transactions",
+               "Scale with StandardScaler",
+               "KMeans across k=2..10; pick by silhouette + interpretability",
+               "Profile each cluster (means, top categories)",
+               "Visualize with PCA(2) and label clusters"],
+        evalq:"Did you scale before KMeans? Did you describe each cluster in human terms?" },
+      { id:"house", title:"House price prediction", level:"Intermediate",
+        libs:["pandas","scikit-learn","Matplotlib","statsmodels"],
+        why:"The classic regression project. Touches feature engineering, target transforms, leakage, ensembles.",
+        deliverable:"Test-set RMSE + a Ridge baseline + tuned HistGradientBoostingRegressor + interpretation (PD plots, importances).",
+        steps:["EDA + target transform (log price)",
+               "ColumnTransformer for numeric/categorical",
+               "Pipeline + CV with KFold(5)",
+               "GridSearchCV on HGB",
+               "permutation_importance + PartialDependenceDisplay",
+               "Statsmodels OLS for an interpretable baseline"],
+        evalq:"Are preprocessing transforms inside the Pipeline? Is the test set untouched?" },
+      { id:"churn", title:"Customer churn classification", level:"Intermediate",
+        libs:["pandas","scikit-learn"],
+        why:"Imbalanced classification done right: thresholds, calibration, business-cost evaluation.",
+        deliverable:"PR curve, calibration plot, confusion matrix at the cost-optimal threshold.",
+        steps:["Stratified split + Pipeline",
+               "LogReg baseline + RandomForest/HGB",
+               "PR-AUC and ROC-AUC",
+               "Calibrate with CalibratedClassifierCV",
+               "Pick threshold via business-cost matrix",
+               "Permutation importance + a few example explanations"],
+        evalq:"Did you avoid reporting accuracy? Is the threshold tied to a real cost?" },
+      { id:"ab", title:"A/B testing analysis", level:"Intermediate",
+        libs:["pandas","SciPy","Matplotlib"],
+        why:"Tests, effect size, CI, and pre-registration of metrics — the analyst's bread and butter.",
+        deliverable:"Pre-registered metric, t-test or chi-square, effect size + 95% CI, plus a readable plot.",
+        steps:["Load the experiment table",
+               "State primary metric BEFORE looking at it",
+               "Welch's t-test for continuous, chi-square for conversion",
+               "Bootstrap CI for medians/ratios",
+               "Power analysis: do you have enough data?",
+               "Write a 1-paragraph decision memo"],
+        evalq:"Was the metric pre-registered? Are effect size and CI reported, not just p-value?" },
+      { id:"timeseries", title:"Time series analysis", level:"Intermediate",
+        libs:["pandas","Matplotlib","statsmodels"],
+        why:"Proper TS work: stationarity, decomposition, ARIMA, and forecasting with intervals.",
+        deliverable:"Decomposition plot, ARIMA/SARIMAX model, 12-step forecast with 95% intervals, hold-out RMSE.",
+        steps:["Resample + check stationarity (ADF)",
+               "STL decomposition",
+               "Fit ARIMA(p,d,q); use AIC + diagnostics",
+               "Hold-out the last 12 periods",
+               "Forecast with intervals; plot vs actuals"],
+        evalq:"Did you hold out the future? Are intervals shown, not just point predictions?" },
+      { id:"feat", title:"Feature engineering project", level:"Intermediate",
+        libs:["pandas","scikit-learn"],
+        why:"Builds the muscle that wins ML projects: thoughtful, domain-aware features.",
+        deliverable:"Before/after comparison: same model, two feature sets, honest CV gap.",
+        steps:["Pick a tabular dataset (Titanic / housing / churn)",
+               "Brainstorm 10+ derived features (interactions, bins, ratios, target encodings inside Pipeline)",
+               "Use FeatureUnion or ColumnTransformer to plug them in",
+               "Run CV and compare. Ablate one at a time.",
+               "Document why each feature helps (or doesn't)"],
+        evalq:"Was target encoding fit inside the CV folds? Are ablations honest?" },
+      { id:"sci", title:"Scientific statistics mini-project", level:"Intermediate",
+        libs:["NumPy","SciPy","Matplotlib"],
+        why:"Practice the textbook stats workflow: distributions, fits, tests, CIs, plots.",
+        deliverable:"A short scientific report: histogram + fitted distribution + parameters with SEs + goodness-of-fit test.",
+        steps:["Sample real-ish data (or generate with a known parametric distribution)",
+               "Fit several candidate distributions",
+               "Compare with KS / AIC",
+               "Report parameters with confidence intervals",
+               "Plot the fit; annotate"],
+        evalq:"Are confidence intervals reported? Is the wrong fit acknowledged when present?" },
+      { id:"e2e", title:"End-to-end ML pipeline", level:"Advanced",
+        libs:["pandas","scikit-learn","Matplotlib","statsmodels"],
+        why:"Capstone of capstones: data ingestion → modeling → evaluation → simple deployment-ready artifact.",
+        deliverable:"`src/` package with a CLI: <code>python -m project.train</code> trains, <code>python -m project.score</code> scores. Plus EDA notebook + report.",
+        steps:["Project structure + venv + tests",
+               "Pure-Python data loading utilities",
+               "Pipeline + CV + tuning",
+               "Joblib-pickled model artifact",
+               "CLI entry points + logging",
+               "README that another data scientist can follow"],
+        evalq:"Can a stranger clone, install, and reproduce results in &lt; 10 minutes?" },
+      { id:"eda", title:"EDA report on real-world data", level:"Beginner → Intermediate",
+        libs:["pandas","Seaborn","Matplotlib"],
+        why:"The skill stakeholders care about most — and the one beginners under-practice.",
+        deliverable:"A 1-page report (figure + 5 bullet findings) on a public dataset of your choice.",
+        steps:["Pick a dataset (Kaggle, FRED, UCI, gov.uk)",
+               "State 3 hypotheses BEFORE plotting",
+               "Build a 4–6 panel storyboard",
+               "Each chart has a one-sentence finding caption",
+               "Write 5 bullet 'so what' findings"],
+        evalq:"Did you state hypotheses first? Does each chart answer one question?" },
+    ];
+
+    document.getElementById("projects").innerHTML = PROJECTS.map(p => `
+      <div class="card">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <span class="pill ${p.level.startsWith('Beginner')?'pill-pass':p.level.startsWith('Advanced')?'pill-deep':'pill-mid'}">${p.level}</span>
+          <div class="flex gap-1 flex-wrap">${p.libs.map(l=>`<span class="pill pill-muted">${l}</span>`).join("")}</div>
+        </div>
+        <div class="font-semibold mt-2">${p.title}</div>
+        <p class="text-sm mt-1" style="color:var(--muted)">${p.why}</p>
+        <div class="mt-2 text-sm"><b>Deliverable.</b> ${p.deliverable}</div>
+        <details class="collapsible mt-2">
+          <summary>Suggested steps</summary>
+          <ol class="list-decimal pl-5 text-sm mt-2 space-y-1">${p.steps.map(s=>`<li>${s}</li>`).join("")}</ol>
+        </details>
+        <div class="text-sm mt-2"><b>Self-check.</b> <span style="color:var(--muted)">${p.evalq}</span></div>
+      </div>`).join("");
+  </script>
+</body>
+</html>

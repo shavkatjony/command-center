@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Specialization paths — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <div class="flex items-center gap-2 mb-2 flex-wrap">
+          <span class="pill tier-tier-3">Tier 3 — Specialization</span>
+          <span class="pill pill-muted">After Tiers 1 &amp; 2 only</span>
+        </div>
+        <h1 class="section-title">Specialization paths</h1>
+        <p class="section-sub">Five directions you can take after the core. Pick <i>one</i> first; depth beats breadth here.</p>
+
+        <div class="lesson-block mt-4"><b>How to choose.</b> Match the path to the problem you want to solve, not to hype. Most jobs use Tiers 1 &amp; 2 daily and one Tier-3 path occasionally.</div>
+
+        <!-- Path A -->
+        <section class="card mt-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-2xl font-semibold">Path A — Deep Learning</h2>
+            <div class="flex gap-2">
+              <span class="pill pill-deep">Depth: Deep</span>
+              <span class="pill pill-muted">⏱ 6–10 weeks per framework</span>
+            </div>
+          </div>
+          <p class="mt-2 text-sm" style="color:var(--muted)">Frameworks: <b>PyTorch</b>, <b>TensorFlow / Keras</b>.</p>
+          <div class="grid-2 mt-3">
+            <div>
+              <h3>Why it exists</h3>
+              <p class="text-sm mt-1">Tabular ML stops scaling on raw text, images, audio, and graphs. Deep learning learns features automatically from large unstructured datasets — at the cost of complexity and compute.</p>
+              <h3 class="mt-3">When to use</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Image / audio / text / video.</li>
+                <li>You have ≥ ~10k labelled examples (or transfer learning).</li>
+                <li>Tabular gradient boosting has plateaued and the data is huge.</li>
+              </ul>
+              <h3 class="mt-3">When NOT to use</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Small or tabular data — a tuned <code>HistGradientBoosting</code> usually wins.</li>
+                <li>You need interpretable coefficients.</li>
+                <li>You don't have GPU access and the dataset is large.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Prerequisites</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Deep NumPy (broadcasting, axes, dtypes).</li>
+                <li>Solid sklearn — train/test, CV, metrics.</li>
+                <li>Comfort with linear algebra (matmul, gradients).</li>
+                <li>Basic calculus (chain rule).</li>
+              </ul>
+              <h3 class="mt-3">PyTorch vs TensorFlow</h3>
+              <table class="tab mt-1">
+                <tr><th></th><th>PyTorch</th><th>TF / Keras</th></tr>
+                <tr><td>Style</td><td>Pythonic, dynamic</td><td>Higher-level (Keras)</td></tr>
+                <tr><td>Research</td><td>Dominant</td><td>Used</td></tr>
+                <tr><td>Production</td><td>TorchServe, ONNX</td><td>TF Serving, TFLite</td></tr>
+                <tr><td>Start with</td><td>PyTorch</td><td>If your team uses it</td></tr>
+              </table>
+              <h3 class="mt-3">Typical projects</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Image classifier with transfer learning (ResNet/EfficientNet).</li>
+                <li>Text classifier with a small Transformer or HF pipeline.</li>
+                <li>Tabular DL via <code>pytorch-tabular</code> for comparison.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Path B -->
+        <section class="card mt-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-2xl font-semibold">Path B — Big Data &amp; Scale</h2>
+            <div class="flex gap-2">
+              <span class="pill pill-mid">Depth: Mid</span>
+              <span class="pill pill-muted">⏱ 4–8 weeks</span>
+            </div>
+          </div>
+          <p class="mt-2 text-sm" style="color:var(--muted)">Libraries: <b>Dask</b>, <b>PySpark</b> (also: Polars, DuckDB).</p>
+          <div class="grid-2 mt-3">
+            <div>
+              <h3>Why it exists</h3>
+              <p class="text-sm mt-1">pandas runs in one Python process and one machine's RAM. When data is &gt; ~30% of RAM or jobs need a cluster, you need parallel/distributed dataframes.</p>
+              <h3 class="mt-3">When to use Dask</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Single machine, dataset just over RAM, you want pandas-like API.</li>
+                <li>Parallelize NumPy/pandas across cores or a small cluster.</li>
+              </ul>
+              <h3 class="mt-3">When to use PySpark</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Multi-TB data on a real cluster (Databricks, EMR).</li>
+                <li>You're embedded in a data engineering org running Spark already.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Prerequisites</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Deep pandas — Dask/Spark feel familiar but break in subtle ways.</li>
+                <li>SQL fluency for Spark SQL / DuckDB hybrids.</li>
+                <li>Understanding of partitions and shuffles.</li>
+              </ul>
+              <h3 class="mt-3">When NOT to use</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Data fits in RAM — pandas is faster and simpler.</li>
+                <li>Use <b>Polars</b> or <b>DuckDB</b> for medium data on one machine before reaching for distributed tools.</li>
+              </ul>
+              <h3 class="mt-3">Typical projects</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Daily ETL of clickstream logs to feature tables.</li>
+                <li>Batch scoring 100M-row datasets.</li>
+                <li>Cross-region cohort analytics.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Path C -->
+        <section class="card mt-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-2xl font-semibold">Path C — Web Data &amp; Scraping</h2>
+            <div class="flex gap-2">
+              <span class="pill pill-pass">Depth: Pass → Mid</span>
+              <span class="pill pill-muted">⏱ 1–2 weeks</span>
+            </div>
+          </div>
+          <p class="mt-2 text-sm" style="color:var(--muted)">Libraries: <b>Requests</b>, <b>BeautifulSoup</b> (and Playwright for JS-rendered pages).</p>
+          <div class="grid-2 mt-3">
+            <div>
+              <h3>Why it exists</h3>
+              <p class="text-sm mt-1">Most interesting data is online. Requests fetches HTTP, BeautifulSoup parses HTML.</p>
+              <h3 class="mt-3">When to use</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Public APIs.</li>
+                <li>Static HTML pages.</li>
+                <li>One-off data collection.</li>
+              </ul>
+              <h3 class="mt-3">When NOT to use</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Site has a real API — use it.</li>
+                <li>Site renders content via JavaScript — use Playwright/Selenium.</li>
+                <li>Large-scale, recurring scraping — use Scrapy.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Critical rules</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Respect <code>robots.txt</code> and ToS.</li>
+                <li>Identify yourself with a real <code>User-Agent</code> and contact email.</li>
+                <li>Rate-limit aggressively (delays, exponential backoff).</li>
+                <li>Cache responses; never hammer a server twice for the same page.</li>
+              </ul>
+              <h3 class="mt-3">Typical projects</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Pull job listings, normalize, store in a SQLite DB.</li>
+                <li>Collect product prices over time for a market analysis.</li>
+                <li>Scrape government open-data portals.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Path D -->
+        <section class="card mt-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-2xl font-semibold">Path D — NLP</h2>
+            <div class="flex gap-2">
+              <span class="pill pill-mid">Depth: Mid</span>
+              <span class="pill pill-muted">⏱ 4–8 weeks</span>
+            </div>
+          </div>
+          <p class="mt-2 text-sm" style="color:var(--muted)">Libraries: <b>spaCy</b>, <b>NLTK</b> (and Hugging Face Transformers for modern NLP).</p>
+          <div class="grid-2 mt-3">
+            <div>
+              <h3>When to use</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li><b>spaCy</b> — production pipelines: tokenization, POS, NER, dependency parsing.</li>
+                <li><b>NLTK</b> — teaching, classical NLP exercises, corpora.</li>
+                <li><b>Transformers</b> — anything semantic: classification, summarization, embeddings.</li>
+              </ul>
+              <h3 class="mt-3">Prerequisites</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Solid pandas and sklearn (for TF-IDF + classical models).</li>
+                <li>Deep learning Path A is a strong companion for embeddings.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Typical projects</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Sentiment classifier on product reviews.</li>
+                <li>Named-entity extraction from contracts.</li>
+                <li>Semantic search with sentence-transformer embeddings.</li>
+              </ul>
+              <h3 class="mt-3">When NOT to use</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Tiny corpora — rules and regex still win.</li>
+                <li>Strict latency budget — large models are slow without batching/quantization.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Path E -->
+        <section class="card mt-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h2 class="text-2xl font-semibold">Path E — Computer Vision</h2>
+            <div class="flex gap-2">
+              <span class="pill pill-mid">Depth: Mid</span>
+              <span class="pill pill-muted">⏱ 6–10 weeks</span>
+            </div>
+          </div>
+          <p class="mt-2 text-sm" style="color:var(--muted)">Libraries: <b>OpenCV</b> (classical CV), Pillow, plus PyTorch/TensorFlow for deep CV.</p>
+          <div class="grid-2 mt-3">
+            <div>
+              <h3>When to use OpenCV</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Image preprocessing (resize, color spaces, thresholding).</li>
+                <li>Classical detection (edges, contours, optical flow).</li>
+                <li>Real-time pipelines on CPU.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>When to combine with deep learning</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Use OpenCV for I/O + preprocessing, PyTorch for the model.</li>
+                <li>Inference on edge / mobile — TFLite or ONNX Runtime.</li>
+              </ul>
+              <h3 class="mt-3">Typical projects</h3>
+              <ul class="list-disc pl-5 text-sm space-y-1">
+                <li>Document scanner: rectify + OCR.</li>
+                <li>Object detector with a fine-tuned YOLO.</li>
+                <li>Quality-control vision system on a webcam feed.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <div class="h-rule"></div>
+
+        <section>
+          <h2 class="section-title">Decision flowchart</h2>
+          <div class="card mt-3 concept-diagram">
+            <div class="concept-row"><span class="concept-node">What is your data?</span></div>
+            <div class="concept-row"><span class="concept-node">Tabular, fits in RAM</span><span class="concept-arrow">→</span><span class="concept-node">Stay in Tiers 1–2</span></div>
+            <div class="concept-row"><span class="concept-node">Tabular, larger than RAM</span><span class="concept-arrow">→</span><span class="concept-node">Polars / DuckDB → Dask → PySpark</span></div>
+            <div class="concept-row"><span class="concept-node">Images / audio</span><span class="concept-arrow">→</span><span class="concept-node">PyTorch + OpenCV</span></div>
+            <div class="concept-row"><span class="concept-node">Text</span><span class="concept-arrow">→</span><span class="concept-node">spaCy + Transformers</span></div>
+            <div class="concept-row"><span class="concept-node">From the web</span><span class="concept-arrow">→</span><span class="concept-node">Requests + BS4 (or an API)</span></div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "specialization", crumbs: [
+      {label:"Home", href:"../index.html"},{label:"Libraries"},{label:"Specialization"}]});
+  </script>
+</body>
+</html>

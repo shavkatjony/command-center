@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python 50 — Core Patterns</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --border: #1e2330;
+    --accent: #f7c948;
+    --accent2: #4fc3f7;
+    --accent3: #a78bfa;
+    --green: #4ade80;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0d1117;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: rgba(10,12,16,0.97);
+    backdrop-filter: blur(12px);
+    z-index: 100;
+  }
+
+  .header-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+
+  .header-sub {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .counter-badge {
+    background: var(--accent);
+    color: #000;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+  }
+
+  /* CONTROLS */
+  .controls {
+    padding: 20px 32px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .search-box {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    padding: 8px 14px;
+    border-radius: 6px;
+    outline: none;
+    width: 260px;
+    transition: border-color 0.2s;
+  }
+
+  .search-box:focus { border-color: var(--accent); }
+  .search-box::placeholder { color: var(--muted); }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(247,201,72,0.07);
+  }
+
+  /* MAIN GRID */
+  .main {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(560px, 1fr));
+    gap: 1px;
+    background: var(--border);
+  }
+
+  /* CARD */
+  .card {
+    background: var(--bg);
+    padding: 0;
+    transition: background 0.15s;
+    animation: fadeIn 0.3s ease both;
+  }
+
+  .card:hover { background: #0e1016; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    min-width: 28px;
+  }
+
+  .card-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .cat-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .cat-core    { background: rgba(247,201,72,0.12); color: var(--accent); }
+  .cat-data    { background: rgba(79,195,247,0.12); color: var(--accent2); }
+  .cat-func    { background: rgba(167,139,250,0.12); color: var(--accent3); }
+  .cat-io      { background: rgba(74,222,128,0.12); color: var(--green); }
+  .cat-error   { background: rgba(248,113,113,0.12); color: var(--red); }
+  .cat-lib     { background: rgba(251,146,60,0.12); color: #fb923c; }
+  .cat-pro     { background: rgba(236,72,153,0.12); color: #f472b6; }
+
+  .card-body {
+    padding: 14px 20px;
+  }
+
+  .rule {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+    line-height: 1.6;
+    border-left: 2px solid var(--border);
+    padding-left: 10px;
+  }
+
+  .rule strong {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* CODE BLOCK */
+  .code-wrap {
+    position: relative;
+    margin-bottom: 10px;
+  }
+
+  .code-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .code-label span {
+    display: inline-block;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    line-height: 1.7;
+    overflow-x: auto;
+    color: #cdd9e5;
+    white-space: pre;
+  }
+
+  .copy-btn {
+    position: absolute;
+    top: 26px; right: 8px;
+    background: var(--border);
+    border: none;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    padding: 3px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { background: var(--accent); color: #000; }
+
+  /* syntax highlight classes */
+  .kw  { color: #ff7b72; }   /* keywords */
+  .fn  { color: #d2a8ff; }   /* functions/methods */
+  .st  { color: #a5d6ff; }   /* strings */
+  .cm  { color: #8b949e; font-style: italic; } /* comments */
+  .nm  { color: #79c0ff; }   /* numbers */
+  .op  { color: #ff7b72; }   /* operators */
+  .cl  { color: #ffa657; }   /* class names */
+  .dc  { color: #f2cc60; }   /* decorators */
+  .bi  { color: #c9d1d9; }   /* built-ins */
+
+  /* WHEN label */
+  .when-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--green);
+    margin-top: 8px;
+    display: flex;
+    gap: 6px;
+    align-items: flex-start;
+  }
+
+  .when-label::before {
+    content: '▶';
+    color: var(--green);
+    font-size: 0.55rem;
+    margin-top: 2px;
+  }
+
+  /* hidden */
+  .card.hidden { display: none; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    grid-column: 1/-1;
+    text-align: center;
+    padding: 80px 20px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    display: none;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 620px) {
+    .main { grid-template-columns: 1fr; }
+    .controls { padding: 14px 16px; }
+    .card-body, .card-header { padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="header-title">Python 50 — Core Patterns</div>
+    <div class="header-sub">templates · rules · practical use</div>
+  </div>
+  <div class="counter-badge" id="visibleCount">50 patterns</div>
+</div>
+
+<div class="controls">
+  <input class="search-box" type="text" id="searchBox" placeholder="search pattern or keyword...">
+  <button class="filter-btn active" data-cat="all">All</button>
+  <button class="filter-btn" data-cat="core">Core Syntax</button>
+  <button class="filter-btn" data-cat="data">Data Structures</button>
+  <button class="filter-btn" data-cat="func">Functions & OOP</button>
+  <button class="filter-btn" data-cat="io">File & I/O</button>
+  <button class="filter-btn" data-cat="error">Error & Flow</button>
+  <button class="filter-btn" data-cat="lib">Std Library</button>
+  <button class="filter-btn" data-cat="pro">Pro Patterns</button>
+</div>
+
+<div class="main" id="grid">
+
+<!-- ═══════════════════════════════════════ CORE SYNTAX ══ -->
+
+<div class="card" data-cat="core">
+  <div class="card-header">
+    <span class="num">01</span>
+    <span class="card-title">List Comprehension</span>
+    <span class="cat-tag cat-core">Core</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Build a new list by applying an expression to each item in an iterable — in one line instead of a for-loop + append.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre>[<span class="kw">expression</span> <span class="kw">for</span> item <span class="kw">in</span> iterable <span class="kw">if</span> condition]</pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="cm"># Squares of even numbers 1–20</span>
+evens_sq = [x**<span class="nm">2</span> <span class="kw">for</span> x <span class="kw">in</span> range(<span class="nm">1</span>,<span class="nm">21</span>) <span class="kw">if</span> x % <span class="nm">2</span> == <span class="nm">0</span>]
+<span class="cm"># [4, 16, 36, 64, 100, 144, 196, 256, 324, 400]</span>
+
+<span class="cm"># Flatten nested list</span>
+flat = [n <span class="kw">for</span> row <span class="kw">in</span> matrix <span class="kw">for</span> n <span class="kw">in</span> row]</pre>
+    </div>
+    <div class="when-label">Use whenever you'd write: result = []; for x in …: result.append(…)</div>
+  </div>
+</div>
+
+<div class="card" data-cat="core">
+  <div class="card-header">
+    <span class="num">02</span>
+    <span class="card-title">Dict Comprehension</span>
+    <span class="cat-tag cat-core">Core</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Build a dictionary from any iterable. Same idea as list comprehension but produces key-value pairs.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre>{key_expr: val_expr <span class="kw">for</span> item <span class="kw">in</span> iterable <span class="kw">if</span> condition}</pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="cm"># Word → length mapping</span>
+words = [<span class="st">"apple"</span>, <span class="st">"fig"</span>, <span class="st">"banana"</span>]
+lengths = {w: <span class="fn">len</span>(w) <span class="kw">for</span> w <span class="kw">in</span> words}
+<span class="cm"># {'apple': 5, 'fig': 3, 'banana': 6}</span>
+
+<span class="cm"># Invert a dictionary</span>
+inv = {v: k <span class="kw">for</span> k, v <span class="kw">in</span> original.items()}</pre>
+    </div>
+    <div class="when-label">Transforming lists into lookup tables, inverting dicts, building configs.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="core">
+  <div class="card-header">
+    <span class="num">03</span>
+    <span class="card-title">f-Strings (Formatted String Literals)</span>
+    <span class="cat-tag cat-core">Core</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Embed any Python expression directly inside a string using <strong>{}</strong>. Faster and cleaner than .format() or %.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre>f<span class="st">"text {variable} text {expression}"</span></pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>name = <span class="st">"Shavkat"</span>; score = <span class="nm">98.5</span>
+<span class="fn">print</span>(f<span class="st">"Hello {name}, your score: {score:.1f}%"</span>)
+<span class="cm"># Hello Shavkat, your score: 98.5%</span>
+
+<span class="cm"># Expressions inside</span>
+<span class="fn">print</span>(f<span class="st">"Result: {2 ** 10}"</span>)        <span class="cm"># Result: 1024</span>
+<span class="fn">print</span>(f<span class="st">"Upper: {name.upper()}"</span>)    <span class="cm"># Upper: SHAVKAT</span>
+<span class="fn">print</span>(f<span class="st">"{price:,.2f}"</span>)             <span class="cm"># 1,234.50  (number formatting)</span></pre>
+    </div>
+    <div class="when-label">Every single print/log/string build. Always prefer f-strings.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="core">
+  <div class="card-header">
+    <span class="num">04</span>
+    <span class="card-title">Ternary Expression (Inline If)</span>
+    <span class="cat-tag cat-core">Core</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Return one of two values based on a condition — in one line. Replaces a 4-line if/else block.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre>value = <span class="kw">if_true</span> <span class="kw">if</span> condition <span class="kw">else</span> <span class="kw">if_false</span></pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>age = <span class="nm">20</span>
+status = <span class="st">"adult"</span> <span class="kw">if</span> age >= <span class="nm">18</span> <span class="kw">else</span> <span class="st">"minor"</span>
+
+label = <span class="st">"pass"</span> <span class="kw">if</span> score >= <span class="nm">60</span> <span class="kw">else</span> <span class="st">"fail"</span>
+
+<span class="cm"># Inside f-string</span>
+<span class="fn">print</span>(f<span class="st">"User is {'active' if is_active else 'offline'}"</span>)</pre>
+    </div>
+    <div class="when-label">Assigning a value based on a binary condition. Keep it simple — nested ternaries are unreadable.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="core">
+  <div class="card-header">
+    <span class="num">05</span>
+    <span class="card-title">Unpacking / Destructuring</span>
+    <span class="cat-tag cat-core">Core</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Assign multiple variables at once from a sequence. The <strong>*</strong> collects "the rest" into a list.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre>a, b, c = iterable
+first, *rest = iterable
+*head, last = iterable</pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>x, y, z = (<span class="nm">10</span>, <span class="nm">20</span>, <span class="nm">30</span>)
+
+first, *middle, last = [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>]
+<span class="cm"># first=1, middle=[2,3,4], last=5</span>
+
+<span class="cm"># Swap variables — no temp needed</span>
+a, b = b, a
+
+<span class="cm"># Unpack from function return</span>
+name, age = <span class="fn">get_user</span>()
+
+<span class="cm"># In loop</span>
+<span class="kw">for</span> key, val <span class="kw">in</span> d.items():
+    <span class="fn">print</span>(f<span class="st">"{key}: {val}"</span>)</pre>
+    </div>
+    <div class="when-label">Tuple returns, loop unpacking, swapping, splitting sequences.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="core">
+  <div class="card-header">
+    <span class="num">06</span>
+    <span class="card-title">enumerate()</span>
+    <span class="cat-tag cat-core">Core</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Loop with both index AND value. Never manually manage a counter variable.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre><span class="kw">for</span> i, item <span class="kw">in</span> <span class="fn">enumerate</span>(iterable, start=<span class="nm">0</span>):</pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>students = [<span class="st">"Ali"</span>, <span class="st">"Mia"</span>, <span class="st">"Sam"</span>]
+
+<span class="kw">for</span> i, name <span class="kw">in</span> <span class="fn">enumerate</span>(students, start=<span class="nm">1</span>):
+    <span class="fn">print</span>(f<span class="st">"{i}. {name}"</span>)
+<span class="cm"># 1. Ali</span>
+<span class="cm"># 2. Mia</span>
+
+<span class="cm"># Find index of item while looping</span>
+<span class="kw">for</span> idx, val <span class="kw">in</span> <span class="fn">enumerate</span>(data):
+    <span class="kw">if</span> val > <span class="nm">100</span>:
+        big_indices.append(idx)</pre>
+    </div>
+    <div class="when-label">Every loop where you need both position and value. Replace range(len(x)).</div>
+  </div>
+</div>
+
+<div class="card" data-cat="core">
+  <div class="card-header">
+    <span class="num">07</span>
+    <span class="card-title">zip()</span>
+    <span class="cat-tag cat-core">Core</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Loop over multiple lists in parallel, pairing items by position. Stops at the shortest list.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre><span class="kw">for</span> a, b <span class="kw">in</span> <span class="fn">zip</span>(list_a, list_b):</pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>names  = [<span class="st">"Ali"</span>, <span class="st">"Mia"</span>, <span class="st">"Sam"</span>]
+scores = [<span class="nm">88</span>, <span class="nm">92</span>, <span class="nm">75</span>]
+
+<span class="kw">for</span> name, score <span class="kw">in</span> <span class="fn">zip</span>(names, scores):
+    <span class="fn">print</span>(f<span class="st">"{name}: {score}"</span>)
+
+<span class="cm"># Build dict from two lists</span>
+mapping = <span class="fn">dict</span>(<span class="fn">zip</span>(names, scores))
+<span class="cm"># {'Ali': 88, 'Mia': 92, 'Sam': 75}</span>
+
+<span class="cm"># Transpose matrix rows to columns</span>
+cols = <span class="fn">list</span>(<span class="fn">zip</span>(*matrix))</pre>
+    </div>
+    <div class="when-label">Pairing two related lists, creating dicts from two lists, transposing data.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="core">
+  <div class="card-header">
+    <span class="num">08</span>
+    <span class="card-title">List Slicing</span>
+    <span class="cat-tag cat-core">Core</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Extract a sub-sequence from any list/string/tuple using <strong>[start:stop:step]</strong>. Negative indices count from the end.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre>seq[start:stop:step]   <span class="cm"># all optional</span></pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>data = [<span class="nm">0</span>,<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>,<span class="nm">5</span>,<span class="nm">6</span>]
+
+data[<span class="nm">2</span>:<span class="nm">5</span>]      <span class="cm"># [2,3,4]  — index 2 up to (not including) 5</span>
+data[:<span class="nm">3</span>]       <span class="cm"># [0,1,2]  — first 3</span>
+data[-<span class="nm">3</span>:]      <span class="cm"># [4,5,6]  — last 3</span>
+data[::-<span class="nm">1</span>]     <span class="cm"># [6,5,4,3,2,1,0] — reversed</span>
+data[::<span class="nm">2</span>]      <span class="cm"># [0,2,4,6] — every other</span>
+
+<span class="cm"># Works on strings too</span>
+<span class="st">"hello"</span>[::-<span class="nm">1</span>]  <span class="cm"># "olleh"</span></pre>
+    </div>
+    <div class="when-label">Extracting portions of lists/strings, reversing, pagination windows.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="core">
+  <div class="card-header">
+    <span class="num">09</span>
+    <span class="card-title">sorted() with key=</span>
+    <span class="cat-tag cat-core">Core</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Sort by ANY criterion by passing a function to <strong>key=</strong>. Always returns a new list — does not mutate.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre><span class="fn">sorted</span>(iterable, key=<span class="kw">lambda</span> x: x.field, reverse=<span class="kw">False</span>)</pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>people = [(<span class="st">"Ali"</span>,<span class="nm">25</span>), (<span class="st">"Mia"</span>,<span class="nm">22</span>), (<span class="st">"Sam"</span>,<span class="nm">30</span>)]
+
+<span class="cm"># Sort by age</span>
+<span class="fn">sorted</span>(people, key=<span class="kw">lambda</span> p: p[<span class="nm">1</span>])
+
+<span class="cm"># Sort dicts by value</span>
+scores = {<span class="st">"Ali"</span>:<span class="nm">88</span>, <span class="st">"Mia"</span>:<span class="nm">92</span>}
+<span class="fn">sorted</span>(scores.items(), key=<span class="kw">lambda</span> x: x[<span class="nm">1</span>], reverse=<span class="kw">True</span>)
+
+<span class="cm"># Sort strings case-insensitively</span>
+<span class="fn">sorted</span>(words, key=<span class="fn">str.lower</span>)</pre>
+    </div>
+    <div class="when-label">Ranking data, leaderboards, sorting objects by attributes.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="core">
+  <div class="card-header">
+    <span class="num">10</span>
+    <span class="card-title">String Methods (.split, .join, .strip)</span>
+    <span class="cat-tag cat-core">Core</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> These three do 90% of string manipulation. <strong>split</strong> → list. <strong>join</strong> → string from list. <strong>strip</strong> → remove whitespace/chars.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>line = <span class="st">"  hello world foo  "</span>
+
+<span class="cm"># split: string → list</span>
+parts = line.<span class="fn">split</span>()         <span class="cm"># ['hello','world','foo']</span>
+csv_row.<span class="fn">split</span>(<span class="st">","</span>)           <span class="cm"># split on delimiter</span>
+
+<span class="cm"># join: list → string (join owns the separator)</span>
+<span class="st">", "</span>.<span class="fn">join</span>([<span class="st">"a"</span>,<span class="st">"b"</span>,<span class="st">"c"</span>])   <span class="cm"># "a, b, c"</span>
+<span class="st">"\n"</span>.<span class="fn">join</span>(lines)            <span class="cm"># newline-join</span>
+
+<span class="cm"># strip: remove surrounding chars</span>
+line.<span class="fn">strip</span>()                 <span class="cm"># "hello world foo"</span>
+<span class="st">"###title###"</span>.<span class="fn">strip</span>(<span class="st">"#"</span>)   <span class="cm"># "title"</span>
+
+<span class="cm"># Other essentials</span>
+s.<span class="fn">replace</span>(<span class="st">"old"</span>,<span class="st">"new"</span>)      <span class="cm"># substitution</span>
+s.<span class="fn">startswith</span>(<span class="st">"prefix"</span>)     <span class="cm"># bool check</span>
+s.<span class="fn">lower</span>() ; s.<span class="fn">upper</span>()      <span class="cm"># case</span></pre>
+    </div>
+    <div class="when-label">Parsing user input, processing CSV/text files, cleaning data.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ DATA STRUCTURES ══ -->
+
+<div class="card" data-cat="data">
+  <div class="card-header">
+    <span class="num">11</span>
+    <span class="card-title">Dict Methods (.get, .items, .setdefault)</span>
+    <span class="cat-tag cat-data">Data</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> <strong>.get(key, default)</strong> never raises KeyError. <strong>.items()</strong> gives key-value pairs. <strong>.setdefault</strong> inserts only if missing.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>user = {<span class="st">"name"</span>:<span class="st">"Ali"</span>, <span class="st">"age"</span>:<span class="nm">25</span>}
+
+<span class="cm"># .get — safe access</span>
+user.<span class="fn">get</span>(<span class="st">"email"</span>, <span class="st">"N/A"</span>)   <span class="cm"># "N/A" instead of KeyError</span>
+
+<span class="cm"># .items() — loop key+value</span>
+<span class="kw">for</span> k, v <span class="kw">in</span> user.<span class="fn">items</span>():
+    <span class="fn">print</span>(f<span class="st">"{k} = {v}"</span>)
+
+<span class="cm"># .setdefault — init if absent</span>
+groups = {}
+groups.<span class="fn">setdefault</span>(<span class="st">"math"</span>, []).<span class="fn">append</span>(<span class="st">"Ali"</span>)
+
+<span class="cm"># Merge dicts (Python 3.9+)</span>
+merged = dict_a | dict_b</pre>
+    </div>
+    <div class="when-label">Any time you read from a dict that might not have the key. Daily use.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="data">
+  <div class="card-header">
+    <span class="num">12</span>
+    <span class="card-title">collections.Counter</span>
+    <span class="cat-tag cat-data">Data</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Automatically counts occurrences of items. Returns a dict subclass. <strong>.most_common(n)</strong> gives top-N.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">from</span> collections <span class="kw">import</span> <span class="cl">Counter</span>
+
+words = [<span class="st">"apple"</span>,<span class="st">"fig"</span>,<span class="st">"apple"</span>,<span class="st">"fig"</span>,<span class="st">"apple"</span>]
+c = <span class="cl">Counter</span>(words)
+<span class="cm"># Counter({'apple':3, 'fig':2})</span>
+
+c.<span class="fn">most_common</span>(<span class="nm">1</span>)      <span class="cm"># [('apple', 3)]</span>
+c[<span class="st">"apple"</span>]            <span class="cm"># 3</span>
+c[<span class="st">"missing"</span>]          <span class="cm"># 0  — no KeyError</span>
+
+<span class="cm"># Count characters in string</span>
+<span class="cl">Counter</span>(<span class="st">"mississippi"</span>)
+<span class="cm"># Counter({'s':4,'i':4,'p':2,'m':1})</span></pre>
+    </div>
+    <div class="when-label">Word frequency, vote counting, finding duplicates, histogram data.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="data">
+  <div class="card-header">
+    <span class="num">13</span>
+    <span class="card-title">collections.defaultdict</span>
+    <span class="cat-tag cat-data">Data</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> A dict that auto-creates a default value when a missing key is accessed. Eliminates "if key not in dict: dict[key] = []".</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">from</span> collections <span class="kw">import</span> <span class="cl">defaultdict</span>
+
+<span class="cm"># Group items by category</span>
+groups = <span class="cl">defaultdict</span>(<span class="fn">list</span>)
+records = [(<span class="st">"math"</span>,<span class="st">"Ali"</span>), (<span class="st">"sci"</span>,<span class="st">"Mia"</span>), (<span class="st">"math"</span>,<span class="st">"Sam"</span>)]
+
+<span class="kw">for</span> subject, student <span class="kw">in</span> records:
+    groups[subject].<span class="fn">append</span>(student)
+<span class="cm"># {'math':['Ali','Sam'], 'sci':['Mia']}</span>
+
+<span class="cm"># Count with int default</span>
+freq = <span class="cl">defaultdict</span>(<span class="fn">int</span>)
+<span class="kw">for</span> word <span class="kw">in</span> text.<span class="fn">split</span>():
+    freq[word] += <span class="nm">1</span></pre>
+    </div>
+    <div class="when-label">Grouping, frequency counts, graph adjacency lists, accumulating data.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="data">
+  <div class="card-header">
+    <span class="num">14</span>
+    <span class="card-title">Set Operations</span>
+    <span class="cat-tag cat-data">Data</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Sets store unique items and support fast membership testing, union, intersection, difference. No duplicates, no order.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>a = {<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>}
+b = {<span class="nm">3</span>,<span class="nm">4</span>,<span class="nm">5</span>,<span class="nm">6</span>}
+
+a | b          <span class="cm"># {1,2,3,4,5,6}  union</span>
+a & b          <span class="cm"># {3,4}           intersection</span>
+a - b          <span class="cm"># {1,2}           difference</span>
+a ^ b          <span class="cm"># {1,2,5,6}       symmetric diff</span>
+
+<span class="nm">3</span> <span class="kw">in</span> a          <span class="cm"># True  — O(1) lookup</span>
+
+<span class="cm"># Remove duplicates from list</span>
+unique = <span class="fn">list</span>(<span class="fn">set</span>(my_list))</pre>
+    </div>
+    <div class="when-label">De-duplication, finding common/unique elements between lists, fast membership checks.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="data">
+  <div class="card-header">
+    <span class="num">15</span>
+    <span class="card-title">collections.namedtuple</span>
+    <span class="cat-tag cat-data">Data</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> A tuple with named fields. Access by name not just index. Lightweight, immutable, memory-efficient data container.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">from</span> collections <span class="kw">import</span> <span class="fn">namedtuple</span>
+
+<span class="cl">Point</span> = <span class="fn">namedtuple</span>(<span class="st">"Point"</span>, [<span class="st">"x"</span>, <span class="st">"y"</span>])
+p = <span class="cl">Point</span>(<span class="nm">3</span>, <span class="nm">7</span>)
+p.x          <span class="cm"># 3</span>
+p.y          <span class="cm"># 7</span>
+p[<span class="nm">0</span>]         <span class="cm"># 3  — still works as tuple</span>
+
+<span class="cl">Employee</span> = <span class="fn">namedtuple</span>(<span class="st">"Employee"</span>, [<span class="st">"name"</span>,<span class="st">"dept"</span>,<span class="st">"salary"</span>])
+emp = <span class="cl">Employee</span>(<span class="st">"Ali"</span>, <span class="st">"ML"</span>, <span class="nm">5000</span>)
+<span class="fn">print</span>(emp.name, emp.salary)</pre>
+    </div>
+    <div class="when-label">Returning multiple values cleanly, simple data records without full class overhead.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ FUNCTIONS & OOP ══ -->
+
+<div class="card" data-cat="func">
+  <div class="card-header">
+    <span class="num">16</span>
+    <span class="card-title">*args and **kwargs</span>
+    <span class="cat-tag cat-func">Func</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> <strong>*args</strong> collects extra positional arguments as a tuple. <strong>**kwargs</strong> collects extra keyword arguments as a dict. Use to build flexible APIs.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre><span class="kw">def</span> <span class="fn">func</span>(*args, **kwargs):</pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">def</span> <span class="fn">log</span>(msg, *tags, **meta):
+    <span class="fn">print</span>(f<span class="st">"[{', '.join(tags)}] {msg}"</span>)
+    <span class="kw">for</span> k, v <span class="kw">in</span> meta.<span class="fn">items</span>():
+        <span class="fn">print</span>(f<span class="st">"  {k}={v}"</span>)
+
+<span class="fn">log</span>(<span class="st">"Server started"</span>, <span class="st">"INFO"</span>, <span class="st">"BOOT"</span>, port=<span class="nm">8080</span>, env=<span class="st">"prod"</span>)
+
+<span class="cm"># Spread / unpack into function call</span>
+args = (<span class="nm">1</span>, <span class="nm">2</span>); kwargs = {<span class="st">"z"</span>:<span class="nm">3</span>}
+<span class="fn">func</span>(*args, **kwargs)   <span class="cm"># same as func(1, 2, z=3)</span></pre>
+    </div>
+    <div class="when-label">Wrapper functions, decorators, APIs that accept variable options.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="func">
+  <div class="card-header">
+    <span class="num">17</span>
+    <span class="card-title">lambda</span>
+    <span class="cat-tag cat-func">Func</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> An anonymous one-line function. Use as a throwaway function, especially as a key= argument. Not for complex logic.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre><span class="kw">lambda</span> args: expression</pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="cm"># As key for sorted()</span>
+<span class="fn">sorted</span>(users, key=<span class="kw">lambda</span> u: u[<span class="st">"age"</span>])
+
+<span class="cm"># With map/filter</span>
+<span class="fn">list</span>(<span class="fn">map</span>(<span class="kw">lambda</span> x: x**<span class="nm">2</span>, [<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>]))   <span class="cm"># [1,4,9]</span>
+<span class="fn">list</span>(<span class="fn">filter</span>(<span class="kw">lambda</span> x: x%<span class="nm">2</span>==<span class="nm">0</span>, nums))  <span class="cm"># evens</span>
+
+<span class="cm"># Store in variable (use named def instead for reuse)</span>
+double = <span class="kw">lambda</span> x: x * <span class="nm">2</span>
+double(<span class="nm">5</span>)   <span class="cm"># 10</span></pre>
+    </div>
+    <div class="when-label">Short one-off transformations as arguments. If it's more than one expression — use def.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="func">
+  <div class="card-header">
+    <span class="num">18</span>
+    <span class="card-title">Decorator Pattern</span>
+    <span class="cat-tag cat-func">Func</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> A decorator wraps a function to add behavior before/after it runs — without changing the original function. The <strong>@</strong> syntax is sugar for <code>func = decorator(func)</code>.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre><span class="kw">def</span> <span class="fn">my_decorator</span>(func):
+    <span class="kw">def</span> <span class="fn">wrapper</span>(*args, **kwargs):
+        <span class="cm"># before</span>
+        result = <span class="fn">func</span>(*args, **kwargs)
+        <span class="cm"># after</span>
+        <span class="kw">return</span> result
+    <span class="kw">return</span> wrapper
+
+<span class="dc">@my_decorator</span>
+<span class="kw">def</span> <span class="fn">target</span>(): ...</pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">import</span> time
+
+<span class="kw">def</span> <span class="fn">timer</span>(func):
+    <span class="kw">def</span> <span class="fn">wrapper</span>(*args, **kwargs):
+        start = time.<span class="fn">time</span>()
+        res = <span class="fn">func</span>(*args, **kwargs)
+        <span class="fn">print</span>(f<span class="st">"{func.__name__} took {time.time()-start:.3f}s"</span>)
+        <span class="kw">return</span> res
+    <span class="kw">return</span> wrapper
+
+<span class="dc">@timer</span>
+<span class="kw">def</span> <span class="fn">slow_op</span>(): time.<span class="fn">sleep</span>(<span class="nm">1</span>)</pre>
+    </div>
+    <div class="when-label">Logging, timing, authentication checks, caching, retry logic.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="func">
+  <div class="card-header">
+    <span class="num">19</span>
+    <span class="card-title">Class — __init__, self, methods</span>
+    <span class="cat-tag cat-func">Func</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> <strong>self</strong> is the instance. <strong>__init__</strong> runs on creation. Methods are just functions that receive self as first arg.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">class</span> <span class="cl">BankAccount</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, owner, balance=<span class="nm">0</span>):
+        self.owner = owner
+        self.balance = balance
+
+    <span class="kw">def</span> <span class="fn">deposit</span>(self, amount):
+        self.balance += amount
+
+    <span class="kw">def</span> <span class="fn">__repr__</span>(self):
+        <span class="kw">return</span> f<span class="st">"Account({self.owner}, ${self.balance})"</span>
+
+acc = <span class="cl">BankAccount</span>(<span class="st">"Ali"</span>, <span class="nm">500</span>)
+acc.<span class="fn">deposit</span>(<span class="nm">200</span>)
+<span class="fn">print</span>(acc)   <span class="cm"># Account(Ali, $700)</span></pre>
+    </div>
+    <div class="when-label">Modeling real-world entities with state + behavior. Every serious project.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="func">
+  <div class="card-header">
+    <span class="num">20</span>
+    <span class="card-title">@property</span>
+    <span class="cat-tag cat-func">Func</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Access a method like an attribute (no parentheses). Use for computed values or controlled attribute access.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">class</span> <span class="cl">Circle</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, radius):
+        self._radius = radius
+
+    <span class="dc">@property</span>
+    <span class="kw">def</span> <span class="fn">area</span>(self):
+        <span class="kw">return</span> <span class="nm">3.14159</span> * self._radius ** <span class="nm">2</span>
+
+    <span class="dc">@property</span>
+    <span class="kw">def</span> <span class="fn">radius</span>(self): <span class="kw">return</span> self._radius
+
+    <span class="dc">@radius.setter</span>
+    <span class="kw">def</span> <span class="fn">radius</span>(self, v):
+        <span class="kw">if</span> v < <span class="nm">0</span>: <span class="kw">raise</span> <span class="cl">ValueError</span>(<span class="st">"negative"</span>)
+        self._radius = v
+
+c = <span class="cl">Circle</span>(<span class="nm">5</span>)
+c.area      <span class="cm"># 78.53 — no () needed</span></pre>
+    </div>
+    <div class="when-label">Computed attributes, validation on set, exposing private state cleanly.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="func">
+  <div class="card-header">
+    <span class="num">21</span>
+    <span class="card-title">Inheritance & super()</span>
+    <span class="cat-tag cat-func">Func</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Child class inherits all methods of parent. <strong>super()</strong> calls the parent's method — critical in __init__ to not break the parent setup.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">class</span> <span class="cl">Animal</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name):
+        self.name = name
+    <span class="kw">def</span> <span class="fn">speak</span>(self): <span class="kw">return</span> <span class="st">"..."</span>
+
+<span class="kw">class</span> <span class="cl">Dog</span>(<span class="cl">Animal</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, breed):
+        <span class="fn">super</span>().<span class="fn">__init__</span>(name)   <span class="cm"># call parent __init__</span>
+        self.breed = breed
+    <span class="kw">def</span> <span class="fn">speak</span>(self): <span class="kw">return</span> <span class="st">"Woof!"</span>
+
+d = <span class="cl">Dog</span>(<span class="st">"Rex"</span>, <span class="st">"Labrador"</span>)
+d.<span class="fn">speak</span>()   <span class="cm"># "Woof!"</span>
+d.name       <span class="cm"># "Rex"  — inherited</span></pre>
+    </div>
+    <div class="when-label">Extending existing classes, specializing behavior, DRY principle in OOP.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="func">
+  <div class="card-header">
+    <span class="num">22</span>
+    <span class="card-title">@staticmethod and @classmethod</span>
+    <span class="cat-tag cat-func">Func</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>@staticmethod:</strong> no self, no cls — just a utility function inside a class namespace. <strong>@classmethod:</strong> receives the class (cls) — used as alternative constructors.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">class</span> <span class="cl">User</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, age):
+        self.name = name; self.age = age
+
+    <span class="dc">@classmethod</span>
+    <span class="kw">def</span> <span class="fn">from_dict</span>(cls, data):      <span class="cm"># alt constructor</span>
+        <span class="kw">return</span> <span class="fn">cls</span>(data[<span class="st">"name"</span>], data[<span class="st">"age"</span>])
+
+    <span class="dc">@staticmethod</span>
+    <span class="kw">def</span> <span class="fn">validate_age</span>(age):         <span class="cm"># utility — no self needed</span>
+        <span class="kw">return</span> <span class="nm">0</span> <= age <= <span class="nm">120</span>
+
+u = <span class="cl">User</span>.<span class="fn">from_dict</span>({<span class="st">"name"</span>:<span class="st">"Ali"</span>, <span class="st">"age"</span>:<span class="nm">25</span>})
+<span class="cl">User</span>.<span class="fn">validate_age</span>(<span class="nm">25</span>)   <span class="cm"># True</span></pre>
+    </div>
+    <div class="when-label">@classmethod for factory methods (from_json, from_csv). @staticmethod for helpers.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="func">
+  <div class="card-header">
+    <span class="num">23</span>
+    <span class="card-title">dataclasses</span>
+    <span class="cat-tag cat-func">Func</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Auto-generates __init__, __repr__, __eq__ from field declarations. Less boilerplate for data-holding classes.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field
+
+<span class="dc">@dataclass</span>
+<span class="kw">class</span> <span class="cl">Product</span>:
+    name: <span class="fn">str</span>
+    price: <span class="fn">float</span>
+    tags: <span class="fn">list</span> = field(default_factory=<span class="fn">list</span>)
+
+p = <span class="cl">Product</span>(<span class="st">"Laptop"</span>, <span class="nm">999.99</span>)
+<span class="fn">print</span>(p)
+<span class="cm"># Product(name='Laptop', price=999.99, tags=[])</span>
+
+<span class="cm"># frozen=True makes it immutable (like a named tuple)</span>
+<span class="dc">@dataclass</span>(frozen=<span class="kw">True</span>)
+<span class="kw">class</span> <span class="cl">Point</span>:
+    x: <span class="fn">float</span>; y: <span class="fn">float</span></pre>
+    </div>
+    <div class="when-label">Any time you write a class mostly to hold data. Replaces __init__/__repr__ boilerplate.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ FILE & IO ══ -->
+
+<div class="card" data-cat="io">
+  <div class="card-header">
+    <span class="num">24</span>
+    <span class="card-title">File Handling — with open()</span>
+    <span class="cat-tag cat-io">I/O</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Always use <strong>with open()</strong> — it auto-closes the file even if an error occurs. Never use open() without with.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="cm"># READ</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"data.txt"</span>, <span class="st">"r"</span>, encoding=<span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+    content = f.<span class="fn">read</span>()         <span class="cm"># entire file as string</span>
+    lines = f.<span class="fn">readlines</span>()     <span class="cm"># list of lines</span>
+
+<span class="cm"># Loop line by line (memory-efficient)</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"data.txt"</span>) <span class="kw">as</span> f:
+    <span class="kw">for</span> line <span class="kw">in</span> f:
+        <span class="fn">process</span>(line.<span class="fn">strip</span>())
+
+<span class="cm"># WRITE</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"out.txt"</span>, <span class="st">"w"</span>) <span class="kw">as</span> f:
+    f.<span class="fn">write</span>(<span class="st">"Hello\n"</span>)
+    f.<span class="fn">writelines</span>(lines)
+
+<span class="cm"># APPEND  mode="a"</span></pre>
+    </div>
+    <div class="when-label">Every file read/write operation. Non-negotiable pattern.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="io">
+  <div class="card-header">
+    <span class="num">25</span>
+    <span class="card-title">JSON — load & dump</span>
+    <span class="cat-tag cat-io">I/O</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> <strong>json.load(f)</strong> → file to Python dict. <strong>json.loads(s)</strong> → string to dict. <strong>dump</strong> = write. <strong>dumps</strong> = to string.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">import</span> json
+
+<span class="cm"># Read JSON file → Python dict</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"config.json"</span>) <span class="kw">as</span> f:
+    config = json.<span class="fn">load</span>(f)
+
+<span class="cm"># Parse JSON string</span>
+data = json.<span class="fn">loads</span>(<span class="st">'{"name":"Ali","age":25}'</span>)
+
+<span class="cm"># Write dict → JSON file</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"out.json"</span>, <span class="st">"w"</span>) <span class="kw">as</span> f:
+    json.<span class="fn">dump</span>(data, f, indent=<span class="nm">2</span>, ensure_ascii=<span class="kw">False</span>)
+
+<span class="cm"># Dict → string</span>
+s = json.<span class="fn">dumps</span>(data)   <span class="cm"># '{"name":"Ali",...}'</span></pre>
+    </div>
+    <div class="when-label">APIs, config files, saving/loading app state. Most common data exchange format.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="io">
+  <div class="card-header">
+    <span class="num">26</span>
+    <span class="card-title">os and pathlib — Paths & Files</span>
+    <span class="cat-tag cat-io">I/O</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Use <strong>pathlib.Path</strong> (modern) over os.path for path handling. It's OOP-based, cleaner, and cross-platform.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">from</span> pathlib <span class="kw">import</span> <span class="cl">Path</span>
+<span class="kw">import</span> os
+
+p = <span class="cl">Path</span>(<span class="st">"data/results"</span>)
+p.<span class="fn">mkdir</span>(parents=<span class="kw">True</span>, exist_ok=<span class="kw">True</span>)   <span class="cm"># make dir</span>
+
+<span class="cl">Path</span>.<span class="fn">cwd</span>()                <span class="cm"># current directory</span>
+p.<span class="fn">exists</span>()                <span class="cm"># bool</span>
+p.<span class="fn">is_file</span>() / p.<span class="fn">is_dir</span>()
+
+<span class="cm"># Iterate files in dir</span>
+<span class="kw">for</span> f <span class="kw">in</span> <span class="cl">Path</span>(<span class="st">"."</span>).<span class="fn">glob</span>(<span class="st">"*.csv"</span>):
+    <span class="fn">print</span>(f.name, f.stem, f.suffix)
+
+<span class="cm"># Build paths safely (no string concatenation)</span>
+full = <span class="cl">Path</span>(<span class="st">"data"</span>) / <span class="st">"2024"</span> / <span class="st">"report.csv"</span></pre>
+    </div>
+    <div class="when-label">Any file system operation: build paths, check existence, iterate directories.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="io">
+  <div class="card-header">
+    <span class="num">27</span>
+    <span class="card-title">CSV — Reading & Writing</span>
+    <span class="cat-tag cat-io">I/O</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Use <strong>csv.DictReader</strong> to get rows as dicts (column name as key). Far more readable than indexing by position.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">import</span> csv
+
+<span class="cm"># Read — rows as dicts</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"data.csv"</span>, newline=<span class="st">""</span>) <span class="kw">as</span> f:
+    reader = csv.<span class="cl">DictReader</span>(f)
+    <span class="kw">for</span> row <span class="kw">in</span> reader:
+        <span class="fn">print</span>(row[<span class="st">"name"</span>], row[<span class="st">"score"</span>])
+
+<span class="cm"># Write</span>
+fields = [<span class="st">"name"</span>, <span class="st">"score"</span>]
+rows = [{<span class="st">"name"</span>:<span class="st">"Ali"</span>, <span class="st">"score"</span>:<span class="nm">88</span>}]
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"out.csv"</span>, <span class="st">"w"</span>, newline=<span class="st">""</span>) <span class="kw">as</span> f:
+    w = csv.<span class="cl">DictWriter</span>(f, fieldnames=fields)
+    w.<span class="fn">writeheader</span>()
+    w.<span class="fn">writerows</span>(rows)</pre>
+    </div>
+    <div class="when-label">Data pipelines, ETL, reading exports from Excel/Google Sheets.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ ERROR & FLOW ══ -->
+
+<div class="card" data-cat="error">
+  <div class="card-header">
+    <span class="num">28</span>
+    <span class="card-title">try / except / finally</span>
+    <span class="cat-tag cat-error">Error</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> <strong>try</strong> = risky code. <strong>except</strong> = handle specific error. <strong>else</strong> = runs if no error. <strong>finally</strong> = ALWAYS runs (cleanup).</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>Template</div>
+      <pre><span class="kw">try</span>:
+    risky_code()
+<span class="kw">except</span> <span class="cl">SpecificError</span> <span class="kw">as</span> e:
+    <span class="fn">handle</span>(e)
+<span class="kw">except</span> (<span class="cl">TypeError</span>, <span class="cl">ValueError</span>) <span class="kw">as</span> e:
+    <span class="fn">handle</span>(e)
+<span class="kw">else</span>:
+    <span class="cm"># no error occurred</span>
+<span class="kw">finally</span>:
+    <span class="cm"># always runs — cleanup here</span></pre>
+    </div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">try</span>:
+    result = <span class="nm">10</span> / num
+<span class="kw">except</span> <span class="cl">ZeroDivisionError</span>:
+    result = <span class="kw">None</span>
+<span class="kw">except</span> <span class="cl">TypeError</span> <span class="kw">as</span> e:
+    <span class="fn">print</span>(f<span class="st">"Type error: {e}"</span>)
+<span class="kw">finally</span>:
+    db.<span class="fn">close</span>()   <span class="cm"># close whether or not error</span></pre>
+    </div>
+    <div class="when-label">File ops, network calls, user input parsing, DB operations. Always catch specific exceptions.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="error">
+  <div class="card-header">
+    <span class="num">29</span>
+    <span class="card-title">Custom Exceptions</span>
+    <span class="cat-tag cat-error">Error</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Define your own exception classes for domain-specific errors. Inherit from Exception. Makes errors meaningful and catchable independently.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">class</span> <span class="cl">InsufficientFundsError</span>(<span class="cl">Exception</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, needed, available):
+        self.needed = needed
+        self.available = available
+        <span class="fn">super</span>().<span class="fn">__init__</span>(
+            f<span class="st">"Need ${needed}, only ${available} available"</span>)
+
+<span class="kw">def</span> <span class="fn">withdraw</span>(account, amount):
+    <span class="kw">if</span> amount > account.balance:
+        <span class="kw">raise</span> <span class="cl">InsufficientFundsError</span>(amount, account.balance)
+
+<span class="kw">try</span>:
+    <span class="fn">withdraw</span>(acc, <span class="nm">9999</span>)
+<span class="kw">except</span> <span class="cl">InsufficientFundsError</span> <span class="kw">as</span> e:
+    <span class="fn">print</span>(e.needed, e.available)</pre>
+    </div>
+    <div class="when-label">Any library/app code — gives callers the ability to catch your specific errors.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="error">
+  <div class="card-header">
+    <span class="num">30</span>
+    <span class="card-title">Generator / yield</span>
+    <span class="cat-tag cat-error">Flow</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> <strong>yield</strong> turns a function into a generator — it produces values one at a time, on demand. Saves memory for large sequences.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="cm"># Generator function</span>
+<span class="kw">def</span> <span class="fn">count_up</span>(limit):
+    n = <span class="nm">0</span>
+    <span class="kw">while</span> n < limit:
+        <span class="kw">yield</span> n
+        n += <span class="nm">1</span>
+
+<span class="kw">for</span> x <span class="kw">in</span> <span class="fn">count_up</span>(<span class="nm">5</span>):
+    <span class="fn">print</span>(x)   <span class="cm"># 0 1 2 3 4</span>
+
+<span class="cm"># Generator expression (like list comp but lazy)</span>
+gen = (x**<span class="nm">2</span> <span class="kw">for</span> x <span class="kw">in</span> range(<span class="nm">1000000</span>))
+<span class="fn">next</span>(gen)   <span class="cm"># 0 — computed on demand</span>
+
+<span class="cm"># Read huge file line-by-line</span>
+<span class="kw">def</span> <span class="fn">read_lines</span>(path):
+    <span class="kw">with</span> <span class="fn">open</span>(path) <span class="kw">as</span> f:
+        <span class="kw">for</span> line <span class="kw">in</span> f: <span class="kw">yield</span> line.<span class="fn">strip</span>()</pre>
+    </div>
+    <div class="when-label">Large datasets, infinite sequences, streaming data. Use () instead of [] for lazy evaluation.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="error">
+  <div class="card-header">
+    <span class="num">31</span>
+    <span class="card-title">Context Manager — with statement</span>
+    <span class="cat-tag cat-error">Flow</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> <strong>with</strong> guarantees __exit__ is called on block exit (error or not). Build your own with <strong>contextlib.contextmanager</strong>.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">from</span> contextlib <span class="kw">import</span> contextmanager
+<span class="kw">import</span> time
+
+<span class="dc">@contextmanager</span>
+<span class="kw">def</span> <span class="fn">timer</span>(label):
+    start = time.<span class="fn">time</span>()
+    <span class="kw">yield</span>                   <span class="cm"># code inside 'with' runs here</span>
+    elapsed = time.<span class="fn">time</span>() - start
+    <span class="fn">print</span>(f<span class="st">"{label}: {elapsed:.3f}s"</span>)
+
+<span class="kw">with</span> <span class="fn">timer</span>(<span class="st">"data load"</span>):
+    data = <span class="fn">load_big_dataset</span>()
+
+<span class="cm"># Multiple context managers</span>
+<span class="kw">with</span> <span class="fn">open</span>(<span class="st">"a"</span>) <span class="kw">as</span> f1, <span class="fn">open</span>(<span class="st">"b"</span>) <span class="kw">as</span> f2:
+    ...</pre>
+    </div>
+    <div class="when-label">DB connections, locks, timers, temp directories — any resource needing guaranteed cleanup.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="error">
+  <div class="card-header">
+    <span class="num">32</span>
+    <span class="card-title">any() and all()</span>
+    <span class="cat-tag cat-error">Flow</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>any()</strong> → True if AT LEAST ONE item is truthy. <strong>all()</strong> → True if EVERY item is truthy. Both short-circuit (stop early).</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>scores = [<span class="nm">88</span>, <span class="nm">72</span>, <span class="nm">91</span>, <span class="nm">55</span>]
+
+<span class="fn">all</span>(s >= <span class="nm">60</span> <span class="kw">for</span> s <span class="kw">in</span> scores)   <span class="cm"># False — 55 fails</span>
+<span class="fn">any</span>(s >= <span class="nm">90</span> <span class="kw">for</span> s <span class="kw">in</span> scores)   <span class="cm"># True — 91 passes</span>
+
+<span class="cm"># Validate form fields all non-empty</span>
+fields = [name, email, phone]
+<span class="kw">if</span> <span class="fn">all</span>(fields):
+    <span class="fn">submit_form</span>()
+
+<span class="cm"># Check if any item in list is dangerous</span>
+<span class="fn">any</span>(word <span class="kw">in</span> blacklist <span class="kw">for</span> word <span class="kw">in</span> user_input.<span class="fn">split</span>())</pre>
+    </div>
+    <div class="when-label">Validation, permission checks, data quality gates.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ STD LIBRARY ══ -->
+
+<div class="card" data-cat="lib">
+  <div class="card-header">
+    <span class="num">33</span>
+    <span class="card-title">functools.lru_cache</span>
+    <span class="cat-tag cat-lib">Lib</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Caches function results by input arguments. Same inputs → returns cached result instantly. One decorator. Zero effort.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">from</span> functools <span class="kw">import</span> lru_cache
+
+<span class="dc">@lru_cache</span>(maxsize=<span class="kw">None</span>)
+<span class="kw">def</span> <span class="fn">fib</span>(n):
+    <span class="kw">if</span> n <= <span class="nm">1</span>: <span class="kw">return</span> n
+    <span class="kw">return</span> <span class="fn">fib</span>(n-<span class="nm">1</span>) + <span class="fn">fib</span>(n-<span class="nm">2</span>)
+
+<span class="fn">fib</span>(<span class="nm">50</span>)   <span class="cm"># instant — without cache: 2^50 calls</span>
+
+<span class="cm"># Cache expensive DB/API calls</span>
+<span class="dc">@lru_cache</span>(maxsize=<span class="nm">128</span>)
+<span class="kw">def</span> <span class="fn">get_user</span>(user_id):
+    <span class="kw">return</span> db.<span class="fn">query</span>(user_id)
+
+<span class="cm"># Clear cache</span>
+<span class="fn">get_user</span>.cache_clear()</pre>
+    </div>
+    <div class="when-label">Recursive algorithms, repeated expensive lookups, memoization.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="lib">
+  <div class="card-header">
+    <span class="num">34</span>
+    <span class="card-title">itertools — chain, product, combinations</span>
+    <span class="cat-tag cat-lib">Lib</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Lazy iterators for combinatorics and chaining. No memory cost until you consume them.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">import</span> itertools <span class="kw">as</span> it
+
+<span class="cm"># Flatten multiple lists into one</span>
+<span class="fn">list</span>(it.<span class="fn">chain</span>([<span class="nm">1</span>,<span class="nm">2</span>],[<span class="nm">3</span>,<span class="nm">4</span>],[<span class="nm">5</span>]))  <span class="cm"># [1,2,3,4,5]</span>
+
+<span class="cm"># All combinations of 2 from list</span>
+<span class="fn">list</span>(it.<span class="fn">combinations</span>([<span class="st">"A"</span>,<span class="st">"B"</span>,<span class="st">"C"</span>], <span class="nm">2</span>))
+<span class="cm"># [('A','B'),('A','C'),('B','C')]</span>
+
+<span class="cm"># Cartesian product (all combinations)</span>
+<span class="fn">list</span>(it.<span class="fn">product</span>([<span class="nm">0</span>,<span class="nm">1</span>], repeat=<span class="nm">3</span>))
+<span class="cm"># 8 binary combos</span>
+
+<span class="cm"># Repeat item n times</span>
+it.<span class="fn">repeat</span>(<span class="st">"*"</span>, <span class="nm">5</span>)   <span class="cm"># *, *, *, *, *</span>
+
+<span class="cm"># Group by key</span>
+it.<span class="fn">groupby</span>(sorted_data, key=<span class="kw">lambda</span> x: x[<span class="st">"dept"</span>])</pre>
+    </div>
+    <div class="when-label">Combinatorics, flattening, grouping, brute-force parameter search.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="lib">
+  <div class="card-header">
+    <span class="num">35</span>
+    <span class="card-title">datetime — dates and times</span>
+    <span class="cat-tag cat-lib">Lib</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Use <strong>datetime.now()</strong> for current time. <strong>timedelta</strong> for arithmetic. <strong>strftime/strptime</strong> for string conversion.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">from</span> datetime <span class="kw">import</span> datetime, timedelta
+
+now = datetime.<span class="fn">now</span>()
+<span class="fn">print</span>(now.<span class="fn">strftime</span>(<span class="st">"%Y-%m-%d %H:%M"</span>))   <span class="cm"># "2025-04-07 14:30"</span>
+
+<span class="cm"># Parse string to datetime</span>
+dt = datetime.<span class="fn">strptime</span>(<span class="st">"2025-01-15"</span>, <span class="st">"%Y-%m-%d"</span>)
+
+<span class="cm"># Arithmetic</span>
+tomorrow = now + timedelta(days=<span class="nm">1</span>)
+week_ago = now - timedelta(weeks=<span class="nm">1</span>)
+diff = now - dt          <span class="cm"># timedelta object</span>
+diff.days                <span class="cm"># number of days between</span>
+
+<span class="cm"># Timestamp for filenames</span>
+ts = now.<span class="fn">strftime</span>(<span class="st">"%Y%m%d_%H%M%S"</span>)</pre>
+    </div>
+    <div class="when-label">Logging timestamps, scheduling, date math, file naming.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="lib">
+  <div class="card-header">
+    <span class="num">36</span>
+    <span class="card-title">re — Regular Expressions</span>
+    <span class="cat-tag cat-lib">Lib</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Pattern matching on strings. <strong>re.search</strong> = find anywhere. <strong>re.match</strong> = from start. <strong>re.findall</strong> = all matches. <strong>re.sub</strong> = replace.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">import</span> re
+
+text = <span class="st">"Call 0501234567 or email me@test.com"</span>
+
+<span class="cm"># Find phone numbers</span>
+phones = re.<span class="fn">findall</span>(r<span class="st">"\d{10}"</span>, text)    <span class="cm"># ['0501234567']</span>
+
+<span class="cm"># Find email</span>
+match = re.<span class="fn">search</span>(r<span class="st">"\S+@\S+\.\S+"</span>, text)
+<span class="kw">if</span> match: <span class="fn">print</span>(match.<span class="fn">group</span>())          <span class="cm"># me@test.com</span>
+
+<span class="cm"># Replace pattern</span>
+clean = re.<span class="fn">sub</span>(r<span class="st">"[^a-zA-Z0-9 ]"</span>, <span class="st">""</span>, text)
+
+<span class="cm"># Compile for reuse (faster in loops)</span>
+pat = re.<span class="fn">compile</span>(r<span class="st">"\d+"</span>)
+pat.<span class="fn">findall</span>(text)</pre>
+    </div>
+    <div class="when-label">Data cleaning, email/phone/URL validation, log parsing, text extraction.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="lib">
+  <div class="card-header">
+    <span class="num">37</span>
+    <span class="card-title">logging</span>
+    <span class="cat-tag cat-lib">Lib</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Never use print() for debugging in production. Use <strong>logging</strong>. Levels: DEBUG → INFO → WARNING → ERROR → CRITICAL.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">import</span> logging
+
+logging.<span class="fn">basicConfig</span>(
+    level=logging.INFO,
+    format=<span class="st">"%(asctime)s %(levelname)s %(message)s"</span>,
+    handlers=[
+        logging.<span class="cl">FileHandler</span>(<span class="st">"app.log"</span>),
+        logging.<span class="cl">StreamHandler</span>()
+    ]
+)
+
+logger = logging.<span class="fn">getLogger</span>(__name__)
+
+logger.<span class="fn">info</span>(<span class="st">"Server started on port 8080"</span>)
+logger.<span class="fn">warning</span>(f<span class="st">"Retrying... attempt {n}"</span>)
+logger.<span class="fn">error</span>(<span class="st">"DB connection failed"</span>, exc_info=<span class="kw">True</span>)</pre>
+    </div>
+    <div class="when-label">Every script beyond prototyping. Replaces all print() statements in serious code.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="lib">
+  <div class="card-header">
+    <span class="num">38</span>
+    <span class="card-title">functools.partial</span>
+    <span class="cat-tag cat-lib">Lib</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Create a new function by pre-filling some arguments of an existing function. Reduces repetition when calling the same function with mostly the same args.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">from</span> functools <span class="kw">import</span> partial
+
+<span class="kw">def</span> <span class="fn">power</span>(base, exponent):
+    <span class="kw">return</span> base ** exponent
+
+square = partial(<span class="fn">power</span>, exponent=<span class="nm">2</span>)
+cube   = partial(<span class="fn">power</span>, exponent=<span class="nm">3</span>)
+
+square(<span class="nm">5</span>)   <span class="cm"># 25</span>
+cube(<span class="nm">3</span>)    <span class="cm"># 27</span>
+
+<span class="cm"># Pre-fill print with separator</span>
+log = partial(<span class="fn">print</span>, sep=<span class="st">" | "</span>, end=<span class="st">"\n\n"</span>)
+<span class="fn">log</span>(<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>)   <span class="cm"># a | b | c</span></pre>
+    </div>
+    <div class="when-label">Creating specialized versions of generic functions, callback configuration.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="lib">
+  <div class="card-header">
+    <span class="num">39</span>
+    <span class="card-title">map() and filter()</span>
+    <span class="cat-tag cat-lib">Lib</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> <strong>map</strong> applies a function to every item. <strong>filter</strong> keeps items where function returns True. Both return lazy iterators — wrap in list() to get results.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre>nums = [<span class="nm">1</span>,<span class="nm">2</span>,<span class="nm">3</span>,<span class="nm">4</span>,<span class="nm">5</span>]
+
+<span class="cm"># map: apply to each</span>
+<span class="fn">list</span>(<span class="fn">map</span>(<span class="kw">lambda</span> x: x**<span class="nm">2</span>, nums))    <span class="cm"># [1,4,9,16,25]</span>
+<span class="fn">list</span>(<span class="fn">map</span>(<span class="fn">str</span>, nums))               <span class="cm"># ['1','2','3','4','5']</span>
+
+<span class="cm"># filter: keep matching</span>
+<span class="fn">list</span>(<span class="fn">filter</span>(<span class="kw">lambda</span> x: x%<span class="nm">2</span>==<span class="nm">0</span>, nums)) <span class="cm"># [2,4]</span>
+
+<span class="cm"># Prefer list comprehensions for readability</span>
+<span class="cm"># [x**2 for x in nums]  ← same as map</span>
+<span class="cm"># [x for x in nums if x%2==0]  ← same as filter</span></pre>
+    </div>
+    <div class="when-label">Type conversion on lists (map(str, ...)), filtering large datasets.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="lib">
+  <div class="card-header">
+    <span class="num">40</span>
+    <span class="card-title">argparse — CLI Arguments</span>
+    <span class="cat-tag cat-lib">Lib</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Build command-line interfaces for your scripts. Users pass arguments without editing source code.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">import</span> argparse
+
+parser = argparse.<span class="cl">ArgumentParser</span>(description=<span class="st">"Train model"</span>)
+parser.<span class="fn">add_argument</span>(<span class="st">"--epochs"</span>, type=<span class="fn">int</span>, default=<span class="nm">10</span>)
+parser.<span class="fn">add_argument</span>(<span class="st">"--lr"</span>, type=<span class="fn">float</span>, default=<span class="nm">0.001</span>)
+parser.<span class="fn">add_argument</span>(<span class="st">"--data"</span>, type=<span class="fn">str</span>, required=<span class="kw">True</span>)
+parser.<span class="fn">add_argument</span>(<span class="st">"--verbose"</span>, action=<span class="st">"store_true"</span>)
+
+args = parser.<span class="fn">parse_args</span>()
+<span class="fn">train</span>(data=args.data, epochs=args.epochs, lr=args.lr)
+
+<span class="cm"># Usage: python train.py --data ./data --epochs 50 --verbose</span></pre>
+    </div>
+    <div class="when-label">Any reusable script — ML training, data pipelines, automation tools.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PRO PATTERNS ══ -->
+
+<div class="card" data-cat="pro">
+  <div class="card-header">
+    <span class="num">41</span>
+    <span class="card-title">Type Hints</span>
+    <span class="cat-tag cat-pro">Pro</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Annotate function signatures with types. Not enforced at runtime, but enables IDE autocomplete, type checkers (mypy), and self-documenting code.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">from</span> typing <span class="kw">import</span> Optional, Union, List, Dict
+
+<span class="kw">def</span> <span class="fn">process</span>(
+    name: <span class="fn">str</span>,
+    scores: List[<span class="fn">float</span>],
+    config: Optional[Dict[<span class="fn">str</span>, <span class="fn">str</span>]] = <span class="kw">None</span>
+) -> <span class="fn">float</span>:
+    <span class="kw">return</span> <span class="fn">sum</span>(scores) / <span class="fn">len</span>(scores)
+
+<span class="cm"># Python 3.10+ — cleaner union syntax</span>
+<span class="kw">def</span> <span class="fn">parse</span>(val: <span class="fn">str</span> | <span class="fn">int</span> | <span class="kw">None</span>) -> <span class="fn">str</span>: ...
+
+<span class="cm"># Type aliases</span>
+Matrix = List[List[<span class="fn">float</span>]]
+<span class="kw">def</span> <span class="fn">dot</span>(a: Matrix, b: Matrix) -> Matrix: ...</pre>
+    </div>
+    <div class="when-label">All production code. Makes code readable, refactorable, and IDE-friendly.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="pro">
+  <div class="card-header">
+    <span class="num">42</span>
+    <span class="card-title">Walrus Operator := (Assignment Expression)</span>
+    <span class="cat-tag cat-pro">Pro</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Assign a value AND use it in the same expression. Eliminates repeating a computation.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="cm"># Without walrus — compute twice or use temp var</span>
+data = <span class="fn">fetch</span>()
+<span class="kw">if</span> data: <span class="fn">process</span>(data)
+
+<span class="cm"># With walrus — one line</span>
+<span class="kw">if</span> data := <span class="fn">fetch</span>():
+    <span class="fn">process</span>(data)
+
+<span class="cm"># In while loop</span>
+<span class="kw">while</span> chunk := f.<span class="fn">read</span>(<span class="nm">1024</span>):
+    <span class="fn">process</span>(chunk)
+
+<span class="cm"># In comprehension with expensive op</span>
+results = [clean <span class="kw">for</span> x <span class="kw">in</span> data
+           <span class="kw">if</span> (clean := <span class="fn">expensive_clean</span>(x)) <span class="kw">is not</span> <span class="kw">None</span>]</pre>
+    </div>
+    <div class="when-label">Avoid double computation in if/while, filtering + transforming in one pass.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="pro">
+  <div class="card-header">
+    <span class="num">43</span>
+    <span class="card-title">if __name__ == "__main__"</span>
+    <span class="cat-tag cat-pro">Pro</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Code under this block runs ONLY when the file is executed directly — not when imported as a module. Essential for every reusable script.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="cm"># mymodule.py</span>
+<span class="kw">def</span> <span class="fn">train</span>(data, epochs):
+    ...   <span class="cm"># importable function</span>
+
+<span class="kw">def</span> <span class="fn">main</span>():
+    args = <span class="fn">parse_args</span>()
+    <span class="fn">train</span>(args.data, args.epochs)
+
+<span class="kw">if</span> __name__ == <span class="st">"__main__"</span>:
+    <span class="fn">main</span>()
+
+<span class="cm"># python mymodule.py   → runs main()</span>
+<span class="cm"># import mymodule      → main() NOT called</span></pre>
+    </div>
+    <div class="when-label">Every Python script that can also be imported. Always. No exceptions.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="pro">
+  <div class="card-header">
+    <span class="num">44</span>
+    <span class="card-title">Dict Merge & Update (3.9+)</span>
+    <span class="cat-tag cat-pro">Pro</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> <strong>|</strong> merges two dicts into a new one. <strong>|=</strong> updates in-place. Right side wins on key conflict.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre">defaults = {<span class="st">"debug"</span>:<span class="kw">False</span>, <span class="st">"port"</span>:<span class="nm">80</span>, <span class="st">"host"</span>:<span class="st">"localhost"</span>}
+overrides = {<span class="st">"port"</span>:<span class="nm">8080</span>, <span class="st">"debug"</span>:<span class="kw">True</span>}
+
+config = defaults | overrides
+<span class="cm"># {'debug':True, 'port':8080, 'host':'localhost'}</span>
+
+<span class="cm"># In-place merge</span>
+defaults |= overrides
+
+<span class="cm"># Before 3.9 — same effect</span>
+config = {**defaults, **overrides}</pre>
+    </div>
+    <div class="when-label">Config layering (defaults + env + user), merging API responses.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="pro">
+  <div class="card-header">
+    <span class="num">45</span>
+    <span class="card-title">getattr / setattr / hasattr</span>
+    <span class="cat-tag cat-pro">Pro</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Access, set, or check object attributes by name as a string. Essential for dynamic/reflective code.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre"><span class="kw">class</span> <span class="cl">Config</span>:
+    debug = <span class="kw">False</span>; port = <span class="nm">80</span>
+
+cfg = <span class="cl">Config</span>()
+
+<span class="fn">getattr</span>(cfg, <span class="st">"port"</span>)            <span class="cm"># 80</span>
+<span class="fn">getattr</span>(cfg, <span class="st">"missing"</span>, <span class="nm">9999</span>)  <span class="cm"># 9999 — safe default</span>
+<span class="fn">setattr</span>(cfg, <span class="st">"port"</span>, <span class="nm">8080</span>)     <span class="cm"># cfg.port = 8080</span>
+<span class="fn">hasattr</span>(cfg, <span class="st">"debug"</span>)          <span class="cm"># True</span>
+
+<span class="cm"># Apply config dict to object dynamically</span>
+<span class="kw">for</span> key, val <span class="kw">in</span> config_dict.<span class="fn">items</span>():
+    <span class="fn">setattr</span>(cfg, key, val)</pre>
+    </div>
+    <div class="when-label">Plugin systems, dynamic config, serialization, testing frameworks.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="pro">
+  <div class="card-header">
+    <span class="num">46</span>
+    <span class="card-title">__dunder__ Methods (Magic Methods)</span>
+    <span class="cat-tag cat-pro">Pro</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> Define how your objects behave with Python built-in operators and functions. This is how Python achieves operator overloading.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre><span class="kw">class</span> <span class="cl">Vector</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, x, y): self.x=x; self.y=y
+    <span class="kw">def</span> <span class="fn">__repr__</span>(self): <span class="kw">return</span> f<span class="st">"Vector({self.x},{self.y})"</span>
+    <span class="kw">def</span> <span class="fn">__add__</span>(self, o): <span class="kw">return</span> <span class="cl">Vector</span>(self.x+o.x, self.y+o.y)
+    <span class="kw">def</span> <span class="fn">__len__</span>(self): <span class="kw">return</span> <span class="nm">2</span>
+    <span class="kw">def</span> <span class="fn">__eq__</span>(self, o): <span class="kw">return</span> self.x==o.x <span class="kw">and</span> self.y==o.y
+
+v1 = <span class="cl">Vector</span>(<span class="nm">1</span>,<span class="nm">2</span>); v2 = <span class="cl">Vector</span>(<span class="nm">3</span>,<span class="nm">4</span>)
+v1 + v2    <span class="cm"># Vector(4,6)</span>
+<span class="fn">len</span>(v1)    <span class="cm"># 2</span></pre>
+    </div>
+    <div class="when-label">Building domain objects: matrices, money, coordinates, custom containers.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="pro">
+  <div class="card-header">
+    <span class="num">47</span>
+    <span class="card-title">global and nonlocal</span>
+    <span class="cat-tag cat-pro">Pro</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>global</strong> = modify a module-level variable inside a function. <strong>nonlocal</strong> = modify an enclosing function's variable (closures). Use sparingly — prefer returning values.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre">count = <span class="nm">0</span>
+
+<span class="kw">def</span> <span class="fn">increment</span>():
+    <span class="kw">global</span> count       <span class="cm"># without this: UnboundLocalError</span>
+    count += <span class="nm">1</span>
+
+<span class="cm"># nonlocal — closure counter</span>
+<span class="kw">def</span> <span class="fn">make_counter</span>():
+    n = <span class="nm">0</span>
+    <span class="kw">def</span> <span class="fn">counter</span>():
+        <span class="kw">nonlocal</span> n
+        n += <span class="nm">1</span>
+        <span class="kw">return</span> n
+    <span class="kw">return</span> counter
+
+c = <span class="fn">make_counter</span>()
+c() <span class="cm"># 1</span>; c() <span class="cm"># 2</span>; c() <span class="cm"># 3</span></pre>
+    </div>
+    <div class="when-label">global for app-level state (rare). nonlocal for closures and factory functions.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="pro">
+  <div class="card-header">
+    <span class="num">48</span>
+    <span class="card-title">isinstance() and type checking</span>
+    <span class="cat-tag cat-pro">Pro</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> <strong>isinstance(x, T)</strong> checks if x is of type T OR a subclass. Better than <code>type(x) == T</code> which ignores inheritance.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre"><span class="kw">def</span> <span class="fn">process</span>(data):
+    <span class="kw">if</span> <span class="fn">isinstance</span>(data, <span class="fn">str</span>):
+        <span class="kw">return</span> data.<span class="fn">upper</span>()
+    <span class="kw">elif</span> <span class="fn">isinstance</span>(data, (<span class="fn">list</span>, <span class="fn">tuple</span>)):  <span class="cm"># check multiple</span>
+        <span class="kw">return</span> [<span class="fn">process</span>(x) <span class="kw">for</span> x <span class="kw">in</span> data]
+    <span class="kw">elif</span> <span class="fn">isinstance</span>(data, <span class="fn">int</span>):
+        <span class="kw">return</span> data * <span class="nm">2</span>
+    <span class="kw">else</span>:
+        <span class="kw">raise</span> <span class="cl">TypeError</span>(f<span class="st">"Unsupported: {type(data)}"</span>)
+
+<span class="cm"># Check class hierarchy</span>
+<span class="fn">isinstance</span>(<span class="cl">Dog</span>(), <span class="cl">Animal</span>)   <span class="cm"># True — Dog inherits Animal</span></pre>
+    </div>
+    <div class="when-label">Input validation, polymorphic functions, handling mixed-type inputs.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="pro">
+  <div class="card-header">
+    <span class="num">49</span>
+    <span class="card-title">Set / Dict Comprehension with Condition</span>
+    <span class="cat-tag cat-pro">Pro</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> The if clause filters BEFORE computing the expression. You can also use a ternary INSIDE the expression for transform-based conditions.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre"><span class="cm"># Filter THEN transform (if at end)</span>
+adults = {<span class="fn">name</span>: age <span class="kw">for</span> name, age <span class="kw">in</span> people.items() <span class="kw">if</span> age >= <span class="nm">18</span>}
+
+<span class="cm"># Transform BASED ON condition (ternary in expression)</span>
+labels = {name: (<span class="st">"adult"</span> <span class="kw">if</span> age>=<span class="nm">18</span> <span class="kw">else</span> <span class="st">"minor"</span>)
+          <span class="kw">for</span> name, age <span class="kw">in</span> people.items()}
+
+<span class="cm"># Set comprehension — unique values only</span>
+unique_domains = {email.<span class="fn">split</span>(<span class="st">"@"</span>)[<span class="nm">1</span>] <span class="kw">for</span> email <span class="kw">in</span> emails}
+
+<span class="cm"># Nested with both filter and transform</span>
+result = {k: v*<span class="nm">2</span> <span class="kw">for</span> k, v <span class="kw">in</span> d.items() <span class="kw">if</span> v > <span class="nm">0</span>}</pre>
+    </div>
+    <div class="when-label">Data transformation pipelines — filter + map in one readable expression.</div>
+  </div>
+</div>
+
+<div class="card" data-cat="pro">
+  <div class="card-header">
+    <span class="num">50</span>
+    <span class="card-title">zip() + dict() + enumerate() Composition</span>
+    <span class="cat-tag cat-pro">Pro</span>
+  </div>
+  <div class="card-body">
+    <div class="rule"><strong>Rule:</strong> The real power is composing these built-ins. Most complex data transformations are just 2–3 built-ins chained together.</div>
+    <div class="code-wrap">
+      <div class="code-label"><span></span>In Action</div>
+      <pre"><span class="cm"># Pattern 1: two lists → indexed dict</span>
+headers = [<span class="st">"name"</span>,<span class="st">"age"</span>,<span class="st">"score"</span>]
+values  = [<span class="st">"Ali"</span>, <span class="nm">25</span>, <span class="nm">88</span>]
+record = <span class="fn">dict</span>(<span class="fn">zip</span>(headers, values))
+
+<span class="cm"># Pattern 2: CSV rows → list of dicts</span>
+rows = [<span class="fn">dict</span>(<span class="fn">zip</span>(headers, row)) <span class="kw">for</span> row <span class="kw">in</span> data]
+
+<span class="cm"># Pattern 3: enumerate + zip — index + two lists</span>
+<span class="kw">for</span> i, (name, score) <span class="kw">in</span> <span class="fn">enumerate</span>(<span class="fn">zip</span>(names, scores), <span class="nm">1</span>):
+    <span class="fn">print</span>(f<span class="st">"{i}. {name}: {score}"</span>)
+
+<span class="cm"># Pattern 4: sorted + zip — ranked pairs</span>
+ranked = <span class="fn">sorted</span>(<span class="fn">zip</span>(scores, names), reverse=<span class="kw">True</span>)
+<span class="cm"># [(92,'Mia'), (88,'Ali'), (75,'Sam')]</span></pre>
+    </div>
+    <div class="when-label">Data ingestion, ETL, report generation. Master these combos — they appear everywhere.</div>
+  </div>
+</div>
+
+<div class="empty-state" id="emptyState">no patterns match — try a different search</div>
+
+</div><!-- /main -->
+
+<script>
+const cards = document.querySelectorAll('.card[data-cat]');
+const searchBox = document.getElementById('searchBox');
+const filterBtns = document.querySelectorAll('.filter-btn');
+const visibleCount = document.getElementById('visibleCount');
+const emptyState = document.getElementById('emptyState');
+const grid = document.getElementById('grid');
+
+let activeCat = 'all';
+
+function updateCount() {
+  const visible = document.querySelectorAll('.card:not(.hidden)').length;
+  visibleCount.textContent = visible + ' pattern' + (visible !== 1 ? 's' : '');
+  emptyState.style.display = visible === 0 ? 'block' : 'none';
+}
+
+function filterCards() {
+  const q = searchBox.value.toLowerCase();
+  cards.forEach(card => {
+    const cat = card.dataset.cat;
+    const text = card.textContent.toLowerCase();
+    const catMatch = activeCat === 'all' || cat === activeCat;
+    const textMatch = !q || text.includes(q);
+    card.classList.toggle('hidden', !(catMatch && textMatch));
+  });
+  updateCount();
+}
+
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeCat = btn.dataset.cat;
+    filterCards();
+  });
+});
+
+searchBox.addEventListener('input', filterCards);
+
+// Copy buttons
+document.querySelectorAll('pre').forEach(pre => {
+  const wrap = pre.parentElement;
+  const btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'copy';
+  btn.addEventListener('click', () => {
+    navigator.clipboard.writeText(pre.textContent.replace(/\n/g, '\n'));
+    btn.textContent = '✓ copied';
+    setTimeout(() => btn.textContent = 'copy', 1500);
+  });
+  wrap.appendChild(btn);
+});
+
+updateCount();
+</script>
+</body>
+</html>

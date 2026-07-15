@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Curriculum — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <h1 class="section-title">Curriculum</h1>
+        <p class="section-sub">A structured syllabus from absolute beginner to job-ready. Every module lists prerequisites, time estimates, learning depth, key concepts, and practice volume.</p>
+
+        <div class="grid-2 mt-4">
+          <div class="card">
+            <h3>Total estimated time</h3>
+            <p class="text-sm mt-1" style="color:var(--muted)">Realistic, not optimistic. Assumes ~10 focused hours/week.</p>
+            <table class="tab mt-3">
+              <tr><th>Phase</th><th>Time</th></tr>
+              <tr><td>Foundations</td><td>1–2 weeks</td></tr>
+              <tr><td>Tier 1 (Core)</td><td>3–5 months</td></tr>
+              <tr><td>Tier 2 (Critical Support)</td><td>4–8 weeks</td></tr>
+              <tr><td>Tier 3 (Specialization)</td><td>2–6 months</td></tr>
+              <tr><td><b>End-to-end</b></td><td><b>~7–12 months</b></td></tr>
+            </table>
+          </div>
+          <div class="card">
+            <h3>Depth labels</h3>
+            <ul class="text-sm mt-2 space-y-1">
+              <li><span class="pill pill-deep">Deep</span> — can teach it, debug it, use it in projects, answer interview questions.</li>
+              <li><span class="pill pill-mid">Mid</span> — solid working knowledge; productive with occasional reference.</li>
+              <li><span class="pill pill-pass">Pass</span> — recognize concepts, follow examples, read docs comfortably.</li>
+            </ul>
+            <p class="text-sm mt-3" style="color:var(--muted)">Aim for <b>Deep</b> on Tier 1, <b>Mid</b> on Tier 2, and <b>Mid/Pass</b> on Tier 3 unless you specialize.</p>
+          </div>
+        </div>
+
+        <div class="h-rule"></div>
+
+        <h2 class="section-title">Modules</h2>
+        <p class="section-sub">Click to expand. Modules are ordered — earlier ones are prerequisites for later ones.</p>
+        <div id="modules" class="mt-4 space-y-2"></div>
+
+        <div class="h-rule"></div>
+
+        <h2 class="section-title">Per-library priority &amp; time matrix</h2>
+        <div class="card mt-3" style="overflow-x:auto">
+          <table class="tab" id="matrix">
+            <thead>
+              <tr>
+                <th>Library</th><th>Tier</th><th>Priority</th><th>Depth</th>
+                <th>Learn time</th><th>To confidence</th><th>Direct vs supporting</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "curriculum", crumbs: [{label:"Home", href:"index.html"},{label:"Curriculum"}] });
+
+    const modules = [
+      {
+        title: "0. Foundations",
+        tier: "tier-0", time: "1–2 weeks", depth: "Mid", priority: "Must learn",
+        prereq: "None — basic Python (variables, loops, functions, lists/dicts).",
+        concepts: ["Workflow layers (raw → clean → … → communicate)","Environments &amp; venvs","Notebooks vs scripts","Reading docs","Project structure","Reproducibility (seeds, requirements.txt)"],
+        practice: "8 short tasks · 1 mini-project (set up a notebook + repo)",
+        href: "foundations.html",
+      },
+      {
+        title: "1. NumPy — the numerical engine",
+        tier: "tier-1", time: "2–3 weeks", depth: "Deep", priority: "Must learn",
+        prereq: "Foundations.",
+        concepts: ["ndarray, dtype, shape","Indexing &amp; slicing","Broadcasting","Vectorization","Aggregations &amp; axis","Random + seeds","Linear algebra basics"],
+        practice: "30 drills · 4 mini-projects (image as array, Monte Carlo, matrix ops, normalize)",
+        href: "libraries/numpy.html",
+      },
+      {
+        title: "2. pandas — tabular data work",
+        tier: "tier-1", time: "3–5 weeks", depth: "Deep", priority: "Must learn",
+        prereq: "NumPy.",
+        concepts: ["Series &amp; DataFrame","I/O (csv, parquet, sql, json)","Selection &amp; filtering","Missing data","GroupBy split-apply-combine","Merge/join/concat","Reshape (pivot/melt)","Time series basics"],
+        practice: "40 drills · 3 EDA reports (Titanic, Sales, Students)",
+        href: "libraries/pandas.html",
+      },
+      {
+        title: "3. Matplotlib — figures and axes",
+        tier: "tier-1", time: "1–2 weeks", depth: "Mid → Deep", priority: "Must learn",
+        prereq: "NumPy + pandas.",
+        concepts: ["Figure vs Axes","Line/scatter/bar/histogram","Layout &amp; subplots","Annotation","Style &amp; rcParams","Exporting"],
+        practice: "20 drills · 1 multi-panel report figure",
+        href: "libraries/matplotlib.html",
+      },
+      {
+        title: "4. Seaborn — statistical visualization",
+        tier: "tier-1", time: "1 week", depth: "Mid", priority: "Must learn",
+        prereq: "Matplotlib.",
+        concepts: ["Distribution plots","Categorical plots","Relational plots","Heatmaps &amp; pairplots","Faceting (FacetGrid, catplot, displot)"],
+        practice: "15 drills · EDA storyboard with 6+ panels",
+        href: "libraries/seaborn.html",
+      },
+      {
+        title: "5. scikit-learn — classical ML",
+        tier: "tier-1", time: "4–6 weeks", depth: "Deep", priority: "Must learn",
+        prereq: "pandas + Matplotlib/Seaborn.",
+        concepts: ["Train/test split","Preprocessing &amp; encoders","ColumnTransformer + Pipeline","Linear/tree/ensemble models","Classification vs regression metrics","Cross-validation","Hyperparameter tuning","Leakage &amp; reproducibility","Model interpretation"],
+        practice: "50 drills · 4 projects (housing regression, churn classification, segmentation, leakage hunt)",
+        href: "libraries/sklearn.html",
+      },
+      {
+        title: "6. SciPy — scientific computing",
+        tier: "tier-2", time: "1–2 weeks", depth: "Mid", priority: "Important",
+        prereq: "NumPy + basic stats.",
+        concepts: ["scipy.stats distributions","Hypothesis tests (t, chi², ANOVA, Mann-Whitney)","Optimization (minimize, curve_fit)","Sparse matrices","Signal/Image utilities (overview)"],
+        practice: "15 drills · 1 mini scientific report (A/B-style test + curve fit)",
+        href: "libraries/scipy.html",
+      },
+      {
+        title: "7. statsmodels — inference-first modeling",
+        tier: "tier-2", time: "2–3 weeks", depth: "Mid → Deep", priority: "Important",
+        prereq: "SciPy + linear regression.",
+        concepts: ["OLS &amp; GLM","R-style formulas","Coefficient interpretation","Diagnostics (residuals, heteroskedasticity, multicollinearity)","ARIMA/SARIMAX overview","Confidence intervals &amp; p-values"],
+        practice: "12 drills · 1 inference report comparing OLS vs sklearn LinearRegression",
+        href: "libraries/statsmodels.html",
+      },
+      {
+        title: "8. Specialization — choose a path",
+        tier: "tier-3", time: "2–6 months", depth: "varies", priority: "Optional",
+        prereq: "Tiers 1 &amp; 2.",
+        concepts: ["Deep Learning (PyTorch/TF)","Big data (Dask/PySpark)","Web data (Requests/BS4)","NLP (spaCy/NLTK)","Computer Vision (OpenCV)"],
+        practice: "1 capstone in your chosen path",
+        href: "libraries/specialization.html",
+      },
+    ];
+
+    document.getElementById("modules").innerHTML = modules.map(m => `
+      <details class="collapsible">
+        <summary>
+          <span class="flex items-center gap-2 flex-wrap">
+            <span class="pill tier-${m.tier}">${m.tier === 'tier-0' ? 'Foundations' :
+              m.tier === 'tier-1' ? 'Core' : m.tier === 'tier-2' ? 'Support' : 'Specialization'}</span>
+            <span>${m.title}</span>
+            <span class="pill pill-muted">${m.time}</span>
+            <span class="pill ${m.depth.startsWith('Deep')?'pill-deep':m.depth.startsWith('Mid')?'pill-mid':'pill-pass'}">${m.depth}</span>
+            <span class="pill pill-muted">${m.priority}</span>
+          </span>
+        </summary>
+        <div class="grid-2 mt-3">
+          <div>
+            <p class="text-sm"><b>Prerequisites.</b> ${m.prereq}</p>
+            <p class="text-sm mt-2"><b>Practice volume.</b> ${m.practice}</p>
+            <a class="link text-sm mt-2 inline-block" href="${m.href}">Go to module →</a>
+          </div>
+          <div>
+            <div class="text-sm font-semibold mb-1">Key concepts</div>
+            <ul class="text-sm list-disc pl-5 space-y-1">
+              ${m.concepts.map(c => `<li>${c}</li>`).join("")}
+            </ul>
+          </div>
+        </div>
+      </details>`).join("");
+
+    document.querySelector("#matrix tbody").innerHTML = PYDATA.libraries.map(l => `
+      <tr>
+        <td><a class="link" href="libraries/${l.id}.html">${l.name}</a></td>
+        <td><span class="pill tier-${l.tier}">${l.tier.replace('tier-','T')}</span></td>
+        <td>${l.priority}</td>
+        <td><span class="pill ${l.depth.startsWith('Deep')?'pill-deep':l.depth.startsWith('Mid')?'pill-mid':'pill-pass'}">${l.depth}</span></td>
+        <td>${l.time}</td>
+        <td>${l.confidence}</td>
+        <td style="color:var(--muted)">${l.direct}</td>
+      </tr>`).join("");
+  </script>
+</body>
+</html>

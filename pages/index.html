@@ -1,0 +1,967 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PORTFOLIO CONTROL TOWER</title>
+
+<!-- ============================================================= -->
+<!-- PORTFOLIO CONTROL TOWER                                        -->
+<!-- Single-file private engineering console. No backend.          -->
+<!-- No localStorage / IndexedDB / cookies. State is memory-only.  -->
+<!-- Persistence is manual: EXPORT / IMPORT JSON snapshots.         -->
+<!-- Vanilla HTML/CSS/JS. Zero dependencies. Offline-capable.      -->
+<!-- ============================================================= -->
+
+<style>
+/* ---------- RESET / TOKENS ---------- */
+*{box-sizing:border-box;margin:0;padding:0;border-radius:0}
+:root{
+  --bg:#08090a; --bg-1:#0e1113; --bg-2:#14181b; --bg-3:#1b2024;
+  --bd:#23292e; --bd-2:#333c43;
+  --fg:#cbd3d6; --fg-dim:#77828a; --fg-mute:#4b555c;
+  --grn:#41b96b; --amb:#d79a2b; --red:#e5484d; --cyn:#3aa8c6; --vio:#8b80d8;
+  --mono:'JetBrains Mono','SF Mono',SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+html,body{background:var(--bg);color:var(--fg);font-family:var(--mono);
+  font-size:12.5px;line-height:1.5;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+::selection{background:var(--cyn);color:#000}
+a{color:var(--cyn);text-decoration:none}
+a:hover{text-decoration:underline}
+button{font-family:inherit;font-size:11px;color:var(--fg);background:var(--bg-2);
+  border:1px solid var(--bd);padding:4px 9px;cursor:pointer;letter-spacing:.06em;text-transform:uppercase}
+button:hover{background:var(--bg-3);border-color:var(--bd-2)}
+input,textarea{font-family:inherit;font-size:12px;color:var(--fg);background:var(--bg-2);
+  border:1px solid var(--bd);padding:4px 6px;width:100%}
+input::placeholder,textarea::placeholder{color:var(--fg-mute)}
+textarea{resize:vertical;line-height:1.45}
+:focus-visible{outline:1px solid var(--cyn);outline-offset:1px}
+.color-grn{color:var(--grn)} .color-amb{color:var(--amb)} .color-red{color:var(--red)}
+.color-cyn{color:var(--cyn)} .dim{color:var(--fg-dim)} .mute{color:var(--fg-mute)}
+/* scrollbars */
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:var(--bg)}
+*::-webkit-scrollbar-thumb{background:var(--bg-3);border:1px solid var(--bd)}
+
+/* ---------- HEADER ---------- */
+header{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;
+  padding:8px 12px;background:var(--bg-1);border-bottom:1px solid var(--bd)}
+.brand{display:flex;align-items:baseline;gap:8px}
+.brand-mark{color:var(--cyn);font-size:14px}
+.brand-name{font-size:13px;letter-spacing:.14em;font-weight:700}
+.brand-sub{font-size:10px;color:var(--fg-mute);letter-spacing:.1em}
+.hdr-clock{font-size:11px;color:var(--fg-dim);letter-spacing:.05em}
+.hdr-clock b{color:var(--fg)}
+.pill{font-size:10px;padding:2px 7px;border:1px solid var(--bd);letter-spacing:.08em;white-space:nowrap}
+.pill-dim{color:var(--fg-dim)}
+.pill-amb{color:var(--amb);border-color:var(--amb)}
+.pill-grn{color:var(--grn);border-color:var(--grn)}
+.pill-red{color:var(--red);border-color:var(--red)}
+.pill-cyn{color:var(--cyn);border-color:var(--cyn)}
+.hdr-search{flex:1 1 200px;min-width:160px;display:flex;align-items:center;gap:6px}
+.hdr-search .slash{color:var(--fg-mute);font-size:12px}
+.hdr-actions{display:flex;gap:4px;flex-wrap:wrap}
+#flash{font-size:10px;letter-spacing:.06em;min-height:12px;flex-basis:100%;order:9}
+#flash.ok{color:var(--grn)} #flash.err{color:var(--red)}
+
+/* ---------- CONFIG DRAWER ---------- */
+.drawer{background:var(--bg-2);border-bottom:1px solid var(--bd);padding:10px 12px}
+.drawer[hidden]{display:none}
+.drawer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px 16px;align-items:end}
+.field label{display:block;font-size:10px;color:var(--fg-dim);letter-spacing:.08em;margin-bottom:3px}
+.drawer-note{grid-column:1/-1;font-size:10px;color:var(--fg-mute);letter-spacing:.05em}
+
+/* ---------- GRID / PANELS ---------- */
+main{display:grid;grid-template-columns:repeat(12,1fr);gap:1px;background:var(--bd);padding:1px}
+.panel{background:var(--bg-1);display:flex;flex-direction:column;min-width:0}
+.col-4{grid-column:span 4} .col-6{grid-column:span 6} .col-12{grid-column:span 12}
+.phd{display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg-2);border-bottom:1px solid var(--bd)}
+.pnum{font-size:10px;color:var(--bg);background:var(--fg-dim);padding:1px 5px;letter-spacing:.05em}
+.ptitle{font-size:11px;letter-spacing:.14em;font-weight:700}
+.pmeta{margin-left:auto;font-size:10px;color:var(--fg-dim);letter-spacing:.08em;text-align:right}
+.pbd{padding:10px}
+.scroll{max-height:320px;overflow:auto}
+
+/* ---------- TILES (pressure + stats) ---------- */
+.tiles{display:grid;gap:1px;background:var(--bd)}
+.t4{grid-template-columns:repeat(4,1fr)}
+.tauto{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+.tile{background:var(--bg-1);padding:9px 10px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.tile-k{font-size:9.5px;color:var(--fg-dim);letter-spacing:.1em}
+.tile-v{font-size:20px;line-height:1.05;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile-s{font-size:9.5px;color:var(--fg-mute);letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ---------- PROJECTS ---------- */
+.filterbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.filterbar .fb{padding:3px 9px}
+.filterbar .fb.active{color:var(--cyn);border-color:var(--cyn);background:var(--bg-3)}
+.filterbar .fnote{margin-left:auto;font-size:10px;color:var(--fg-mute);letter-spacing:.06em}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--bd)}
+.card{background:var(--bg-1);padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card[data-state="STALE"]{box-shadow:inset 3px 0 0 var(--amb)}
+.card[data-state="COMPLETE"]{box-shadow:inset 3px 0 0 var(--cyn)}
+.card[data-state="ACTIVE"]{box-shadow:inset 3px 0 0 var(--grn)}
+.card-hd{display:flex;align-items:center;gap:8px}
+.card-name{font-weight:700;font-size:12px;letter-spacing:.02em;background:transparent;border:1px solid transparent;padding:2px 3px}
+.card-name:hover,.card-name:focus{border-color:var(--bd);background:var(--bg-2)}
+.badge{font-size:9px;letter-spacing:.08em;padding:2px 5px;border:1px solid;white-space:nowrap}
+.b-grn{color:var(--grn);border-color:var(--grn)}
+.b-amb{color:var(--amb);border-color:var(--amb)}
+.b-cyn{color:var(--cyn);border-color:var(--cyn)}
+.card-row{display:flex;gap:10px;align-items:flex-start}
+.ring{flex:0 0 auto}
+.checklist{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;flex:1 1 auto;min-width:0}
+.stage{background:transparent;border:0;text-align:left;padding:1px 0;font-size:10px;letter-spacing:.03em;
+  color:var(--fg-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.stage:hover{background:var(--bg-2)}
+.stage.on{color:var(--grn)}
+.card-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:10px;color:var(--fg-dim);letter-spacing:.05em}
+.card-meta .mf{display:flex;align-items:center;gap:5px}
+.card-meta input[type=date]{width:120px;padding:2px 4px;font-size:10px}
+.card-meta input[type=number]{width:52px;padding:2px 4px;font-size:10px}
+.card-gh{font-size:10px;padding:2px 5px;color:var(--fg-dim)}
+.card-notes{font-size:10.5px;color:var(--fg);min-height:34px}
+
+/* ---------- LESSONS ---------- */
+.addform{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.addform textarea{min-height:24px}
+.addform .grow{display:flex;gap:5px}
+.lrow{padding:7px 0;border-bottom:1px solid var(--bd)}
+.lrow-hd{display:flex;gap:8px;margin-bottom:3px}
+.lz-id{color:var(--cyn);font-size:10px;letter-spacing:.05em}
+.lz-date{color:var(--fg-mute);font-size:10px}
+.lz-line{font-size:11px;margin:1px 0;display:flex;gap:6px}
+.lz-k{flex:0 0 62px;font-size:9px;letter-spacing:.08em;padding-top:1px}
+
+/* ---------- SKILLS ---------- */
+.srow{padding:6px 0;border-bottom:1px solid var(--bd)}
+.srow-hd{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.sk-name{font-size:11px;letter-spacing:.03em;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sk-val{font-size:13px;font-weight:700;width:30px;text-align:right}
+.sk-ev{font-size:10px;color:var(--fg-dim);min-height:22px;margin-top:3px}
+.x{background:transparent;border:0;color:var(--fg-mute);padding:0 4px;font-size:11px}
+.x:hover{color:var(--red);background:transparent}
+input[type=range]{-webkit-appearance:none;appearance:none;height:14px;background:transparent;padding:0;border:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--bd-2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:9px;height:14px;background:var(--cyn);border:0;margin-top:-6px}
+input[type=range]::-moz-range-track{height:2px;background:var(--bd-2)}
+input[type=range]::-moz-range-thumb{width:9px;height:14px;background:var(--cyn);border:0}
+
+/* ---------- REPOS ---------- */
+.repoadd{display:grid;grid-template-columns:1fr;gap:5px;margin-bottom:10px}
+.repoadd .urls{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.repoadd input{font-size:10.5px}
+.rrow{padding:6px 0;border-bottom:1px solid var(--bd)}
+.rr-name{font-size:11px;letter-spacing:.02em;display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.rr-links{display:flex;gap:5px;flex-wrap:wrap}
+.chip{font-size:9.5px;letter-spacing:.06em;padding:2px 6px;border:1px solid var(--bd)}
+.chip.on{color:var(--cyn);border-color:var(--cyn)}
+.chip.off{color:var(--fg-mute)}
+
+/* ---------- ACTIVITY ---------- */
+.arow{display:flex;gap:10px;padding:3px 0;border-bottom:1px solid var(--bg-2);font-size:10.5px}
+.a-ts{flex:0 0 116px;color:var(--fg-mute);letter-spacing:.03em}
+.a-tx{color:var(--fg);min-width:0}
+
+/* ---------- QUOTE ---------- */
+.qbd{display:flex;align-items:center;gap:8px;padding:8px 10px}
+.qprompt{color:var(--grn);font-size:14px}
+.qbd input{border:0;background:transparent;font-size:13px;letter-spacing:.02em;padding:2px 0}
+.qbd input:focus{outline:0;border-bottom:1px solid var(--bd-2)}
+
+.nomatch{color:var(--fg-mute);font-size:11px;padding:10px 2px;letter-spacing:.06em}
+
+/* ---------- FOOTER ---------- */
+footer{border-top:1px solid var(--bd);background:var(--bg-1);padding:6px 12px;
+  font-size:10px;color:var(--fg-mute);letter-spacing:.06em;display:flex;flex-wrap:wrap;gap:4px 14px}
+footer b{color:var(--fg-dim)}
+
+/* ---------- HELP OVERLAY ---------- */
+.overlay{position:fixed;inset:0;z-index:50;background:rgba(4,5,6,.86);display:flex;
+  align-items:flex-start;justify-content:center;padding:60px 16px;overflow:auto}
+.overlay[hidden]{display:none}
+.help{background:var(--bg-1);border:1px solid var(--bd-2);max-width:520px;width:100%}
+.help-hd{display:flex;align-items:center;padding:8px 12px;background:var(--bg-2);border-bottom:1px solid var(--bd)}
+.help-hd .ptitle{margin-right:auto}
+.help-bd{padding:12px}
+.krow{display:flex;gap:12px;padding:4px 0;border-bottom:1px solid var(--bg-2);font-size:11.5px}
+.krow kbd{flex:0 0 92px;background:var(--bg-3);border:1px solid var(--bd);padding:1px 6px;font-size:10px;letter-spacing:.05em}
+
+/* ---------- RESPONSIVE ---------- */
+@media(max-width:1080px){
+  main{grid-template-columns:repeat(6,1fr)}
+  .col-4{grid-column:span 6} .col-6{grid-column:span 6} .col-12{grid-column:span 6}
+  .cards{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:640px){
+  main{grid-template-columns:1fr}
+  .col-4,.col-6,.col-12{grid-column:1/-1}
+  .cards{grid-template-columns:1fr}
+  .t4{grid-template-columns:repeat(2,1fr)}
+  .a-ts{flex-basis:96px}
+}
+</style>
+
+<!-- ======================= STATIC SHELL ======================= -->
+<header>
+  <div class="brand">
+    <span class="brand-mark">&#9624;</span>
+    <span class="brand-name">PORTFOLIO CONTROL TOWER</span>
+    <span class="brand-sub">v1 &middot; MEM:VOLATILE</span>
+  </div>
+  <div class="hdr-clock" id="clock">----&#8209;--&#8209;-- --:--:--</div>
+  <span class="pill" id="status-pill">--</span>
+  <span class="pill pill-dim" id="dirty-pill">NO CHANGES &#9675;</span>
+  <div class="hdr-search">
+    <span class="slash">/</span>
+    <input id="search" placeholder="search all modules" autocomplete="off" spellcheck="false" aria-label="global search">
+  </div>
+  <div class="hdr-actions">
+    <button data-action="toggle-config">CFG</button>
+    <button data-action="import">IMPORT</button>
+    <button data-action="export">EXPORT</button>
+    <button data-action="toggle-help" aria-label="keyboard shortcuts">?</button>
+  </div>
+  <div id="flash"></div>
+</header>
+
+<div class="drawer" id="config-drawer" hidden>
+  <div class="drawer-grid">
+    <div class="field"><label>PORTFOLIO START</label><input type="date" data-action="cfg" data-key="portfolioStart"></div>
+    <div class="field"><label>GRADUATION</label><input type="date" data-action="cfg" data-key="graduation"></div>
+    <div class="field"><label>JOB-OFFER DEADLINE</label><input type="date" data-action="cfg" data-key="jobOffer"></div>
+    <div class="field"><label>STALE THRESHOLD (DAYS)</label><input type="number" min="1" step="1" data-action="cfg" data-key="staleThresholdDays"></div>
+    <div class="drawer-note">// dates are placeholders — set to your real milestones. all config is driven from this drawer.</div>
+  </div>
+</div>
+
+<main id="grid">
+  <section id="sec-1" class="panel col-6"></section>
+  <section id="sec-7" class="panel col-6"></section>
+  <section id="sec-2" class="panel col-12"></section>
+  <section id="sec-3" class="panel col-4"></section>
+  <section id="sec-4" class="panel col-4"></section>
+  <section id="sec-5" class="panel col-4"></section>
+  <section id="sec-6" class="panel col-12"></section>
+  <section id="sec-8" class="panel col-12"></section>
+</main>
+
+<footer>
+  <span><b>/</b> search</span><span><b>c</b> config</span><span><b>e</b> export</span>
+  <span><b>i</b> import</span><span><b>1-8</b> jump module</span><span><b>?</b> shortcuts</span>
+  <span><b>esc</b> clear/close</span><span>state is in-memory only — export to persist</span>
+</footer>
+
+<div class="overlay" id="help" hidden>
+  <div class="help" role="dialog" aria-label="keyboard shortcuts">
+    <div class="help-hd"><span class="ptitle">KEYBOARD SHORTCUTS</span><button data-action="toggle-help">CLOSE</button></div>
+    <div class="help-bd">
+      <div class="krow"><kbd>/</kbd><span>focus global search</span></div>
+      <div class="krow"><kbd>esc</kbd><span>clear search / close overlays / blur field</span></div>
+      <div class="krow"><kbd>c</kbd><span>toggle config drawer</span></div>
+      <div class="krow"><kbd>e</kbd><span>export state snapshot (JSON download)</span></div>
+      <div class="krow"><kbd>i</kbd><span>import state snapshot (JSON file)</span></div>
+      <div class="krow"><kbd>1 - 8</kbd><span>jump to module 01..08</span></div>
+      <div class="krow"><kbd>?</kbd><span>toggle this panel</span></div>
+      <div class="krow"><kbd>tab</kbd><span>move between fields &amp; controls</span></div>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="file" accept=".json,application/json" hidden>
+
+<script>
+"use strict";
+/* ============================================================= *
+ * 1. STATE
+ * ============================================================= */
+
+// Canonical, ordered project pipeline. Index-aligned to project.stages[].
+const STAGES = ['Setup','Explore','Clean','EDA','Feature Engineering',
+                'Model','Evaluate','Notebook','README','GitHub'];
+
+// Ephemeral UI state — never exported/imported.
+const UI = { search:'', filter:'ALL', dirty:false, configOpen:false, helpOpen:false };
+
+const DAY = 86400000;
+
+// Seed snapshot. Placeholder milestones + realistic DS content across every state.
+function seedState(){
+  const b = a => a.map(Boolean);
+  return {
+    config:{
+      portfolioStart:'2025-09-01',
+      graduation:'2027-02-26',
+      jobOffer:'2027-06-30',
+      staleThresholdDays:5,
+      quote:'All models are wrong, some are useful.'
+    },
+    projects:[
+      {id:'p1',name:'Customer Churn Prediction',
+       stages:b([1,1,1,1,1,1,1,1,0,0]),lastActivity:'2026-07-10',hours:42,
+       github:'https://github.com/USER/customer-churn',
+       notes:'Gradient boosting; class imbalance handled via class_weight. Threshold tuned on the PR curve, not accuracy.'},
+      {id:'p2',name:'Demand Forecasting (Time-Series)',
+       stages:b([1,1,1,1,1,0,0,0,0,0]),lastActivity:'2026-07-03',hours:27,
+       github:'https://github.com/USER/demand-forecast',
+       notes:'SARIMA baseline in place. Next: exogenous holiday/price regressors, then a gradient-boosted comparison.'},
+      {id:'p3',name:'Review Sentiment Classifier (NLP)',
+       stages:b([1,1,1,0,0,0,0,0,0,0]),lastActivity:'2026-07-11',hours:11,
+       github:'https://github.com/USER/review-sentiment',
+       notes:'TF-IDF + logistic baseline pending. Only escalate to a transformer if the baseline misses target F1.'},
+      {id:'p4',name:'Movie Recommender',
+       stages:b([1,1,1,1,1,1,1,1,1,1]),lastActivity:'2026-07-08',hours:58,
+       github:'https://github.com/USER/movie-recommender',
+       notes:'Item-based CF on implicit feedback. Demo deployed. Cold-start documented as a known limitation.'}
+    ],
+    lessons:[
+      {id:'l1',date:'2026-06-18',
+       mistake:'Fit StandardScaler on the full dataset before the train/test split.',
+       fix:'Refit the scaler on the training fold only; wrapped preprocessing in an sklearn Pipeline.',
+       prevention:'Never call .fit on data that includes the test set. Pipeline + cross_val by default.'},
+      {id:'l2',date:'2026-06-29',
+       mistake:'Reported 0.99 AUC — a post-outcome column silently leaked the target.',
+       fix:'Dropped the leaked feature and re-ran; AUC fell to 0.84 (honest number).',
+       prevention:'Audit every feature for availability at prediction time before modeling.'},
+      {id:'l3',date:'2026-07-05',
+       mistake:'Committed a 300MB dataset to git; the repo became painful to clone.',
+       fix:'Purged history with git filter-repo; added data/ to .gitignore and documented the download.',
+       prevention:'Add data/ and *.csv to .gitignore at project init, before the first commit.'}
+    ],
+    skills:[
+      {id:'s1',name:'Python',level:82,evidence:'Four end-to-end projects; idiomatic pandas/numpy.'},
+      {id:'s2',name:'Pandas',level:78,evidence:'Reshaping, groupby, multi-key merges across all projects.'},
+      {id:'s3',name:'SQL',level:60,evidence:'Joins + window functions; weaker on query optimization.'},
+      {id:'s4',name:'scikit-learn',level:74,evidence:'Pipelines, CV, model selection in churn + recommender.'},
+      {id:'s5',name:'EDA & Visualization',level:70,evidence:'matplotlib/seaborn; still sharpening narrative clarity.'},
+      {id:'s6',name:'Feature Engineering',level:58,evidence:'Encoding/scaling solid; limited domain-driven features.'},
+      {id:'s7',name:'ML Modeling',level:62,evidence:'Trees/boosting/linear; shallow on hyperparameter search.'},
+      {id:'s8',name:'Statistics',level:55,evidence:'Hypothesis testing basics; weak on causal inference.'},
+      {id:'s9',name:'Git / GitHub',level:66,evidence:'Branching, history rewrite with filter-repo; no CI yet.'},
+      {id:'s10',name:'Communication',level:64,evidence:'READMEs improving; need sharper executive summaries.'}
+    ],
+    repos:[
+      {id:'r1',name:'Customer Churn Prediction',
+       github:'https://github.com/USER/customer-churn',
+       notebook:'https://nbviewer.org/github/USER/customer-churn/blob/main/churn.ipynb',
+       dataset:'https://www.kaggle.com/datasets/blastchar/telco-customer-churn',demo:''},
+      {id:'r2',name:'Movie Recommender',
+       github:'https://github.com/USER/movie-recommender',
+       notebook:'https://nbviewer.org/github/USER/movie-recommender/blob/main/recommender.ipynb',
+       dataset:'https://grouplens.org/datasets/movielens/',
+       demo:'https://USER.github.io/movie-recommender/'},
+      {id:'r3',name:'Portfolio Root',
+       github:'https://github.com/USER/data-science-portfolio',notebook:'',dataset:'',demo:''}
+    ],
+    activity:[
+      {id:'a1',ts:'2026-07-11T14:20:00',text:'Completed stage CLEAN · Review Sentiment Classifier (NLP)'},
+      {id:'a2',ts:'2026-07-10T22:05:00',text:'Completed stage NOTEBOOK · Customer Churn Prediction'},
+      {id:'a3',ts:'2026-07-08T18:40:00',text:'Deployed demo · Movie Recommender'},
+      {id:'a4',ts:'2026-07-05T11:12:00',text:'Logged lesson · dataset committed to git'},
+      {id:'a5',ts:'2026-07-03T16:55:00',text:'Updated features · Demand Forecasting (Time-Series)'}
+    ]
+  };
+}
+
+let STATE = seedState();
+
+/* ============================================================= *
+ * 2. UTILITIES
+ * ============================================================= */
+
+const $  = sel => document.querySelector(sel);
+const pad = n => String(n).padStart(2,'0');
+
+function esc(s){                       // HTML-escape text and attribute values
+  return String(s==null?'':s).replace(/[&<>"']/g,c=>(
+    {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function safeUrl(u){                    // only allow http(s); blocks javascript: etc.
+  u = String(u||'').trim();
+  return /^https?:\/\//i.test(u) ? u : '#';
+}
+function uid(){ return 'x'+Math.random().toString(36).slice(2,8)+Date.now().toString(36).slice(-3); }
+
+// Date math — all comparisons anchored to local midnight so they are stable within a day.
+function parseDate(s){ const p=String(s||'').split('-').map(Number); return new Date(p[0],(p[1]||1)-1,p[2]||1); }
+function startToday(){ const d=new Date(); return new Date(d.getFullYear(),d.getMonth(),d.getDate()); }
+function todayISO(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function daysUntil(s){ return Math.round((parseDate(s)-startToday())/DAY); }
+function daysSince(s){ return Math.round((startToday()-parseDate(s))/DAY); }
+function fmtTs(iso){ return String(iso).replace('T',' ').slice(0,16); }
+function isoWeek(d){
+  const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const day=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-day+3);
+  const first=new Date(Date.UTC(t.getUTCFullYear(),0,4));
+  return 1+Math.round(((t-first)/DAY-3+((first.getUTCDay()+6)%7))/7);
+}
+const WEEKDAY = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+
+function TH(){ return Number(STATE.config.staleThresholdDays)||5; }
+
+// Does a text blob match the current global search? Empty search matches everything.
+function match(text){
+  if(!UI.search) return true;
+  return String(text).toLowerCase().includes(UI.search);
+}
+
+// Derived per-project metrics — single source of truth reused by every module.
+function projMeta(p){
+  const done=p.stages.filter(Boolean).length;
+  const total=STAGES.length;
+  const pct=Math.round(done/total*100);
+  const complete=done===total;
+  const since=daysSince(p.lastActivity);
+  const stale=!complete && since>TH();
+  const state=complete?'COMPLETE':stale?'STALE':'ACTIVE';
+  return {done,total,pct,complete,stale,since,state};
+}
+
+// Overall operational status — a system state, not a verdict.
+function statusInfo(){
+  const metas=STATE.projects.map(projMeta);
+  const complete=metas.filter(m=>m.complete).length;
+  const stale=metas.filter(m=>m.stale).length;
+  let word,color;
+  if(metas.length && complete===metas.length){ word='COMPLETE';    color='cyn'; }
+  else if(stale>=2)                          { word='DEGRADED';    color='red'; }
+  else if(stale===1)                         { word='OFF-NOMINAL'; color='amb'; }
+  else                                       { word='NOMINAL';     color='grn'; }
+  return {word,color,complete,stale,metas};
+}
+
+function urgencyColor(days){            // countdown coloring by proximity/overdue
+  if(days<0)  return 'red';
+  if(days<=30)return 'red';
+  if(days<=90)return 'amb';
+  return 'grn';
+}
+function skillColor(v){ return v<40?'red':v<70?'amb':'grn'; }
+
+/* ============================================================= *
+ * 3. COMPONENTS  (pure functions -> HTML strings)
+ * ============================================================= */
+
+function phd(num,title,meta){
+  return `<div class="phd"><span class="pnum">${num}</span>`+
+         `<span class="ptitle">${title}</span>`+
+         `<span class="pmeta">${meta||''}</span></div>`;
+}
+function tile(k,v,color,sub){
+  return `<div class="tile"><div class="tile-k">${esc(k)}</div>`+
+         `<div class="tile-v color-${color}">${esc(v)}</div>`+
+         `<div class="tile-s">${esc(sub)}</div></div>`;
+}
+
+// SVG progress ring — no transition, value shown numerically in the centre.
+function ring(pct,color){
+  const size=72, sw=7, r=(size-sw)/2, c=2*Math.PI*r, off=c*(1-pct/100), m=size/2;
+  const col=`var(--${color})`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" role="img" aria-label="${pct}% complete">`+
+    `<circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="var(--bd-2)" stroke-width="${sw}"/>`+
+    `<circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" `+
+      `stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 ${m} ${m})"/>`+
+    `<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" fill="${col}" font-size="16" font-family="inherit">${pct}</text>`+
+  `</svg>`;
+}
+
+function projectCard(p){
+  const m=projMeta(p);
+  const ringCol=m.complete?'cyn':m.stale?'amb':'grn';
+  const badge=m.complete?`<span class="badge b-cyn">COMPLETE</span>`
+            :m.stale   ?`<span class="badge b-amb">STALE ${m.since}d</span>`
+                       :`<span class="badge b-grn">ACTIVE ${m.since}d</span>`;
+  const checklist=STAGES.map((s,i)=>{
+    const on=p.stages[i];
+    return `<button class="stage ${on?'on':''}" data-action="toggle-stage" data-id="${p.id}" data-i="${i}" `+
+           `aria-pressed="${on}">${on?'[x]':'[ ]'} ${esc(s)}</button>`;
+  }).join('');
+  const gh=safeUrl(p.github);
+  const ghLink = gh!=='#'
+    ? `<a class="mf" href="${gh}" target="_blank" rel="noopener">GITHUB &#8599;</a>`
+    : `<span class="mf mute">NO REPO</span>`;
+  return `<div class="card" data-state="${m.state}">
+    <div class="card-hd">
+      <input class="card-name" data-action="edit-field" data-id="${p.id}" data-field="name" value="${esc(p.name)}" aria-label="project name">
+      ${badge}
+    </div>
+    <div class="card-row">
+      <div class="ring">${ring(m.pct,ringCol)}</div>
+      <div class="checklist">${checklist}</div>
+    </div>
+    <div class="card-meta">
+      <span class="mf">LAST <input type="date" data-action="edit-field" data-id="${p.id}" data-field="lastActivity" value="${esc(p.lastActivity)}"></span>
+      <span class="mf">HRS <input type="number" min="0" step="1" data-action="edit-field" data-id="${p.id}" data-field="hours" value="${Number(p.hours)||0}"></span>
+      ${ghLink}
+    </div>
+    <input class="card-gh" data-action="edit-field" data-id="${p.id}" data-field="github" value="${esc(p.github)}" placeholder="github url" aria-label="github url">
+    <textarea class="card-notes" data-action="edit-field" data-id="${p.id}" data-field="notes" rows="2" placeholder="notes" aria-label="notes">${esc(p.notes)}</textarea>
+  </div>`;
+}
+
+function lessonRow(l,number){
+  return `<div class="lrow">
+    <div class="lrow-hd"><span class="lz-id">#${String(number).padStart(3,'0')}</span><span class="lz-date">${esc(l.date)}</span></div>
+    <div class="lz-line"><span class="lz-k color-red">MISTAKE</span><span>${esc(l.mistake)}</span></div>
+    <div class="lz-line"><span class="lz-k color-grn">FIX</span><span>${esc(l.fix)}</span></div>
+    <div class="lz-line"><span class="lz-k color-cyn">PREVENT</span><span>${esc(l.prevention)}</span></div>
+  </div>`;
+}
+
+function skillRow(s){
+  return `<div class="srow">
+    <div class="srow-hd">
+      <span class="sk-name">${esc(s.name)}</span>
+      <span class="sk-val color-${skillColor(s.level)}" id="skv-${s.id}">${s.level}</span>
+      <button class="x" data-action="remove-skill" data-id="${s.id}" aria-label="remove skill">&#10005;</button>
+    </div>
+    <input type="range" min="0" max="100" value="${s.level}" data-action="skill-level" data-id="${s.id}" aria-label="${esc(s.name)} level">
+    <textarea class="sk-ev" rows="1" data-action="skill-ev" data-id="${s.id}" placeholder="evidence">${esc(s.evidence)}</textarea>
+  </div>`;
+}
+
+function repoChip(label,url){
+  const u=safeUrl(url);
+  return u!=='#'
+    ? `<a class="chip on" href="${u}" target="_blank" rel="noopener">${label} &#8599;</a>`
+    : `<span class="chip off">${label} &mdash;</span>`;
+}
+function repoRow(r){
+  return `<div class="rrow">
+    <div class="rr-name">${esc(r.name)}
+      <button class="x" data-action="remove-repo" data-id="${r.id}" aria-label="remove repo">&#10005;</button>
+    </div>
+    <div class="rr-links">
+      ${repoChip('GH',r.github)} ${repoChip('NB',r.notebook)}
+      ${repoChip('DS',r.dataset)} ${repoChip('DEMO',r.demo)}
+    </div>
+  </div>`;
+}
+
+function activityRow(a){
+  return `<div class="arow"><span class="a-ts">${esc(fmtTs(a.ts))}</span><span class="a-tx">${esc(a.text)}</span></div>`;
+}
+
+/* ============================================================= *
+ * 4. RENDERING  (each writes one panel from STATE + UI)
+ * ============================================================= */
+
+function renderPressure(){
+  const c=STATE.config;
+  const grad=daysUntil(c.graduation), offer=daysUntil(c.jobOffer), age=daysSince(c.portfolioStart);
+  const now=new Date();
+  const gradV = grad>=0?`T-${grad}d`:`T+${-grad}d`;
+  const offV  = offer>=0?`T-${offer}d`:`T+${-offer}d`;
+  // Header meta = the binding (soonest) deadline. Depends only on config, so it
+  // never desyncs from system status, which lives in the header pill + Statistics.
+  const nxt  = grad<=offer ? ['GRADUATION',grad] : ['JOB-OFFER',offer];
+  const nxtV = nxt[1]>=0?`T-${nxt[1]}d`:`T+${-nxt[1]}d`;
+  const body=`<div class="pbd"><div class="tiles t4">
+    ${tile('GRADUATION',gradV,urgencyColor(grad),(grad<0?'OVERDUE · ':'')+c.graduation)}
+    ${tile('JOB-OFFER',offV,urgencyColor(offer),(offer<0?'OVERDUE · ':'')+c.jobOffer)}
+    ${tile('PORTFOLIO AGE',age+'d',age<0?'red':'cyn','SINCE '+c.portfolioStart)}
+    ${tile('TODAY',todayISO(),'cyn',WEEKDAY[now.getDay()]+' · W'+isoWeek(now))}
+  </div></div>`;
+  $('#sec-1').innerHTML = phd('01','PRESSURE PANEL',
+    `NEXT ${nxt[0]} <span class="color-${urgencyColor(nxt[1])}">${nxtV}</span>`) + body;
+}
+
+function renderStats(){
+  const si=statusInfo();
+  const metas=si.metas;
+  const total=metas.reduce((a,m)=>a+m.total,0)||1;
+  const done=metas.reduce((a,m)=>a+m.done,0);
+  const completion=Math.round(done/total*100);
+  const hours=STATE.projects.reduce((a,p)=>a+(Number(p.hours)||0),0);
+  const body=`<div class="pbd"><div class="tiles tauto">
+    ${tile('COMPLETION',completion+'%',completion>=80?'grn':completion>=50?'amb':'red',done+'/'+total+' STAGES')}
+    ${tile('PROJECTS',si.complete+'/'+STATE.projects.length,'cyn','COMPLETE')}
+    ${tile('STALE',String(si.stale),si.stale?'amb':'grn','> '+TH()+'d IDLE')}
+    ${tile('LESSONS',String(STATE.lessons.length),'cyn','LOGGED')}
+    ${tile('HOURS',String(hours),'cyn','TRACKED')}
+    ${tile('STATUS',si.word,si.color,'OPERATIONAL')}
+  </div></div>`;
+  $('#sec-7').innerHTML = phd('07','STATISTICS',`AUTO &middot; ${completion}% DONE`) + body;
+}
+
+function renderProjects(){
+  const th=TH();
+  const filtered=STATE.projects.filter(p=>{
+    const m=projMeta(p);
+    if(UI.filter==='ACTIVE'   && m.state!=='ACTIVE')   return false;
+    if(UI.filter==='STALE'    && m.state!=='STALE')    return false;
+    if(UI.filter==='COMPLETE' && m.state!=='COMPLETE') return false;
+    return match(p.name+' '+p.notes);
+  });
+  const chips=['ALL','ACTIVE','STALE','COMPLETE'].map(f=>
+    `<button class="fb ${UI.filter===f?'active':''}" data-action="filter" data-filter="${f}">${f}</button>`).join('');
+  const cards=filtered.length
+    ? `<div class="cards">${filtered.map(projectCard).join('')}</div>`
+    : `<div class="nomatch">// no projects match filter / search</div>`;
+  const si=statusInfo();
+  const body=`<div class="pbd">
+    <div class="filterbar">${chips}<span class="fnote">STALE &gt; ${th}d &middot; showing ${filtered.length}/${STATE.projects.length}</span></div>
+    ${cards}
+  </div>`;
+  $('#sec-2').innerHTML = phd('02','PROJECTS',
+    `${si.complete}/${STATE.projects.length} COMPLETE`) + body;
+}
+
+function renderLessons(){
+  // Append-only: newest first, immutable once logged.
+  const rows=STATE.lessons.map((l,i)=>({l,n:i+1})).reverse()
+    .filter(o=>match(o.l.mistake+' '+o.l.fix+' '+o.l.prevention));
+  const list=rows.length
+    ? rows.map(o=>lessonRow(o.l,o.n)).join('')
+    : `<div class="nomatch">// no matching entries</div>`;
+  const body=`<div class="pbd">
+    <div class="addform">
+      <textarea id="lz-m" rows="1" placeholder="mistake" aria-label="mistake"></textarea>
+      <textarea id="lz-f" rows="1" placeholder="fix" aria-label="fix"></textarea>
+      <div class="grow">
+        <textarea id="lz-p" rows="1" placeholder="prevention" aria-label="prevention"></textarea>
+        <button data-action="add-lesson">LOG</button>
+      </div>
+    </div>
+    <div class="scroll">${list}</div>
+  </div>`;
+  $('#sec-3').innerHTML = phd('03','LESSONS LEDGER',`${STATE.lessons.length} LOGGED &middot; APPEND-ONLY`) + body;
+}
+
+function renderSkills(){
+  const rows=STATE.skills.filter(s=>match(s.name+' '+s.evidence));
+  const list=rows.length ? rows.map(skillRow).join('') : `<div class="nomatch">// no matching skills</div>`;
+  const body=`<div class="pbd">
+    <div class="addform"><div class="grow">
+      <input id="sk-name" placeholder="new skill name" aria-label="new skill name">
+      <button data-action="add-skill">ADD</button>
+    </div></div>
+    <div class="scroll">${list}</div>
+  </div>`;
+  $('#sec-4').innerHTML = phd('04','SKILL TRACKER',`${STATE.skills.length} TRACKED`) + body;
+}
+
+function renderRepos(){
+  const rows=STATE.repos.filter(r=>match(r.name+' '+r.github+' '+r.notebook+' '+r.dataset+' '+r.demo));
+  const list=rows.length ? rows.map(repoRow).join('') : `<div class="nomatch">// no matching repos</div>`;
+  const body=`<div class="pbd">
+    <div class="repoadd">
+      <input id="rp-name" placeholder="repo / project name" aria-label="repo name">
+      <div class="urls">
+        <input id="rp-gh" placeholder="github url">
+        <input id="rp-nb" placeholder="notebook url">
+        <input id="rp-ds" placeholder="dataset url">
+        <input id="rp-demo" placeholder="demo url">
+      </div>
+      <button data-action="add-repo">ADD REPO</button>
+    </div>
+    <div class="scroll">${list}</div>
+  </div>`;
+  $('#sec-5').innerHTML = phd('05','REPOSITORY REGISTRY',`${STATE.repos.length} REPOS`) + body;
+}
+
+function renderActivity(){
+  const rows=[...STATE.activity].sort((a,b)=>String(b.ts).localeCompare(String(a.ts)))
+    .filter(a=>match(a.text));
+  const list=rows.length ? rows.map(activityRow).join('') : `<div class="nomatch">// no matching events</div>`;
+  const body=`<div class="pbd">
+    <div class="addform"><div class="grow">
+      <input id="ac-text" placeholder="log a manual event" aria-label="new activity">
+      <button data-action="add-activity">LOG</button>
+    </div></div>
+    <div class="scroll">${list}</div>
+  </div>`;
+  $('#sec-6').innerHTML = phd('06','ACTIVITY LOG',`${STATE.activity.length} EVENTS`) + body;
+}
+
+function renderQuote(){
+  const body=`<div class="qbd"><span class="qprompt">&gt;</span>`+
+    `<input id="quote" data-action="quote" value="${esc(STATE.config.quote)}" aria-label="quote" spellcheck="false"></div>`;
+  $('#sec-8').innerHTML = phd('08','QUOTE SLOT','EDITABLE &middot; ONE LINE') + body;
+}
+
+function updateStatusPill(){
+  const si=statusInfo();
+  const el=$('#status-pill');
+  el.textContent='SYS '+si.word;
+  el.className='pill pill-'+si.color;
+}
+function updateDirty(){
+  const el=$('#dirty-pill');
+  el.textContent = UI.dirty ? 'UNSAVED ●' : 'NO CHANGES ○';
+  el.className = 'pill '+(UI.dirty?'pill-amb':'pill-dim');
+}
+
+// Full re-render of every panel.
+function renderAll(){
+  renderPressure(); renderStats(); renderProjects();
+  renderLessons(); renderSkills(); renderRepos();
+  renderActivity(); renderQuote();
+  updateStatusPill(); updateDirty();
+}
+// Re-render only the search-aware list panels (used while typing in search).
+function renderLists(){
+  renderProjects(); renderLessons(); renderSkills(); renderRepos(); renderActivity();
+}
+
+/* ============================================================= *
+ * 5. EVENT HANDLERS
+ * ============================================================= */
+
+function markDirty(){ if(!UI.dirty){ UI.dirty=true; updateDirty(); } }
+
+function logActivity(text){
+  STATE.activity.push({id:uid(),ts:new Date().toISOString(),text});
+  markDirty();
+  renderActivity();
+}
+function flash(msg,type){
+  const el=$('#flash'); el.textContent=msg; el.className=type||'';
+  clearTimeout(flash._t);
+  flash._t=setTimeout(()=>{ el.textContent=''; el.className=''; },4500);
+}
+
+// --- click delegation ---
+function onClick(e){
+  const t=e.target.closest('[data-action]');
+  if(!t) return;
+  const a=t.dataset.action;
+
+  if(a==='toggle-stage'){
+    const p=STATE.projects.find(x=>x.id===t.dataset.id); if(!p) return;
+    const i=+t.dataset.i, now=!p.stages[i];
+    p.stages[i]=now;
+    p.lastActivity=todayISO();                       // any pipeline action refreshes activity clock
+    logActivity(`${now?'Completed':'Reverted'} stage ${STAGES[i].toUpperCase()} · ${p.name}`);
+    renderProjects(); renderStats(); updateStatusPill();
+  }
+  else if(a==='filter'){ UI.filter=t.dataset.filter; renderProjects(); }
+  else if(a==='add-lesson'){
+    const m=$('#lz-m').value.trim(), f=$('#lz-f').value.trim(), pr=$('#lz-p').value.trim();
+    if(!m){ flash('LESSON REJECTED: mistake field is required','err'); return; }
+    STATE.lessons.push({id:uid(),date:todayISO(),mistake:m,fix:f,prevention:pr});
+    logActivity(`Logged lesson · ${m.slice(0,52)}`);
+    renderLessons(); renderStats();
+  }
+  else if(a==='add-skill'){
+    const n=$('#sk-name').value.trim();
+    if(!n){ flash('SKILL REJECTED: name is required','err'); return; }
+    STATE.skills.push({id:uid(),name:n,level:50,evidence:''});
+    markDirty(); logActivity(`Added skill · ${n}`); renderSkills();
+  }
+  else if(a==='remove-skill'){
+    STATE.skills=STATE.skills.filter(s=>s.id!==t.dataset.id);
+    markDirty(); renderSkills();
+  }
+  else if(a==='add-repo'){
+    const n=$('#rp-name').value.trim();
+    if(!n){ flash('REPO REJECTED: name is required','err'); return; }
+    STATE.repos.push({id:uid(),name:n,
+      github:$('#rp-gh').value.trim(),notebook:$('#rp-nb').value.trim(),
+      dataset:$('#rp-ds').value.trim(),demo:$('#rp-demo').value.trim()});
+    markDirty(); logActivity(`Registered repo · ${n}`); renderRepos();
+  }
+  else if(a==='remove-repo'){
+    STATE.repos=STATE.repos.filter(r=>r.id!==t.dataset.id);
+    markDirty(); renderRepos();
+  }
+  else if(a==='add-activity'){
+    const tx=$('#ac-text').value.trim();
+    if(!tx){ flash('EVENT REJECTED: text is required','err'); return; }
+    logActivity(tx);
+  }
+  else if(a==='toggle-config'){ toggleConfig(); }
+  else if(a==='toggle-help'){ toggleHelp(); }
+  else if(a==='export'){ exportState(); }
+  else if(a==='import'){ $('#file').click(); }
+}
+
+// --- change delegation (fires on blur / commit — safe for full re-render) ---
+function onChange(e){
+  const t=e.target, a=t.dataset.action;
+  if(a==='edit-field'){
+    const p=STATE.projects.find(x=>x.id===t.dataset.id); if(!p) return;
+    const f=t.dataset.field;
+    if(f==='hours'){ p.hours=Math.max(0,Number(t.value)||0); markDirty(); renderStats(); }
+    else if(f==='lastActivity'){ p.lastActivity=t.value||todayISO(); markDirty();
+                                 renderProjects(); renderStats(); updateStatusPill(); }
+    else { p[f]=t.value; markDirty(); }            // name / notes / github — input holds its own value
+  }
+  else if(a==='cfg'){
+    const k=t.dataset.key;
+    STATE.config[k] = k==='staleThresholdDays' ? Math.max(1,parseInt(t.value,10)||5) : t.value;
+    markDirty();
+    renderPressure(); renderProjects(); renderStats(); updateStatusPill();
+  }
+  else if(a==='quote'){ STATE.config.quote=t.value; markDirty(); }
+  else if(a==='skill-ev'){
+    const s=STATE.skills.find(x=>x.id===t.dataset.id); if(s){ s.evidence=t.value; markDirty(); }
+  }
+  else if(t.id==='file'){ handleFile(t.files&&t.files[0]); t.value=''; }
+}
+
+// --- input delegation (live, non-destructive) ---
+function onInput(e){
+  const t=e.target;
+  if(t.id==='search'){ UI.search=t.value.trim().toLowerCase(); renderLists(); return; }
+  if(t.dataset.action==='skill-level'){
+    const s=STATE.skills.find(x=>x.id===t.dataset.id); if(!s) return;
+    s.level=+t.value; markDirty();
+    const lbl=$('#skv-'+s.id);                     // update the number in place; do NOT re-render (keep drag smooth)
+    if(lbl){ lbl.textContent=s.level; lbl.className='sk-val color-'+skillColor(s.level); }
+  }
+}
+
+// --- keyboard shortcuts ---
+function onKey(e){
+  const t=e.target, editing = t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable;
+  if(e.key==='Escape'){
+    if(UI.helpOpen)  toggleHelp();
+    if(UI.search){ UI.search=''; $('#search').value=''; renderLists(); }
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    return;
+  }
+  if(editing) return;                              // never hijack typing inside fields
+  if(e.key==='/'){ e.preventDefault(); $('#search').focus(); }
+  else if(e.key==='?'){ toggleHelp(); }
+  else if(e.key==='c'||e.key==='C'){ toggleConfig(); }
+  else if(e.key==='e'||e.key==='E'){ exportState(); }
+  else if(e.key==='i'||e.key==='I'){ $('#file').click(); }
+  else if(/^[1-8]$/.test(e.key)){ const el=$('#sec-'+e.key); if(el) el.scrollIntoView({block:'start'}); }
+}
+
+function toggleConfig(){
+  UI.configOpen=!UI.configOpen;
+  const d=$('#config-drawer');
+  d.hidden=!UI.configOpen;
+  if(UI.configOpen) syncConfigInputs();
+}
+function toggleHelp(){ UI.helpOpen=!UI.helpOpen; $('#help').hidden=!UI.helpOpen; }
+
+// Push STATE.config values into the static drawer inputs.
+function syncConfigInputs(){
+  const c=STATE.config;
+  document.querySelectorAll('[data-action="cfg"]').forEach(inp=>{ inp.value=c[inp.dataset.key]; });
+}
+
+/* ============================================================= *
+ * 6. IMPORT / EXPORT
+ * ============================================================= */
+
+// Validate an imported object; returns an array of human-readable problems ([] = valid).
+function validateState(o){
+  const e=[];
+  if(typeof o!=='object'||o===null){ e.push('root is not a JSON object'); return e; }
+  if(typeof o.config!=='object'||o.config===null){ e.push('missing "config" object'); }
+  else if(!('staleThresholdDays' in o.config) || isNaN(Number(o.config.staleThresholdDays))){
+    e.push('config.staleThresholdDays must be a number');
+  }
+  ['projects','lessons','skills','repos','activity'].forEach(k=>{
+    if(!Array.isArray(o[k])) e.push(`"${k}" must be an array`);
+  });
+  if(Array.isArray(o.projects)) o.projects.forEach((p,i)=>{
+    if(typeof p!=='object'||p===null){ e.push(`projects[${i}] is not an object`); return; }
+    if(typeof p.name!=='string')  e.push(`projects[${i}].name is missing`);
+    if(!Array.isArray(p.stages))  e.push(`projects[${i}].stages must be an array`);
+  });
+  return e;
+}
+
+// Coerce a validated object into a clean, fully-shaped STATE (fills gaps with defaults).
+function normalize(o){
+  const seed=seedState();
+  const stages=a=>{ const out=[]; for(let i=0;i<STAGES.length;i++) out.push(Boolean(a&&a[i])); return out; };
+  const S=v=>String(v==null?'':v);
+  const config=Object.assign({},seed.config,o.config||{});
+  config.staleThresholdDays=Math.max(1,parseInt(config.staleThresholdDays,10)||5);
+  config.quote=S(config.quote);
+  return {
+    config,
+    projects:(o.projects||[]).map((p,i)=>({
+      id:S(p.id)||('p'+(i+1)), name:S(p.name)||'UNNAMED',
+      stages:stages(p.stages), lastActivity:S(p.lastActivity)||todayISO(),
+      hours:Math.max(0,Number(p.hours)||0), github:S(p.github), notes:S(p.notes)
+    })),
+    lessons:(o.lessons||[]).map(l=>({
+      id:S(l.id)||uid(), date:S(l.date)||todayISO(),
+      mistake:S(l.mistake), fix:S(l.fix), prevention:S(l.prevention)
+    })),
+    skills:(o.skills||[]).map(s=>({
+      id:S(s.id)||uid(), name:S(s.name)||'UNNAMED',
+      level:Math.min(100,Math.max(0,Number(s.level)||0)), evidence:S(s.evidence)
+    })),
+    repos:(o.repos||[]).map(r=>({
+      id:S(r.id)||uid(), name:S(r.name)||'UNNAMED',
+      github:S(r.github), notebook:S(r.notebook), dataset:S(r.dataset), demo:S(r.demo)
+    })),
+    activity:(o.activity||[]).map(a=>({
+      id:S(a.id)||uid(), ts:S(a.ts)||new Date().toISOString(), text:S(a.text)
+    }))
+  };
+}
+
+function exportState(){
+  logActivity('Exported state snapshot');           // recorded inside the snapshot itself
+  const json=JSON.stringify(STATE,null,2);
+  const blob=new Blob([json],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`portfolio-control-tower_${todayISO()}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  UI.dirty=false; updateDirty();                    // exported file is now the clean baseline
+  flash(`EXPORT OK · ${(blob.size/1024).toFixed(1)} KB · ${a.download}`,'ok');
+}
+
+function handleFile(file){
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>importState(String(reader.result));
+  reader.onerror=()=>flash('IMPORT FAILED: could not read file','err');
+  reader.readAsText(file);
+}
+
+function importState(text){
+  let obj;
+  try{ obj=JSON.parse(text); }
+  catch(err){ flash('IMPORT FAILED: invalid JSON — '+err.message,'err'); return; }
+  const errs=validateState(obj);
+  if(errs.length){
+    flash('IMPORT FAILED: '+errs[0]+(errs.length>1?` (+${errs.length-1} more)`:''),'err');
+    return;
+  }
+  STATE=normalize(obj);
+  UI.search=''; $('#search').value=''; UI.filter='ALL';
+  renderAll();
+  if(UI.configOpen) syncConfigInputs();
+  UI.dirty=false; updateDirty();                    // imported file is the clean baseline
+  flash('IMPORT OK · state replaced','ok');
+}
+
+/* ============================================================= *
+ * 7. INIT
+ * ============================================================= */
+
+function updateClock(){
+  const d=new Date();
+  $('#clock').innerHTML=`<b>${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}</b> `+
+    `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function init(){
+  document.addEventListener('click',onClick);
+  document.addEventListener('change',onChange);
+  document.addEventListener('input',onInput);
+  document.addEventListener('keydown',onKey);
+  $('#help').addEventListener('click',e=>{ if(e.target.id==='help') toggleHelp(); }); // click backdrop closes
+
+  // Timezone label appended to the version tag (informational, static).
+  try{
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if(tz) document.querySelector('.brand-sub').textContent='v1 · MEM:VOLATILE · '+tz;
+  }catch(_){}
+
+  renderAll();
+  syncConfigInputs();
+  updateClock();
+  setInterval(updateClock,1000);                    // live mission clock (data, not decoration)
+}
+init();
+</script>

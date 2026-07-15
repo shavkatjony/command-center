@@ -1,0 +1,5 @@
+# Ask search engines not to list this site. Combined with the <meta name="robots">
+# tag in index.html, this keeps the hub out of Google so only people you send the
+# link to will find it. (Note: anyone who HAS the link can still open it.)
+User-agent: *
+Disallow: /

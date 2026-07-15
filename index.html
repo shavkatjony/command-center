@@ -1,0 +1,1735 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Personal command center — launchpad, plan maker, performance dashboard, and encrypted vault. One file, zero dependencies.">
+<!-- Keep this page OUT of Google / search engines (so only people with the link can find it). -->
+<meta name="robots" content="noindex, nofollow">
+<title>Command Center — Personal Artifact Hub</title>
+
+<!--
+  ============================================================================
+  COMMAND CENTER · PERSONAL ARTIFACT HUB
+  ============================================================================
+  A single-file "personal operating system": launchpad + plan maker +
+  performance dashboard + encrypted vault + notes.
+
+  HOW TO CUSTOMIZE
+  ----------------
+  • Everything you edit lives in the CONFIG object near the top of <script>.
+  • You never need to touch the HTML or CSS to add/remove artifacts, plans,
+    categories, or quick links.
+  • Drop this file into a GitHub repo as `index.html`, enable GitHub Pages,
+    and it's live on the internet. It also works by double-clicking locally.
+
+  DESIGN
+  ------
+  • "Blueprint / drafting manual" aesthetic in BOTH light and dark modes.
+  • Zero external dependencies (no fonts, no chart libs) → instant load + offline.
+
+  SECURITY (VAULT)
+  ----------------
+  • The Vault uses real browser encryption (Web Crypto: AES-GCM + PBKDF2).
+  • Your passcode is NEVER stored. Secret notes/links are encrypted at rest
+    in this browser's localStorage. Only your passcode can decrypt them.
+  • Honest limits: this protects data-at-rest in THIS browser. It is not a
+    server, not multi-device sync, and a keylogger/compromised machine still
+    wins. Treat it as a private drawer, not a bank vault.
+  ============================================================================
+-->
+
+<style>
+/* ==========================================================================
+   1. THEME TOKENS  (light = "drafting paper", dark = "blueprint")
+   ========================================================================== */
+:root, [data-theme="light"]{
+  --bg:#e9edf2;
+  --bg-deep:#dde3ea;
+  --panel:#f6f8fb;
+  --panel-2:#eef2f7;
+  --panel-3:#e6ebf1;
+  --grid:rgba(38,74,110,0.06);
+  --line:#48709a;
+  --line-soft:rgba(38,74,110,0.20);
+  --ink:#16222f;
+  --ink-2:#3d5063;
+  --ink-dim:#6a7d90;
+  --accent:#c86a12;
+  --accent-2:#e08a1e;
+  --accent-soft:rgba(200,106,18,0.12);
+  --ok:#1f9d6b;
+  --ok-soft:rgba(31,157,107,0.14);
+  --info:#2f6fb0;
+  --info-soft:rgba(47,111,176,0.14);
+  --warn:#b8860b;
+  --hazard:#cf3f34;
+  --hazard-soft:rgba(207,63,52,0.12);
+  --chart-1:#c86a12; --chart-2:#2f6fb0; --chart-3:#1f9d6b; --chart-4:#8a5cc4; --chart-5:#cf3f34; --chart-6:#0f8a8a;
+  --shadow:0 1px 2px rgba(20,34,47,.06), 0 8px 24px -12px rgba(20,34,47,.18);
+  --shadow-lg:0 20px 45px -20px rgba(20,34,47,.35);
+}
+[data-theme="dark"]{
+  --bg:#0a1c33;
+  --bg-deep:#061428;
+  --panel:#0e2743;
+  --panel-2:#123152;
+  --panel-3:#16395e;
+  --grid:rgba(120,170,205,0.09);
+  --line:#5fa3c9;
+  --line-soft:rgba(95,163,201,0.22);
+  --ink:#eaf0f5;
+  --ink-2:#b9cbdc;
+  --ink-dim:#8aa4bd;
+  --accent:#ffb627;
+  --accent-2:#ffc94d;
+  --accent-soft:rgba(255,182,39,0.16);
+  --ok:#5ad9a8;
+  --ok-soft:rgba(90,217,168,0.16);
+  --info:#6fb3e0;
+  --info-soft:rgba(111,179,224,0.16);
+  --warn:#ffcf6b;
+  --hazard:#ff6b57;
+  --hazard-soft:rgba(255,107,87,0.16);
+  --chart-1:#ffb627; --chart-2:#6fb3e0; --chart-3:#5ad9a8; --chart-4:#b79cff; --chart-5:#ff6b57; --chart-6:#4fd0d0;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.6);
+  --shadow-lg:0 24px 55px -22px rgba(0,0,0,.7);
+}
+
+/* High-contrast toggle layers on top of either theme */
+[data-contrast="high"]{ --line-soft:var(--line); --ink-dim:var(--ink-2); }
+
+/* ==========================================================================
+   2. RESET & BASE
+   ========================================================================== */
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  background:var(--bg);
+  background-image:
+    repeating-linear-gradient(0deg,var(--grid) 0,var(--grid) 1px,transparent 1px,transparent 40px),
+    repeating-linear-gradient(90deg,var(--grid) 0,var(--grid) 1px,transparent 1px,transparent 40px);
+  color:var(--ink);
+  line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+  height:100vh;overflow:hidden;
+}
+:root{
+  --font-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --font-cond:"Arial Narrow","Roboto Condensed","Helvetica Neue",Impact,sans-serif;
+  --t:0.18s cubic-bezier(.4,0,.2,1);
+}
+h1,h2,h3,h4{font-family:var(--font-cond);font-weight:800;letter-spacing:.02em;text-transform:uppercase;line-height:1.05;}
+a{color:var(--accent);text-decoration:none;}
+button{font-family:inherit;color:inherit;background:none;border:none;cursor:pointer;}
+input,textarea,select{font-family:inherit;color:inherit;}
+ul{list-style:none;}
+svg{fill:none;}
+::selection{background:var(--accent);color:var(--bg-deep);}
+:focus-visible{outline:2px dashed var(--accent);outline-offset:3px;border-radius:3px;}
+::-webkit-scrollbar{width:9px;height:9px;}
+::-webkit-scrollbar-thumb{background:var(--line-soft);border-radius:20px;}
+::-webkit-scrollbar-thumb:hover{background:var(--line);}
+.mono{font-family:var(--font-mono);}
+
+/* ==========================================================================
+   3. APP SHELL
+   ========================================================================== */
+.app{display:flex;height:100vh;width:100vw;}
+
+/* ---- Sidebar ---- */
+.sidebar{
+  flex:0 0 258px;background:var(--panel);border-right:1px solid var(--line-soft);
+  display:flex;flex-direction:column;z-index:60;transition:transform .28s ease;
+}
+.brand{padding:18px 18px 14px;border-bottom:1px solid var(--line-soft);position:relative;}
+.brand::after{content:"";position:absolute;left:18px;bottom:-1px;width:34px;height:2px;background:var(--accent);}
+.brand .dwg{font-family:var(--font-mono);font-size:.6rem;letter-spacing:.16em;color:var(--ink-dim);display:flex;gap:10px;flex-wrap:wrap;margin-bottom:9px;}
+.brand .dwg b{color:var(--accent);font-weight:600;}
+.brand h1{font-size:1.15rem;color:var(--ink);}
+.brand h1 span{color:var(--accent);}
+.brand p{font-size:.72rem;color:var(--ink-dim);margin-top:2px;font-family:var(--font-mono);letter-spacing:.02em;}
+
+.nav{flex:1;overflow-y:auto;padding:14px 0 26px;}
+.nav-group{margin-bottom:16px;}
+.nav-label{
+  font-family:var(--font-mono);font-size:.6rem;letter-spacing:.18em;color:var(--ink-dim);
+  text-transform:uppercase;padding:0 18px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;
+}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:8px 18px;font-size:.88rem;color:var(--ink-2);
+  cursor:pointer;border-left:3px solid transparent;transition:var(--t);user-select:none;
+}
+.nav-item:hover{background:var(--panel-2);color:var(--ink);}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);border-left-color:var(--accent);font-weight:600;}
+.nav-ico{width:20px;text-align:center;font-size:1rem;flex-shrink:0;}
+.nav-badge{margin-left:auto;font-family:var(--font-mono);font-size:.66rem;color:var(--ink-dim);background:var(--panel-3);padding:1px 7px;border-radius:20px;}
+.nav-item.active .nav-badge{background:var(--accent);color:var(--bg-deep);}
+.nav-item.lock .nav-ico{color:var(--accent);}
+
+/* ---- Main ---- */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;position:relative;}
+.topbar{
+  height:62px;flex-shrink:0;display:flex;align-items:center;gap:14px;padding:0 22px;
+  background:var(--panel);border-bottom:1px solid var(--line-soft);z-index:40;
+}
+.hamburger{display:none;width:38px;height:38px;border-radius:8px;align-items:center;justify-content:center;}
+.hamburger:hover{background:var(--panel-2);}
+.search{position:relative;flex:1;max-width:520px;}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-dim);}
+.search input{
+  width:100%;padding:9px 74px 9px 38px;border-radius:9px;border:1px solid var(--line-soft);
+  background:var(--bg);color:var(--ink);font-size:.9rem;outline:none;transition:var(--t);
+}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.search .kbd{
+  position:absolute;right:9px;top:50%;transform:translateY(-50%);font-family:var(--font-mono);
+  font-size:.62rem;color:var(--ink-dim);border:1px solid var(--line-soft);border-radius:5px;padding:2px 6px;pointer-events:none;
+}
+.topbar-right{display:flex;align-items:center;gap:9px;margin-left:auto;}
+.clock{font-family:var(--font-mono);font-size:.82rem;color:var(--ink-2);letter-spacing:.02em;white-space:nowrap;}
+.clock b{color:var(--accent);}
+.ico-btn{
+  width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;
+  color:var(--ink-2);border:1px solid transparent;transition:var(--t);
+}
+.ico-btn:hover{background:var(--panel-2);color:var(--ink);border-color:var(--line-soft);}
+.ico-btn svg{width:19px;height:19px;}
+
+.view{flex:1;overflow-y:auto;padding:26px 30px 90px;scroll-behavior:smooth;}
+
+/* ==========================================================================
+   4. SHARED BLUEPRINT PIECES
+   ========================================================================== */
+.titleblock{
+  display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;
+  border:1px solid var(--line-soft);background:var(--panel);padding:15px 20px;position:relative;margin-bottom:22px;
+}
+.titleblock::before,.titleblock::after{content:"";position:absolute;width:12px;height:12px;border:1.5px solid var(--accent);opacity:.7;}
+.titleblock::before{top:-1px;left:-1px;border-right:none;border-bottom:none;}
+.titleblock::after{bottom:-1px;right:-1px;border-left:none;border-top:none;}
+.tb-eyebrow{font-family:var(--font-mono);font-size:.64rem;letter-spacing:.16em;color:var(--accent);text-transform:uppercase;}
+.tb-title{font-size:clamp(1.4rem,3vw,2rem);color:var(--ink);margin-top:3px;}
+.tb-sub{font-size:.85rem;color:var(--ink-dim);margin-top:4px;max-width:560px;}
+.tb-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+.btn{
+  font-family:var(--font-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;
+  padding:8px 13px;border-radius:7px;border:1px solid var(--line-soft);color:var(--ink-2);
+  background:var(--panel);transition:var(--t);display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent);}
+.btn svg{width:14px;height:14px;}
+.btn.primary{background:var(--accent);color:var(--bg-deep);border-color:var(--accent);font-weight:700;}
+.btn.primary:hover{background:var(--accent-2);color:var(--bg-deep);}
+.btn.danger:hover{border-color:var(--hazard);color:var(--hazard);}
+.btn.sm{padding:5px 9px;font-size:.66rem;}
+
+.panel{
+  border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:18px;position:relative;
+}
+.panel-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;}
+.panel-h .lbl{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.14em;color:var(--ink-dim);text-transform:uppercase;}
+.panel-h .lbl b{color:var(--accent);}
+
+.eyebrow{font-family:var(--font-mono);font-size:.66rem;letter-spacing:.14em;color:var(--ink-dim);text-transform:uppercase;}
+
+/* ==========================================================================
+   5. DASHBOARD
+   ========================================================================== */
+.dash-grid{display:grid;gap:18px;}
+.stat-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;}
+.stat{
+  border:1px solid var(--line-soft);background:var(--panel);border-radius:11px;padding:14px 16px;position:relative;overflow:hidden;
+  transition:var(--t);
+}
+.stat:hover{border-color:var(--line);transform:translateY(-2px);}
+.stat .k{font-family:var(--font-mono);font-size:.62rem;letter-spacing:.12em;color:var(--ink-dim);text-transform:uppercase;display:flex;align-items:center;gap:6px;}
+.stat .v{font-size:2rem;font-weight:800;font-family:var(--font-cond);margin-top:4px;color:var(--ink);letter-spacing:.01em;}
+.stat .d{font-size:.72rem;color:var(--ink-dim);margin-top:1px;}
+.stat .spark{position:absolute;right:10px;bottom:8px;opacity:.55;}
+.stat .chip{position:absolute;top:12px;right:12px;font-family:var(--font-mono);font-size:.6rem;padding:2px 6px;border-radius:5px;}
+.chip.up{color:var(--ok);background:var(--ok-soft);}
+.chip.dn{color:var(--hazard);background:var(--hazard-soft);}
+
+.chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;}
+.legend{display:flex;flex-direction:column;gap:7px;margin-top:6px;}
+.legend .row{display:flex;align-items:center;gap:9px;font-size:.8rem;color:var(--ink-2);}
+.legend .dot{width:10px;height:10px;border-radius:3px;flex-shrink:0;}
+.legend .row .val{margin-left:auto;font-family:var(--font-mono);font-size:.78rem;color:var(--ink);}
+.donut-wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap;}
+.ring-center{font-family:var(--font-cond);}
+
+.mini-list{display:flex;flex-direction:column;}
+.mini-row{
+  display:flex;align-items:center;gap:11px;padding:9px 4px;border-bottom:1px dashed var(--line-soft);cursor:pointer;transition:var(--t);
+}
+.mini-row:last-child{border-bottom:none;}
+.mini-row:hover{background:var(--panel-2);padding-left:9px;}
+.mini-ico{width:30px;height:30px;border-radius:8px;background:var(--panel-3);display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.mini-row .t{font-size:.86rem;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mini-row .s{font-size:.7rem;color:var(--ink-dim);font-family:var(--font-mono);}
+.mini-row .meta{margin-left:auto;text-align:right;flex-shrink:0;}
+
+/* ==========================================================================
+   6. CARDS (ARTIFACTS)
+   ========================================================================== */
+.filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;align-items:center;}
+.filters .fchip{
+  font-family:var(--font-mono);font-size:.68rem;letter-spacing:.05em;text-transform:uppercase;
+  padding:6px 11px;border-radius:20px;border:1px solid var(--line-soft);color:var(--ink-dim);transition:var(--t);
+}
+.filters .fchip:hover{border-color:var(--line);color:var(--ink);}
+.filters .fchip.on{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px;}
+.card{
+  border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:16px;
+  display:flex;flex-direction:column;position:relative;transition:transform var(--t),border-color var(--t),box-shadow var(--t);
+}
+.card::before{content:"";position:absolute;top:8px;left:8px;width:9px;height:9px;border-top:1.5px solid var(--line-soft);border-left:1.5px solid var(--line-soft);opacity:0;transition:var(--t);}
+.card:hover{transform:translateY(-4px);border-color:var(--line);box-shadow:var(--shadow);}
+.card:hover::before,.card:focus-within::before{opacity:.8;border-color:var(--accent);}
+.card.dragging{opacity:.45;}
+.card.drop-target{border-color:var(--accent);border-style:dashed;}
+.card.flash{animation:flash 1.1s ease;}
+@keyframes flash{0%,100%{box-shadow:var(--shadow);}30%{box-shadow:0 0 0 3px var(--accent-soft),0 0 0 1px var(--accent);}}
+
+.card-top{display:flex;gap:12px;align-items:flex-start;margin-bottom:12px;}
+.card-ico{width:42px;height:42px;border-radius:10px;background:var(--panel-3);display:flex;align-items:center;justify-content:center;font-size:1.35rem;flex-shrink:0;border:1px solid var(--line-soft);}
+.card-tt{flex:1;min-width:0;}
+.card-tt h4{font-family:var(--font-cond);font-size:1.12rem;color:var(--ink);letter-spacing:.01em;text-transform:none;font-weight:700;line-height:1.15;}
+.card-tt .date{font-family:var(--font-mono);font-size:.66rem;color:var(--ink-dim);margin-top:3px;}
+.card-tools{display:flex;gap:2px;flex-shrink:0;}
+.tool{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--ink-dim);transition:var(--t);}
+.tool svg{width:16px;height:16px;}
+.tool:hover{background:var(--panel-2);color:var(--ink);}
+.tool.star.on{color:var(--warn);}
+.tool.star.on svg{fill:var(--warn);}
+.tool.pin.on{color:var(--accent);}
+.tool.pin.on svg{fill:var(--accent);}
+
+.card-desc{font-size:.85rem;color:var(--ink-2);margin-bottom:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.badge{font-family:var(--font-mono);font-size:.6rem;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:6px;border:1px solid var(--line-soft);color:var(--ink-dim);}
+.badge.tag{background:var(--panel-2);}
+.badge.st-completed{background:var(--ok-soft);color:var(--ok);border-color:transparent;}
+.badge.st-progress{background:var(--info-soft);color:var(--info);border-color:transparent;}
+.badge.st-planned{background:var(--accent-soft);color:var(--accent);border-color:transparent;}
+.badge.st-archived{background:var(--panel-3);color:var(--ink-dim);border-color:transparent;}
+.badge.diff{border-style:dashed;}
+
+.card-prog{margin-bottom:12px;}
+.pbar{height:6px;border-radius:20px;background:var(--panel-3);overflow:hidden;}
+.pbar > i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,var(--accent),var(--accent-2));}
+.pmeta{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:.64rem;color:var(--ink-dim);margin-top:5px;}
+
+.card-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;}
+.clink{
+  flex:1;min-width:96px;text-align:center;padding:8px 10px;border-radius:8px;font-size:.78rem;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:var(--t);border:1px solid var(--line-soft);
+}
+.clink.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);}
+.clink.primary:hover{opacity:.88;transform:translateY(-1px);}
+.clink.secondary{background:var(--bg);color:var(--ink);}
+.clink.secondary:hover{border-color:var(--line);background:var(--panel-2);}
+.clink .lk{width:12px;height:12px;opacity:.6;}
+
+/* ==========================================================================
+   7. PLANS
+   ========================================================================== */
+.plan{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:18px;display:flex;flex-direction:column;position:relative;}
+.plan.done-all{border-color:var(--ok);}
+.plan-top{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px;}
+.plan-tt{flex:1;min-width:0;}
+.plan-tt h4{font-family:var(--font-cond);text-transform:none;font-size:1.18rem;color:var(--ink);font-weight:800;}
+.plan-tt .due{font-family:var(--font-mono);font-size:.66rem;color:var(--ink-dim);margin-top:3px;}
+.plan-tt .due.soon{color:var(--hazard);}
+.plan-desc{font-size:.84rem;color:var(--ink-2);margin-bottom:12px;}
+.milestones{display:flex;flex-direction:column;gap:2px;margin-bottom:12px;}
+.ms{display:flex;align-items:flex-start;gap:9px;padding:6px 4px;font-size:.85rem;color:var(--ink-2);cursor:pointer;border-radius:6px;transition:var(--t);}
+.ms:hover{background:var(--panel-2);}
+.ms .box{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--line);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;transition:var(--t);}
+.ms.done .box{background:var(--ok);border-color:var(--ok);}
+.ms.done .box svg{width:11px;height:11px;color:var(--bg);opacity:1;}
+.ms .box svg{opacity:0;}
+.ms.done .txt{text-decoration:line-through;color:var(--ink-dim);}
+.plan-foot{display:flex;align-items:center;gap:10px;margin-top:auto;}
+.plan-foot .btn{margin-left:0;}
+
+/* ==========================================================================
+   8. NOTES
+   ========================================================================== */
+.note{border:1px solid var(--line-soft);background:var(--panel);border-radius:12px;padding:16px;display:flex;flex-direction:column;position:relative;min-height:150px;}
+.note::after{content:"";position:absolute;top:0;right:0;border-width:0 16px 16px 0;border-style:solid;border-color:var(--line-soft) var(--bg) var(--line-soft) var(--line-soft);}
+.note h4{font-family:var(--font-cond);text-transform:none;font-size:1.05rem;color:var(--ink);font-weight:700;margin-bottom:7px;}
+.note .body{font-size:.85rem;color:var(--ink-2);white-space:pre-wrap;flex:1;overflow:hidden;display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;}
+.note .foot{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line-soft);}
+.note .foot .date{font-family:var(--font-mono);font-size:.64rem;color:var(--ink-dim);margin-right:auto;}
+
+/* ==========================================================================
+   9. VAULT
+   ========================================================================== */
+.vault-lock{max-width:440px;margin:40px auto;text-align:center;}
+.vault-lock .bigicon{font-size:3rem;margin-bottom:10px;filter:grayscale(.2);}
+.vault-lock h3{font-family:var(--font-cond);text-transform:none;font-size:1.4rem;margin-bottom:8px;}
+.vault-lock p{font-size:.85rem;color:var(--ink-dim);margin-bottom:18px;}
+.vault-form{display:flex;flex-direction:column;gap:10px;text-align:left;}
+.vault-form input{padding:11px 13px;border-radius:9px;border:1px solid var(--line-soft);background:var(--bg);font-size:.95rem;outline:none;}
+.vault-form input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.vault-note{font-family:var(--font-mono);font-size:.66rem;color:var(--ink-dim);line-height:1.5;margin-top:14px;padding:11px;border:1px dashed var(--line-soft);border-radius:8px;}
+.secret-row{display:flex;align-items:center;gap:12px;padding:13px 15px;border:1px solid var(--line-soft);border-radius:10px;background:var(--panel);margin-bottom:10px;}
+.secret-row .si{width:34px;height:34px;border-radius:8px;background:var(--panel-3);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0;}
+.secret-row .st{flex:1;min-width:0;}
+.secret-row .st h5{font-family:var(--font-cond);text-transform:none;font-size:1rem;font-weight:700;}
+.secret-row .st .rev{font-family:var(--font-mono);font-size:.76rem;color:var(--ink-2);margin-top:3px;word-break:break-all;}
+
+/* ==========================================================================
+   10. EMPTY STATE
+   ========================================================================== */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;text-align:center;color:var(--ink-dim);}
+.empty .art{width:120px;height:90px;margin-bottom:18px;opacity:.6;}
+.empty h3{font-family:var(--font-cond);text-transform:none;font-size:1.15rem;color:var(--ink);margin-bottom:5px;}
+.empty p{font-size:.85rem;max-width:320px;}
+
+/* ==========================================================================
+   11. DIALOGS / TOAST / SCROLL-TOP
+   ========================================================================== */
+dialog{
+  margin:auto;border:1px solid var(--line-soft);border-radius:14px;background:var(--panel);color:var(--ink);
+  box-shadow:var(--shadow-lg);max-width:560px;width:92%;padding:0;
+}
+dialog::backdrop{background:rgba(6,20,40,.55);backdrop-filter:blur(3px);}
+.dlg-h{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line-soft);}
+.dlg-h h3{font-family:var(--font-cond);text-transform:none;font-size:1.15rem;}
+.dlg-b{padding:20px;max-height:70vh;overflow-y:auto;}
+.dlg-f{display:flex;gap:8px;justify-content:flex-end;padding:14px 20px;border-top:1px solid var(--line-soft);flex-wrap:wrap;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-family:var(--font-mono);font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px;}
+.field input,.field textarea,.field select{
+  width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line-soft);background:var(--bg);color:var(--ink);font-size:.9rem;outline:none;transition:var(--t);
+}
+.field textarea{resize:vertical;min-height:80px;}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.field .hint{font-size:.72rem;color:var(--ink-dim);margin-top:5px;}
+.ms-edit{display:flex;gap:8px;margin-bottom:7px;align-items:center;}
+.ms-edit input{flex:1;}
+.mono-area{font-family:var(--font-mono);font-size:.78rem;}
+
+#toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:200;pointer-events:none;align-items:center;}
+.toast{
+  background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:9px;font-size:.85rem;font-weight:600;
+  box-shadow:var(--shadow-lg);opacity:0;transform:translateY(14px);transition:all .28s cubic-bezier(.2,.8,.2,1);
+  display:flex;align-items:center;gap:9px;max-width:90vw;
+}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast .ti{font-size:1rem;}
+
+#scrolltop{
+  position:fixed;bottom:22px;right:22px;width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--bg-deep);
+  display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);opacity:0;visibility:hidden;transition:var(--t);z-index:90;
+}
+#scrolltop.show{opacity:1;visibility:visible;}
+#scrolltop:hover{transform:translateY(-3px);}
+
+/* ==========================================================================
+   12. RESPONSIVE
+   ========================================================================== */
+@media (max-width:900px){
+  .sidebar{position:fixed;top:0;left:0;height:100vh;transform:translateX(-100%);box-shadow:var(--shadow-lg);}
+  .sidebar.open{transform:translateX(0);}
+  .hamburger{display:flex;}
+  .view{padding:20px 16px 90px;}
+  .clock{display:none;}
+}
+@media (max-width:560px){
+  .grid,.chart-grid{grid-template-columns:1fr;}
+  .search .kbd{display:none;}
+  .topbar{padding:0 14px;gap:10px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms !important;animation-duration:.01ms !important;scroll-behavior:auto !important;}
+}
+
+/* ==========================================================================
+   13. PRINT
+   ========================================================================== */
+@media print{
+  .sidebar,.topbar,#scrolltop,#toasts,.card-tools,.tb-actions,.filters{display:none !important;}
+  body{height:auto;overflow:visible;background:#fff;color:#000;background-image:none;}
+  .app,.main,.view{display:block;height:auto;overflow:visible;}
+  .card,.panel,.plan,.note{break-inside:avoid;border:1px solid #bbb;box-shadow:none;}
+  .grid,.chart-grid,.stat-row{display:block;}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar" id="sidebar" aria-label="Navigation">
+    <div class="brand">
+      <div class="dwg">
+        <span>DWG. <b id="brand-dwg">CC-2026</b></span>
+        <span>REV. <b>A</b></span>
+      </div>
+      <h1 id="brand-name">Command<span>·</span>Center</h1>
+      <p id="brand-sub">personal artifact hub</p>
+    </div>
+    <nav class="nav" id="nav"><!-- injected --></nav>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger ico-btn" id="hamburger" aria-label="Toggle menu">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+      <div class="search">
+        <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="search" type="text" placeholder="Search artifacts, plans, notes, tags…" autocomplete="off" aria-label="Search">
+        <span class="kbd">Ctrl K</span>
+      </div>
+      <div class="topbar-right">
+        <div class="clock" id="clock">—</div>
+        <button class="ico-btn" id="btn-random" title="Open a random artifact (R)" aria-label="Random artifact">
+          <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        </button>
+        <button class="ico-btn" id="btn-theme" title="Toggle theme (Ctrl+D)" aria-label="Toggle theme">
+          <svg id="theme-ico" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></svg>
+        </button>
+        <button class="ico-btn" id="btn-settings" title="Settings, backup & export" aria-label="Settings">
+          <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="view" id="view" tabindex="-1"><!-- injected --></main>
+  </div>
+</div>
+
+<!-- Floating -->
+<div id="toasts" aria-live="polite"></div>
+<button id="scrolltop" aria-label="Scroll to top">
+  <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15l-6-6-6 6"/></svg>
+</button>
+
+<!-- ================= DIALOGS ================= -->
+<dialog id="dlg-settings">
+  <div class="dlg-h"><h3>Settings · Backup · Export</h3><button class="ico-btn" data-close><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="dlg-b">
+    <div class="field">
+      <label>Theme mode</label>
+      <select id="set-theme"><option value="system">Auto (system)</option><option value="light">Light — drafting paper</option><option value="dark">Dark — blueprint</option></select>
+    </div>
+    <div class="field">
+      <label>High contrast</label>
+      <select id="set-contrast"><option value="normal">Normal</option><option value="high">High contrast</option></select>
+    </div>
+    <div class="field">
+      <label>Your state — favorites, pins, plans, notes, order (JSON)</label>
+      <textarea id="set-json" class="mono-area" rows="7" spellcheck="false"></textarea>
+      <div class="hint">This is your personal data (not the encrypted vault). Copy it to back up, or paste a backup and click Import.</div>
+    </div>
+  </div>
+  <div class="dlg-f">
+    <button class="btn danger" id="set-clear">Reset all state</button>
+    <button class="btn" id="set-download">Download backup</button>
+    <button class="btn" id="set-import">Import pasted JSON</button>
+    <button class="btn primary" id="set-copy">Copy JSON</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-plan">
+  <div class="dlg-h"><h3 id="plan-dlg-title">New Plan</h3><button class="ico-btn" data-close><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="dlg-b">
+    <div class="field"><label>Title</label><input id="plan-title" placeholder="e.g. Ship Portfolio v2"></div>
+    <div class="field"><label>Description</label><textarea id="plan-desc" placeholder="What is this plan about?"></textarea></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <div class="field" style="flex:1;min-width:140px;"><label>Icon (emoji)</label><input id="plan-icon" placeholder="🎯" maxlength="4"></div>
+      <div class="field" style="flex:1;min-width:140px;"><label>Target date</label><input id="plan-due" type="date"></div>
+    </div>
+    <div class="field">
+      <label>Milestones</label>
+      <div id="plan-ms"></div>
+      <button class="btn sm" id="plan-add-ms" type="button">+ Add milestone</button>
+    </div>
+  </div>
+  <div class="dlg-f">
+    <button class="btn danger" id="plan-delete" style="margin-right:auto;display:none;">Delete plan</button>
+    <button class="btn" data-close>Cancel</button>
+    <button class="btn primary" id="plan-save">Save plan</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-note">
+  <div class="dlg-h"><h3 id="note-dlg-title">New Note</h3><button class="ico-btn" data-close><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="dlg-b">
+    <div class="field"><label>Title</label><input id="note-title" placeholder="Note title"></div>
+    <div class="field"><label>Body</label><textarea id="note-body" rows="8" placeholder="Write anything…"></textarea></div>
+  </div>
+  <div class="dlg-f">
+    <button class="btn danger" id="note-delete" style="margin-right:auto;display:none;">Delete</button>
+    <button class="btn" data-close>Cancel</button>
+    <button class="btn primary" id="note-save">Save note</button>
+  </div>
+</dialog>
+
+<dialog id="dlg-secret">
+  <div class="dlg-h"><h3>Add to Vault</h3><button class="ico-btn" data-close><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="dlg-b">
+    <div class="field"><label>Title</label><input id="secret-title" placeholder="e.g. API keys, private link…"></div>
+    <div class="field"><label>Type</label><select id="secret-type"><option value="note">Secret note (text)</option><option value="link">Secret link (URL)</option></select></div>
+    <div class="field"><label>Secret content</label><textarea id="secret-content" rows="5" placeholder="This will be encrypted with your passcode."></textarea></div>
+    <div class="hint">Encrypted with AES-GCM using your vault passcode. Stored locally, in this browser only.</div>
+  </div>
+  <div class="dlg-f"><button class="btn" data-close>Cancel</button><button class="btn primary" id="secret-save">Encrypt & save</button></div>
+</dialog>
+
+<dialog id="dlg-confirm">
+  <div class="dlg-h"><h3 id="confirm-title">Confirm</h3></div>
+  <div class="dlg-b"><p id="confirm-msg" style="color:var(--ink-2);font-size:.9rem;"></p></div>
+  <div class="dlg-f"><button class="btn" id="confirm-no">Cancel</button><button class="btn primary" id="confirm-yes">Confirm</button></div>
+</dialog>
+
+<script>
+"use strict";
+/* ============================================================================
+   CONFIGURATION  ·  ✏️  EDIT ONLY THIS OBJECT
+   ============================================================================
+   Add / remove artifacts, categories, plans, notes, and quick links here.
+   No HTML editing required. `link.url` accepts ANY URL:
+     https://…  ·  file:///Users/you/folder  ·  vscode://file/…  ·  mailto: …
+   NOTE: file:// links only open when you run this page locally (double-click),
+   not when it's hosted on GitHub — browsers block local files from the web.
+   ============================================================================ */
+const CONFIG = {
+  user: {
+    name: "Klaus",                       // shown in sidebar + greeting
+    fullName: "Shavkatjon Yuldashev",
+    subtitle: "personal artifact hub",
+    drawingNo: "CC-2026"
+  },
+
+  // Sidebar → "Folders". Reorder / rename / add freely. `id` must be unique.
+  categories: [
+    { id:"projects",   label:"Projects",        icon:"🚀" },
+    { id:"datascience",label:"Data Science",    icon:"📊" },
+    { id:"ml",         label:"Machine Learning",icon:"🧠" },
+    { id:"sql",        label:"SQL",             icon:"🗄️" },
+    { id:"python",     label:"Python",          icon:"🐍" },
+    { id:"stats",      label:"Statistics",      icon:"📈" },
+    { id:"learning",   label:"Learning",        icon:"🎓" },
+    { id:"career",     label:"Career",          icon:"💼" },
+    { id:"korean",     label:"Korean / TOPIK",  icon:"🇰🇷" },
+    { id:"reference",  label:"Reference",       icon:"🔖" },
+    { id:"utilities",  label:"Utilities",       icon:"🧰" }
+  ],
+
+  // Sidebar → "Launch". Fast links to the places you open constantly.
+  quickLinks: [
+    { label:"GitHub",   url:"https://github.com",           icon:"🐙" },
+    { label:"Kaggle",   url:"https://kaggle.com",           icon:"📦" },
+    { label:"LinkedIn", url:"https://linkedin.com",         icon:"💼" },
+    { label:"LeetCode", url:"https://leetcode.com",         icon:"⚔️" },
+    { label:"Colab",    url:"https://colab.research.google.com", icon:"🧪" },
+    { label:"Drive",    url:"https://drive.google.com",     icon:"📁" }
+  ],
+
+  /* ARTIFACTS — the cards. Fields:
+     id* · title* · description · category* (a category id) · icon(emoji)
+     tags[] · status: completed|progress|planned|archived · lastUpdated "YYYY-MM-DD"
+     difficulty(optional) · progress 0-100(optional)
+     links[]: { label*, url*, type: primary|secondary }                       */
+  artifacts: [
+    /* =========================================================================
+       YOUR GATHERED PAGES — every link is RELATIVE, so it works locally AND on
+       GitHub. Private / Islamic pages are NOT listed here; they live in the
+       hidden Private area (see the secret entrance in README).
+       ========================================================================= */
+
+    /* ---- PYTHON ---- */
+    { id:"py-learn", title:"Learn Python — Beginner Course", description:"Complete beginner course, from zero to comfortable with the basics.", category:"python", icon:"🐍",
+      tags:["Python","Beginner","Course"], status:"completed", progress:100, lastUpdated:"2026-03-10",
+      links:[{label:"Open Page",url:"pages/learn_python.html",type:"primary"}] },
+    { id:"py-core", title:"PyCore — Python from Scratch", description:"Learn Python from scratch — core language, hands-on.", category:"python", icon:"⚡",
+      tags:["Python","Fundamentals"], status:"completed", progress:100, lastUpdated:"2026-03-18",
+      links:[{label:"Open Page",url:"pages/pycore.html",type:"primary"}] },
+    { id:"py-roadmap", title:"Python Roadmap — DS Track", description:"Your roadmap from Python fundamentals to the data science track.", category:"python", icon:"🧭",
+      tags:["Roadmap","Python"], status:"completed", progress:100, lastUpdated:"2026-03-19",
+      links:[{label:"Open Page",url:"pages/python-roadmap.html",type:"primary"}] },
+    { id:"py-oop", title:"Python OOP Mastery", description:"Classes, dunder methods, and design patterns, explained interactively.", category:"python", icon:"🧬",
+      tags:["Python","OOP"], status:"completed", progress:100, lastUpdated:"2026-04-18",
+      links:[{label:"Open Page",url:"pages/python-oop-mastery.html",type:"primary"}] },
+    { id:"py-50", title:"Python 50 — Core Patterns", description:"Fifty core coding patterns every Python developer should know.", category:"python", icon:"🗂️",
+      tags:["Python","Patterns"], status:"progress", progress:70, lastUpdated:"2026-05-02",
+      links:[{label:"Open Page",url:"pages/python_50_patterns.html",type:"primary"}] },
+    { id:"py-inter", title:"Python Intermediate", description:"Code that teaches itself — intermediate Python tutorials.", category:"python", icon:"📗",
+      tags:["Python","Intermediate"], status:"progress", progress:60, lastUpdated:"2026-05-10",
+      links:[{label:"Open Page",url:"pages/python_intermediate_tutorials_2.html",type:"primary"}] },
+    { id:"py-loops", title:"Loops & Conditionals — Master Guide", description:"A deep master guide to loops and conditionals.", category:"python", icon:"🔁",
+      tags:["Python","Control Flow"], status:"completed", progress:100, lastUpdated:"2026-04-05",
+      links:[{label:"Open Page",url:"pages/loops_and_conditionals_masterguide.html",type:"primary"}] },
+
+    /* ---- SQL ---- */
+    { id:"sql-report", title:"SQL Course Intelligence Report", description:"A full written breakdown of your SQL course into one study report.", category:"sql", icon:"📑",
+      tags:["SQL","Notes"], status:"completed", progress:100, lastUpdated:"2026-05-16",
+      links:[{label:"Open Page",url:"pages/sql-course-analysis.html",type:"primary"}] },
+    { id:"sql-lab", title:"SQL Mastery Lab", description:"Window functions, CTEs, and recursive queries — a practice lab.", category:"sql", icon:"🗄️",
+      tags:["SQL","Practice"], status:"progress", progress:60, lastUpdated:"2026-05-03",
+      links:[{label:"Open Lab",url:"pages/sql-mastery-lab/index.html",type:"primary"}] },
+
+    /* ---- DATA SCIENCE ---- */
+    { id:"ds-pydata", title:"PyData Academy", description:"Your Python-for-data curriculum — foundations, libraries, and lessons.", category:"datascience", icon:"📊",
+      tags:["Curriculum","Data"], status:"progress", progress:45, lastUpdated:"2026-07-12",
+      links:[{label:"Open Academy",url:"pages/pydata-academy/index.html",type:"primary"}] },
+
+    /* ---- LEARNING ---- */
+    { id:"ln-git", title:"Terminal + Git Mastery", description:"Field manual: terminal, Git, GitHub, and a professional DS workflow.", category:"learning", icon:"🧰",
+      tags:["Git","Terminal"], status:"completed", progress:100, lastUpdated:"2026-07-12",
+      links:[{label:"Open Manual",url:"pages/terminal-git-mastery.html",type:"primary"}] },
+
+    /* ---- KOREAN ---- */
+    { id:"ko-topik", title:"My Korean Learning Guide", description:"Your personal Korean study guide for TOPIK grammar and vocabulary.", category:"korean", icon:"🇰🇷",
+      tags:["Korean","TOPIK"], status:"progress", progress:35, lastUpdated:"2026-07-10",
+      links:[{label:"Open Guide",url:"pages/korean-topik.html",type:"primary"}] },
+    { id:"ko-study", title:"Korean Study Guide", description:"A second Korean study guide page.", category:"korean", icon:"📖",
+      tags:["Korean","Study"], status:"progress", progress:30, lastUpdated:"2026-06-20",
+      links:[{label:"Open Guide",url:"pages/index-1.html",type:"primary"}] },
+
+    /* ---- CAREER / PORTFOLIO ---- */
+    { id:"cr-portfolio", title:"Portfolio — Data Scientist & ML Engineer", description:"Your professional portfolio page — the public front door for recruiters.", category:"career", icon:"🌐",
+      tags:["Portfolio","Career"], status:"progress", progress:80, lastUpdated:"2026-06-15",
+      links:[{label:"Open Portfolio",url:"pages/portfolio-professional.html",type:"primary"}] },
+    { id:"cr-tower", title:"Portfolio Control Tower", description:"Your private data-science control console for tracking work.", category:"career", icon:"🛰️",
+      tags:["Console","Dashboard"], status:"progress", progress:70, lastUpdated:"2026-06-28",
+      links:[{label:"Open Console",url:"pages/index.html",type:"primary"}] },
+
+    /* ---- PROJECTS ---- */
+    { id:"pj-dpec", title:"DPEC Platform (React)", description:"Data-processing / compression platform — React component source (needs its app to run).", category:"projects", icon:"🧩",
+      tags:["React","Platform"], status:"progress", progress:45, lastUpdated:"2026-06-13",
+      links:[{label:"View Code (.jsx)",url:"pages/dpec-1.jsx",type:"primary"}] },
+    { id:"pj-f1", title:"F1 Performance Intelligence (React)", description:"Formula 1 performance analytics — React component source (needs its app to run).", category:"projects", icon:"🏎️",
+      tags:["React","Analytics"], status:"planned", progress:20, lastUpdated:"2026-05-19",
+      links:[{label:"View Code (.jsx)",url:"pages/f1-performance-intelligence.jsx",type:"primary"}] },
+
+    /* ---- UTILITIES ---- */
+    { id:"ut-hub1", title:"Command Hub (v1)", description:"An earlier version of your hub page — kept for reference.", category:"utilities", icon:"🧭",
+      tags:["Hub","Archive"], status:"archived", lastUpdated:"2026-06-16",
+      links:[{label:"Open Page",url:"pages/hub_1.html",type:"primary"}] },
+
+    /* ---- REFERENCE ---- */
+    { id:"rf-cheat", title:"Python Syntax Cheat Sheet", description:"Compact syntax booklet for quick lookups.", category:"reference", icon:"📕",
+      tags:["Reference","PDF"], status:"archived", lastUpdated:"2026-03-29",
+      links:[{label:"Open PDF",url:"pages/python-cheatsheet.pdf",type:"primary"}] },
+    { id:"rf-regex", title:"Regex101", description:"Interactive regex tester and debugger — essential for text processing.", category:"reference", icon:"🔍",
+      tags:["Tool","Web"], status:"archived", lastUpdated:"2026-01-22",
+      links:[{label:"Open Website",url:"https://regex101.com",type:"primary"}] }
+  ],
+
+  /* SEED PLANS — used only on first load; after that your saved plans win.
+     milestones: [{ t:"text", done:false }]                                    */
+  seedPlans: [
+    { id:"pl-jobready", icon:"🎯", title:"Job-Ready Data Scientist", desc:"Turn the portfolio into offers.", due:"2026-10-31",
+      milestones:[
+        {t:"3 repos with README + green CI badge", done:true},
+        {t:"Deploy one live dashboard (Streamlit)", done:false},
+        {t:"Résumé + LinkedIn aligned to DS roles", done:true},
+        {t:"Solve 60 LeetCode (easy→medium)", done:false},
+        {t:"Apply to 20 targeted roles", done:false} ] },
+    { id:"pl-git", icon:"🧰", title:"Terminal + Git Mastery", desc:"Own the professional workflow end-to-end.", due:"2026-08-15",
+      milestones:[
+        {t:"Sheet 01 — Terminal basics", done:true},
+        {t:"Sheet 02 — Git local", done:true},
+        {t:"Sheet 03 — GitHub remote + PRs", done:true},
+        {t:"Sheet 04 — Reproducible DS workflow", done:false} ] },
+    { id:"pl-topik", icon:"🇰🇷", title:"TOPIK II", desc:"Reach target band on the Korean proficiency exam.", due:"2026-11-30",
+      milestones:[
+        {t:"Finish intermediate grammar deck", done:false},
+        {t:"2,000 core vocabulary", done:false},
+        {t:"4 full mock tests", done:false} ] }
+  ],
+
+  /* SEED NOTES — first-load only.                                             */
+  seedNotes: [
+    { id:"n-welcome", title:"How to edit this hub", body:"Everything lives in the CONFIG object at the top of <script>. Add artifacts, plans, categories, and quick links there — no HTML needed.\n\nTo host: put this file in a GitHub repo as index.html and enable Pages.\n\nfile:// links only work when you open the page locally, not from the web.", updated: Date.now() },
+    { id:"n-next", title:"This week's focus", body:"• Telco churn: finish SHAP section, tag v0.1.0\n• Tourism dashboard: wire up date filter\n• 5 LeetCode problems\n• TOPIK: 200 new words", updated: Date.now() }
+  ]
+};
+
+/* ============================================================================
+   STATE + STORAGE
+   ============================================================================ */
+const KEY = "cc_hub_state_v1";        // personal data (favorites, plans, notes…)
+const VKEY = "cc_hub_vault_v1";       // encrypted vault blobs (separate)
+const DEFAULT_STATE = {
+  theme:"system", contrast:"normal", view:"dashboard", category:"all",
+  favorites:[], pinned:[], recent:[], order:[], statusFilter:"all",
+  plans:null, notes:null            // null → seed on first run
+};
+let S = structuredClone(DEFAULT_STATE);
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw) S = { ...S, ...JSON.parse(raw) };
+  }catch(e){ console.warn("state load failed", e); }
+  if(!S.plans) S.plans = structuredClone(CONFIG.seedPlans);
+  if(!S.notes) S.notes = structuredClone(CONFIG.seedNotes);
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ console.warn("state save failed", e); }
+}
+
+/* ============================================================================
+   TINY HELPERS
+   ============================================================================ */
+const $  = (s,r=document)=>r.querySelector(s);
+const $$ = (s,r=document)=>Array.from(r.querySelectorAll(s));
+const byId = id => CONFIG.artifacts.find(a=>a.id===id);
+const esc = s => String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => "id-"+Math.random().toString(36).slice(2,9);
+function fmtDate(ts){ return new Date(ts).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); }
+function daysUntil(d){ if(!d) return null; return Math.ceil((new Date(d)-new Date())/86400000); }
+
+/* ============================================================================
+   THEME
+   ============================================================================ */
+function resolveTheme(t){ return t==="system" ? (matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light") : t; }
+function applyTheme(){
+  document.documentElement.setAttribute("data-theme", resolveTheme(S.theme));
+  document.documentElement.setAttribute("data-contrast", S.contrast);
+}
+function toggleTheme(){
+  const cur = resolveTheme(S.theme);
+  S.theme = cur==="dark" ? "light" : "dark";
+  applyTheme(); save();
+  toast(S.theme==="dark"?"🌙 Blueprint (dark)":"📄 Drafting paper (light)");
+}
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{ if(S.theme==="system") applyTheme(); });
+
+/* ============================================================================
+   TOAST + CONFIRM
+   ============================================================================ */
+function toast(msg, icon="✓"){
+  const t = document.createElement("div");
+  t.className="toast"; t.innerHTML=`<span class="ti">${icon}</span><span>${esc(msg)}</span>`;
+  $("#toasts").appendChild(t);
+  requestAnimationFrame(()=>t.classList.add("show"));
+  setTimeout(()=>{ t.classList.remove("show"); setTimeout(()=>t.remove(),300); }, 2600);
+}
+function confirmDlg(title, msg){
+  return new Promise(res=>{
+    $("#confirm-title").textContent=title; $("#confirm-msg").textContent=msg;
+    const dlg=$("#dlg-confirm");
+    const yes=()=>{cleanup();res(true);}, no=()=>{cleanup();res(false);};
+    function cleanup(){ $("#confirm-yes").removeEventListener("click",yes); $("#confirm-no").removeEventListener("click",no); dlg.close(); }
+    $("#confirm-yes").addEventListener("click",yes); $("#confirm-no").addEventListener("click",no);
+    dlg.showModal();
+  });
+}
+
+/* ============================================================================
+   SVG CHARTS  (dependency-free, theme-aware via CSS variables)
+   ============================================================================ */
+function donut(segments, size=132, thickness=18){
+  const total = segments.reduce((s,x)=>s+x.value,0) || 1;
+  const r = (size-thickness)/2, c = 2*Math.PI*r, cx=size/2;
+  let off=0, arcs="";
+  segments.forEach(s=>{
+    const len = s.value/total*c;
+    if(s.value>0){
+      arcs += `<circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${s.color}" stroke-width="${thickness}"
+                stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${-off}" stroke-linecap="butt"
+                transform="rotate(-90 ${cx} ${cx})"><title>${esc(s.label)}: ${s.value}</title></circle>`;
+    }
+    off += len;
+  });
+  const done = segments.find(s=>s.key==="completed");
+  const pct = Math.round((done?done.value:0)/total*100);
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="Status distribution">
+    <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--panel-3)" stroke-width="${thickness}"/>
+    ${arcs}
+    <text x="${cx}" y="${cx-2}" text-anchor="middle" class="ring-center" font-size="26" font-weight="800" fill="var(--ink)">${pct}%</text>
+    <text x="${cx}" y="${cx+16}" text-anchor="middle" font-size="9" letter-spacing="1.5" fill="var(--ink-dim)" font-family="var(--font-mono)">DONE</text>
+  </svg>`;
+}
+function ring(pct, size=110, thickness=13, color="var(--accent)", label="COMPLETE"){
+  pct=Math.max(0,Math.min(100,Math.round(pct)));
+  const r=(size-thickness)/2, c=2*Math.PI*r, cx=size/2, len=pct/100*c;
+  return `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${esc(label)} ${pct}%">
+    <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="var(--panel-3)" stroke-width="${thickness}"/>
+    <circle cx="${cx}" cy="${cx}" r="${r}" fill="none" stroke="${color}" stroke-width="${thickness}" stroke-linecap="round"
+            stroke-dasharray="${len} ${c-len}" transform="rotate(-90 ${cx} ${cx})"/>
+    <text x="${cx}" y="${cx-1}" text-anchor="middle" font-size="23" font-weight="800" fill="var(--ink)" font-family="var(--font-cond)">${pct}%</text>
+    <text x="${cx}" y="${cx+15}" text-anchor="middle" font-size="8" letter-spacing="1.5" fill="var(--ink-dim)" font-family="var(--font-mono)">${esc(label)}</text>
+  </svg>`;
+}
+function barChart(items, opts={}){
+  const w=opts.w||300, rowH=30, pad=4, max=Math.max(...items.map(i=>i.value),1);
+  const h=items.length*rowH+pad*2, labelW=opts.labelW||96, barW=w-labelW-46;
+  let rows="";
+  items.forEach((it,i)=>{
+    const y=pad+i*rowH+rowH/2, len=Math.max(2,it.value/max*barW);
+    const col=it.color||"var(--chart-1)";
+    rows+=`<text x="0" y="${y+4}" font-size="11" fill="var(--ink-2)" font-family="var(--font-mono)">${esc(it.label)}</text>
+      <rect x="${labelW}" y="${y-8}" width="${barW}" height="16" rx="4" fill="var(--panel-3)"/>
+      <rect x="${labelW}" y="${y-8}" width="${len}" height="16" rx="4" fill="${col}"><title>${esc(it.label)}: ${it.value}</title></rect>
+      <text x="${labelW+barW+8}" y="${y+4}" font-size="11" fill="var(--ink)" font-family="var(--font-mono)" font-weight="600">${it.value}</text>`;
+  });
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" role="img" aria-label="Bar chart">${rows}</svg>`;
+}
+function areaChart(points, opts={}){
+  const w=opts.w||520, h=opts.h||120, pad=opts.pad||8;
+  const max=Math.max(...points.map(p=>p.v),1);
+  const n=points.length, innerW=w-pad*2, innerH=h-pad*2-14;
+  const x=i=> pad + (n===1?innerW/2:i/(n-1)*innerW);
+  const y=v=> pad + innerH - (v/max)*innerH;
+  let line="", area=`M ${x(0)} ${pad+innerH} `, dots="";
+  points.forEach((p,i)=>{ const px=x(i),py=y(p.v); line+=(i?"L":"M")+` ${px} ${py} `; area+=`L ${px} ${py} `;
+    dots+=`<circle cx="${px}" cy="${py}" r="3" fill="var(--accent)"><title>${esc(p.label)}: ${p.v}</title></circle>`; });
+  area+=`L ${x(n-1)} ${pad+innerH} Z`;
+  let labs=""; points.forEach((p,i)=>{ if(n<=8||i%2===0) labs+=`<text x="${x(i)}" y="${h-2}" text-anchor="middle" font-size="8.5" fill="var(--ink-dim)" font-family="var(--font-mono)">${esc(p.label)}</text>`; });
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none" role="img" aria-label="Activity over time">
+    <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity="0.28"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#ag)"/><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${dots}${labs}
+  </svg>`;
+}
+function sparkline(vals, w=54, h=20, color="var(--accent)"){
+  const max=Math.max(...vals,1), n=vals.length;
+  const pts=vals.map((v,i)=>`${(i/(n-1))*w},${h-(v/max)*(h-2)-1}`).join(" ");
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+/* ============================================================================
+   DERIVED METRICS
+   ============================================================================ */
+function metrics(){
+  const A=CONFIG.artifacts;
+  const by = st => A.filter(a=>a.status===st).length;
+  const withProg = A.filter(a=>typeof a.progress==="number");
+  const avgProg = withProg.length ? Math.round(withProg.reduce((s,a)=>s+a.progress,0)/withProg.length) : 0;
+  const planMs = S.plans.flatMap(p=>p.milestones);
+  const planDone = planMs.filter(m=>m.done).length;
+  const planPct = planMs.length ? Math.round(planDone/planMs.length*100) : 0;
+  // activity by month from lastUpdated
+  const months={};
+  A.forEach(a=>{ if(a.lastUpdated){ const k=a.lastUpdated.slice(0,7); months[k]=(months[k]||0)+1; } });
+  const keys=Object.keys(months).sort().slice(-8);
+  const activity=keys.map(k=>({label:k.slice(2).replace("-","/"), v:months[k]}));
+  return {
+    total:A.length, completed:by("completed"), progress:by("progress"), planned:by("planned"), archived:by("archived"),
+    avgProg, planPct, planDone, planTotal:planMs.length,
+    favorites:S.favorites.length, pinned:S.pinned.length, notes:S.notes.length, plans:S.plans.length,
+    activity
+  };
+}
+
+/* ============================================================================
+   ROUTER  (view switching)
+   ============================================================================ */
+function go(view, category){
+  S.view = view;
+  if(category!==undefined) S.category = category;
+  if(view!=="artifacts"){ /* keep category for artifacts view only */ }
+  save(); renderNav(); renderView();
+  $("#view").scrollTop=0;
+  if(innerWidth<=900) $("#sidebar").classList.remove("open");
+}
+
+/* ============================================================================
+   SIDEBAR
+   ============================================================================ */
+function renderNav(){
+  const M=metrics();
+  const catCount = id => CONFIG.artifacts.filter(a=>a.category===id).length;
+  const on = (v,c) => (S.view===v && (c===undefined || S.category===c)) ? "active":"";
+  let h="";
+
+  h+=`<div class="nav-group"><div class="nav-label">Workspace</div>
+    <div class="nav-item ${on('dashboard')}" data-go="dashboard"><span class="nav-ico">◎</span> Dashboard</div>
+    <div class="nav-item ${S.view==='artifacts'&&S.category==='all'?'active':''}" data-go="artifacts" data-cat="all"><span class="nav-ico">🌍</span> All Artifacts <span class="nav-badge">${M.total}</span></div>
+    <div class="nav-item ${S.view==='artifacts'&&S.category==='favorites'?'active':''}" data-go="artifacts" data-cat="favorites"><span class="nav-ico">⭐</span> Favorites <span class="nav-badge">${M.favorites}</span></div>
+    <div class="nav-item ${S.view==='artifacts'&&S.category==='pinned'?'active':''}" data-go="artifacts" data-cat="pinned"><span class="nav-ico">📌</span> Pinned <span class="nav-badge">${M.pinned}</span></div>
+    <div class="nav-item ${S.view==='artifacts'&&S.category==='recent'?'active':''}" data-go="artifacts" data-cat="recent"><span class="nav-ico">🕒</span> Recent <span class="nav-badge">${S.recent.length}</span></div>
+  </div>`;
+
+  h+=`<div class="nav-group"><div class="nav-label">Tools</div>
+    <div class="nav-item ${on('plans')}" data-go="plans"><span class="nav-ico">🗂️</span> Plan Maker <span class="nav-badge">${M.plans}</span></div>
+    <div class="nav-item ${on('notes')}" data-go="notes"><span class="nav-ico">📝</span> Notes <span class="nav-badge">${M.notes}</span></div>
+  </div>`;
+  // NOTE: the "Vault / Private" area is intentionally NOT shown here.
+  // It is reached only by the SECRET ENTRANCE — click the "DWG. CC-2026"
+  // code in the top-left 5 times quickly. See init() below.
+
+  h+=`<div class="nav-group"><div class="nav-label">Folders</div>`;
+  CONFIG.categories.forEach(c=>{
+    h+=`<div class="nav-item ${S.view==='artifacts'&&S.category===c.id?'active':''}" data-go="artifacts" data-cat="${c.id}">
+      <span class="nav-ico">${c.icon}</span> ${esc(c.label)} <span class="nav-badge">${catCount(c.id)}</span></div>`;
+  });
+  h+=`</div>`;
+
+  h+=`<div class="nav-group"><div class="nav-label">Launch</div>`;
+  CONFIG.quickLinks.forEach(q=>{
+    h+=`<div class="nav-item" data-open="${esc(q.url)}"><span class="nav-ico">${q.icon}</span> ${esc(q.label)}
+      <span class="nav-ico" style="margin-left:auto;opacity:.5;font-size:.8rem;">↗</span></div>`;
+  });
+  h+=`</div>`;
+
+  $("#nav").innerHTML=h;
+  $$("#nav .nav-item[data-go]").forEach(el=>el.onclick=()=>go(el.dataset.go, el.dataset.cat));
+  $$("#nav .nav-item[data-open]").forEach(el=>el.onclick=()=>openUrl(el.dataset.open));
+  // Accessibility: make the div-based nav items behave like real buttons
+  $$("#nav .nav-item").forEach(el=>{
+    el.setAttribute("role","button");
+    el.setAttribute("tabindex","0");
+    if(el.classList.contains("active")) el.setAttribute("aria-current","page");
+    el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } });
+  });
+}
+
+/* ============================================================================
+   VIEW DISPATCH
+   ============================================================================ */
+function renderView(){
+  const v=$("#view");
+  if(S.view==="dashboard") v.innerHTML=viewDashboard();
+  else if(S.view==="artifacts") v.innerHTML=viewArtifacts();
+  else if(S.view==="plans") v.innerHTML=viewPlans();
+  else if(S.view==="notes") v.innerHTML=viewNotes();
+  else if(S.view==="vault") v.innerHTML=viewVault();
+  bindView();
+}
+
+/* ---------------------------- DASHBOARD ---------------------------- */
+function viewDashboard(){
+  const M=metrics();
+  const hour=new Date().getHours();
+  const greet = hour<5?"Still up":hour<12?"Good morning":hour<18?"Good afternoon":"Good evening";
+  const statusSegs=[
+    {key:"completed",label:"Completed",value:M.completed,color:"var(--chart-3)"},
+    {key:"progress",label:"In progress",value:M.progress,color:"var(--chart-2)"},
+    {key:"planned",label:"Planned",value:M.planned,color:"var(--chart-1)"},
+    {key:"archived",label:"Archived",value:M.archived,color:"var(--chart-4)"}
+  ];
+  const catData=CONFIG.categories.map((c,i)=>({label:c.label.length>12?c.label.slice(0,11)+"…":c.label,
+    value:CONFIG.artifacts.filter(a=>a.category===c.id).length, color:`var(--chart-${(i%6)+1})`}))
+    .filter(d=>d.value>0).sort((a,b)=>b.value-a.value).slice(0,7);
+
+  const pinnedCards = S.pinned.map(byId).filter(Boolean).slice(0,5);
+  const recentCards = S.recent.map(byId).filter(Boolean).slice(0,5);
+
+  const stat=(k,v,d,spark)=>`<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="d">${d}</div>${spark?`<div class="spark">${spark}</div>`:""}</div>`;
+
+  return `
+  <div class="titleblock">
+    <div>
+      <div class="tb-eyebrow">Overview · ${esc(CONFIG.user.drawingNo)}</div>
+      <div class="tb-title">${greet}, ${esc(CONFIG.user.name)}</div>
+      <div class="tb-sub" id="dash-date"></div>
+    </div>
+    <div class="tb-actions">
+      <button class="btn" data-go="artifacts" data-cat="all"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Browse all</button>
+      <button class="btn primary" data-newplan><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New plan</button>
+    </div>
+  </div>
+
+  <div class="dash-grid">
+    <div class="stat-row">
+      ${stat("Artifacts", M.total, `${M.completed} done · ${M.progress} active`, sparkline([2,4,3,6,5,8,M.total]))}
+      ${stat("Avg progress", M.avgProg+"%", "across tracked work", sparkline([20,35,30,50,60,55,M.avgProg]))}
+      ${stat("Plan milestones", `${M.planDone}/${M.planTotal}`, M.planPct+"% complete", sparkline([1,2,2,3,4,4,M.planDone]))}
+      ${stat("Vault", "🔒", "encrypted & private", "")}
+    </div>
+
+    <div class="chart-grid">
+      <div class="panel">
+        <div class="panel-h"><span class="lbl">Status <b>·</b> distribution</span></div>
+        <div class="donut-wrap">
+          ${donut(statusSegs)}
+          <div class="legend" style="flex:1">
+            ${statusSegs.map(s=>`<div class="row"><span class="dot" style="background:${s.color}"></span>${s.label}<span class="val">${s.value}</span></div>`).join("")}
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span class="lbl">Artifacts <b>·</b> by folder</span></div>
+        ${barChart(catData,{w:320,labelW:92})}
+      </div>
+
+      <div class="panel">
+        <div class="panel-h"><span class="lbl">Completion <b>·</b> ratios</span></div>
+        <div style="display:flex;gap:14px;justify-content:space-around;flex-wrap:wrap;align-items:center;">
+          ${ring(M.total?M.completed/M.total*100:0,110,13,"var(--chart-3)","ARTIFACTS")}
+          ${ring(M.planPct,110,13,"var(--accent)","PLANS")}
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-h"><span class="lbl">Activity <b>·</b> updates per month</span><span class="eyebrow">last ${M.activity.length} mo</span></div>
+      ${M.activity.length?areaChart(M.activity):`<p style="color:var(--ink-dim);font-size:.85rem">No dated activity yet.</p>`}
+    </div>
+
+    <div class="chart-grid">
+      <div class="panel">
+        <div class="panel-h"><span class="lbl">📌 Pinned</span><button class="btn sm" data-go="artifacts" data-cat="pinned">View</button></div>
+        <div class="mini-list">${pinnedCards.length?pinnedCards.map(miniRow).join(""):emptyInline("Nothing pinned yet","Pin cards with the 📌 button.")}</div>
+      </div>
+      <div class="panel">
+        <div class="panel-h"><span class="lbl">🕒 Recently opened</span><button class="btn sm" data-go="artifacts" data-cat="recent">View</button></div>
+        <div class="mini-list">${recentCards.length?recentCards.map(miniRow).join(""):emptyInline("No recent activity","Open a card link to see it here.")}</div>
+      </div>
+    </div>
+  </div>`;
+}
+function miniRow(a){
+  return `<div class="mini-row" data-openart="${a.id}">
+    <div class="mini-ico">${a.icon||"📄"}</div>
+    <div style="min-width:0;flex:1"><div class="t">${esc(a.title)}</div><div class="s">${esc((CONFIG.categories.find(c=>c.id===a.category)||{}).label||a.category)}</div></div>
+    <div class="meta"><span class="badge st-${a.status||'archived'}">${esc(a.status||'—')}</span></div>
+  </div>`;
+}
+function emptyInline(t,s){ return `<div style="padding:14px 4px;color:var(--ink-dim);font-size:.83rem"><b style="color:var(--ink-2)">${esc(t)}</b><br>${esc(s)}</div>`; }
+
+/* ---------------------------- ARTIFACTS ---------------------------- */
+function artifactsFor(){
+  let list=CONFIG.artifacts.slice();
+  const cat=S.category;
+  if(cat==="favorites") list=list.filter(a=>S.favorites.includes(a.id));
+  else if(cat==="pinned") list=list.filter(a=>S.pinned.includes(a.id));
+  else if(cat==="recent") list=S.recent.map(byId).filter(Boolean);
+  else if(cat!=="all") list=list.filter(a=>a.category===cat);
+  // status filter
+  if(S.statusFilter!=="all") list=list.filter(a=>a.status===S.statusFilter);
+  // search
+  const q=($("#search")?.value||"").trim().toLowerCase();
+  if(q) list=list.filter(a=>[a.title,a.description,(a.tags||[]).join(" "),a.category,a.difficulty].join(" ").toLowerCase().includes(q));
+  // custom order (only meaningful for 'all'/category views; skip for recent which has its own order)
+  if(cat!=="recent" && S.order.length){
+    list.sort((x,y)=>{ const ix=S.order.indexOf(x.id), iy=S.order.indexOf(y.id);
+      return (ix===-1?9999:ix)-(iy===-1?9999:iy); });
+  }
+  return list;
+}
+function viewArtifacts(){
+  const cat=S.category;
+  const catObj=CONFIG.categories.find(c=>c.id===cat);
+  const titleMap={all:"All Artifacts",favorites:"Favorites",pinned:"Pinned",recent:"Recently Opened"};
+  const title = titleMap[cat] || (catObj?`${catObj.icon} ${catObj.label}`:"Artifacts");
+  const list=artifactsFor();
+  const filters=["all","completed","progress","planned","archived"];
+  return `
+  <div class="titleblock">
+    <div>
+      <div class="tb-eyebrow">Launchpad</div>
+      <div class="tb-title">${esc(title)}</div>
+      <div class="tb-sub">${list.length} artifact${list.length===1?"":"s"} · drag cards to reorder · every link opens in a new tab</div>
+    </div>
+    <div class="tb-actions">
+      <button class="btn" data-random><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M21 3l-9 9M8 21H3v-5M3 21l9-9"/></svg>Random</button>
+      <button class="btn" data-openall><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M10 14L21 3M18 13v8H3V6h8"/></svg>Open all</button>
+    </div>
+  </div>
+  <div class="filters">
+    <span class="eyebrow" style="margin-right:4px">Status:</span>
+    ${filters.map(f=>`<button class="fchip ${S.statusFilter===f?'on':''}" data-status="${f}">${f}</button>`).join("")}
+  </div>
+  ${list.length? `<div class="grid" id="grid">${list.map(cardHTML).join("")}</div>` : emptyState(cat)}
+  `;
+}
+function cardHTML(a){
+  const fav=S.favorites.includes(a.id), pin=S.pinned.includes(a.id);
+  const tags=(a.tags||[]).map(t=>`<span class="badge tag">${esc(t)}</span>`).join("");
+  const links=(a.links||[]).map(l=>`<a class="clink ${l.type==='primary'?'primary':'secondary'}" href="${esc(l.url)}" data-link="${a.id}" target="_blank" rel="noopener noreferrer">${esc(l.label)}<svg class="lk" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M8 7h9v9"/></svg></a>`).join("");
+  const prog = typeof a.progress==="number" ? `<div class="card-prog"><div class="pbar"><i style="width:${a.progress}%"></i></div><div class="pmeta"><span>progress</span><span>${a.progress}%</span></div></div>` : "";
+  return `<article class="card" data-id="${a.id}" draggable="true" tabindex="0" aria-label="${esc(a.title)}">
+    <div class="card-top">
+      <div class="card-ico">${a.icon||"📄"}</div>
+      <div class="card-tt"><h4>${esc(a.title)}</h4><div class="date">updated ${esc(a.lastUpdated||"—")}</div></div>
+      <div class="card-tools">
+        <button class="tool star ${fav?'on':''}" data-fav="${a.id}" title="Favorite" aria-label="Toggle favorite"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9.5 17 14 18.5 21 12 17.3 5.5 21 7 14 2 9.5 9 9"/></svg></button>
+        <button class="tool pin ${pin?'on':''}" data-pin="${a.id}" title="Pin" aria-label="Toggle pin"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 17v5M6 3h12l-1 6 3 3v2H4v-2l3-3z"/></svg></button>
+        <button class="tool" data-copy="${a.id}" title="Copy primary link" aria-label="Copy link"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>
+      </div>
+    </div>
+    <p class="card-desc">${esc(a.description||"")}</p>
+    <div class="badges">
+      <span class="badge st-${a.status||'archived'}">${esc(a.status||'—')}</span>
+      ${a.difficulty?`<span class="badge diff">${esc(a.difficulty)}</span>`:""}
+      ${tags}
+    </div>
+    ${prog}
+    <div class="card-links">${links||`<span class="badge tag">no links</span>`}</div>
+  </article>`;
+}
+function emptyState(cat){
+  const msg={favorites:["No favorites yet","Tap the ⭐ on any card to keep it here."],
+    pinned:["Nothing pinned","Pin important cards with 📌 for quick access."],
+    recent:["No recent activity","Open a card link and it'll show up here."]}[cat]
+    || ["Nothing here","Add artifacts in the CONFIG block, or clear the search."];
+  return `<div class="empty">
+    <svg class="art" viewBox="0 0 120 90"><rect x="8" y="20" width="104" height="62" rx="6" fill="none" stroke="var(--line-soft)" stroke-width="2" stroke-dasharray="5 4"/><path d="M8 34h104M20 20v-8h30l8 8" fill="none" stroke="var(--line-soft)" stroke-width="2"/><circle cx="60" cy="55" r="13" fill="none" stroke="var(--accent)" stroke-width="2"/><path d="M60 49v12M54 55h12" stroke="var(--accent)" stroke-width="2" stroke-linecap="round"/></svg>
+    <h3>${esc(msg[0])}</h3><p>${esc(msg[1])}</p></div>`;
+}
+
+/* ---------------------------- PLANS ---------------------------- */
+function viewPlans(){
+  const q=($("#search")?.value||"").trim().toLowerCase();
+  let plans=S.plans.slice();
+  if(q) plans=plans.filter(p=>[p.title,p.desc,...(p.milestones||[]).map(m=>m.t)].join(" ").toLowerCase().includes(q));
+  return `
+  <div class="titleblock">
+    <div><div class="tb-eyebrow">Plan Maker</div><div class="tb-title">Goals & Milestones</div>
+      <div class="tb-sub">Break goals into checkable milestones — progress feeds the dashboard.</div></div>
+    <div class="tb-actions"><button class="btn primary" data-newplan><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New plan</button></div>
+  </div>
+  ${plans.length?`<div class="grid">${plans.map(planHTML).join("")}</div>`:`<div class="empty"><div class="empty-icon" style="font-size:3rem">🗂️</div><h3>No plans yet</h3><p>Create your first plan to start tracking milestones.</p></div>`}
+  `;
+}
+function planHTML(p){
+  const total=p.milestones.length, done=p.milestones.filter(m=>m.done).length;
+  const pct=total?Math.round(done/total*100):0;
+  const du=daysUntil(p.due);
+  const dueTxt=p.due?`due ${fmtDate(p.due)}${du!=null?` · ${du<0?Math.abs(du)+"d overdue":du+"d left"}`:""}`:"no date";
+  return `<article class="plan ${pct===100&&total?'done-all':''}" data-plan="${p.id}">
+    <div class="plan-top">
+      <div class="card-ico">${p.icon||"🎯"}</div>
+      <div class="plan-tt"><h4>${esc(p.title)}</h4><div class="due ${du!=null&&du<7?'soon':''}">${esc(dueTxt)}</div></div>
+      ${ring(pct,64,8,pct===100?"var(--ok)":"var(--accent)","")}
+    </div>
+    ${p.desc?`<p class="plan-desc">${esc(p.desc)}</p>`:""}
+    <div class="milestones">
+      ${p.milestones.map((m,i)=>`<div class="ms ${m.done?'done':''}" data-ms="${i}"><span class="box"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 6"/></svg></span><span class="txt">${esc(m.t)}</span></div>`).join("")}
+    </div>
+    <div class="plan-foot">
+      <span class="eyebrow">${done}/${total} done</span>
+      <button class="btn sm" data-editplan="${p.id}" style="margin-left:auto">Edit</button>
+    </div>
+  </article>`;
+}
+
+/* ---------------------------- NOTES ---------------------------- */
+function viewNotes(){
+  const q=($("#search")?.value||"").trim().toLowerCase();
+  let notes=S.notes.slice().sort((a,b)=>b.updated-a.updated);
+  if(q) notes=notes.filter(n=>[n.title,n.body].join(" ").toLowerCase().includes(q));
+  return `
+  <div class="titleblock">
+    <div><div class="tb-eyebrow">Scratchpad</div><div class="tb-title">Notes</div>
+      <div class="tb-sub">Quick, non-secret notes. For private content use the 🔒 Vault.</div></div>
+    <div class="tb-actions"><button class="btn primary" data-newnote><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>New note</button></div>
+  </div>
+  ${notes.length?`<div class="grid">${notes.map(noteHTML).join("")}</div>`:`<div class="empty"><div style="font-size:3rem">📝</div><h3>No notes yet</h3><p>Jot down anything — it saves locally.</p></div>`}
+  `;
+}
+function noteHTML(n){
+  return `<article class="note" data-note="${n.id}">
+    <h4>${esc(n.title||"Untitled")}</h4>
+    <div class="body">${esc(n.body||"")}</div>
+    <div class="foot">
+      <span class="date">${fmtDate(n.updated)}</span>
+      <button class="btn sm" data-copynote="${n.id}">Copy</button>
+      <button class="btn sm" data-editnote="${n.id}">Edit</button>
+    </div>
+  </article>`;
+}
+
+/* ---------------------------- VAULT ---------------------------- */
+let vaultKey=null;         // CryptoKey held only in memory while unlocked
+let vaultItems=[];         // decrypted items while unlocked
+function loadVaultRaw(){ try{ return JSON.parse(localStorage.getItem(VKEY)||"null"); }catch(e){ return null; } }
+function saveVaultRaw(v){ localStorage.setItem(VKEY, JSON.stringify(v)); }
+
+function viewVault(){
+  const secure = !!(window.crypto && crypto.subtle);
+  const raw=loadVaultRaw();
+  if(!secure){
+    return `<div class="titleblock"><div><div class="tb-eyebrow">Encrypted</div><div class="tb-title">🔒 Vault</div></div></div>
+      <div class="empty"><div style="font-size:3rem">🚫</div><h3>Encryption unavailable</h3><p>Web Crypto needs a secure context. Host this on GitHub Pages (HTTPS) or open via localhost — then the vault works.</p></div>`;
+  }
+  if(vaultKey){ return vaultUnlockedHTML(); }
+  const firstTime = !raw;
+  return `
+  <div class="titleblock"><div><div class="tb-eyebrow">Encrypted · AES-GCM</div><div class="tb-title">🔒 Vault</div>
+    <div class="tb-sub">Real client-side encryption. Your passcode is never stored — only you can decrypt.</div></div></div>
+  <div class="vault-lock">
+    <div class="bigicon">${firstTime?"🗝️":"🔐"}</div>
+    <h3>${firstTime?"Create your vault passcode":"Enter your vault passcode"}</h3>
+    <p>${firstTime?"Choose a strong passcode. If you forget it, the contents are unrecoverable — that's the point.":"Unlock to view and add encrypted notes and links."}</p>
+    <form class="vault-form" id="vault-form">
+      <input type="password" id="vault-pass" placeholder="Passcode" autocomplete="off" required>
+      ${firstTime?`<input type="password" id="vault-pass2" placeholder="Confirm passcode" autocomplete="off" required>`:""}
+      <button class="btn primary" type="submit" style="justify-content:center">${firstTime?"Create vault":"Unlock"}</button>
+    </form>
+    <div class="vault-note">🔐 Encrypted with AES-GCM · key stretched from your passcode via PBKDF2 (150k rounds). Data lives only in this browser's storage. This protects data at rest here — it is not cloud sync and not protection against a compromised device.</div>
+  </div>`;
+}
+function vaultUnlockedHTML(){
+  // Private pages come from the LOCAL-ONLY file pages/private/private.js
+  // (git-ignored → never uploaded). On GitHub this list is simply empty.
+  const priv = Array.isArray(window.PRIVATE_PAGES) ? window.PRIVATE_PAGES : [];
+  const privHTML = priv.length ? `
+    <div class="panel-h" style="margin:6px 0 10px"><span class="lbl">🕌 Private <b>·</b> pages (local only)</span></div>
+    ${priv.map((p,i)=>`
+      <div class="secret-row">
+        <div class="si">${p.icon||"📖"}</div>
+        <div class="st"><h5>${esc(p.title)}</h5><div class="rev" style="color:var(--ink-dim)">not uploaded to GitHub — opens on this computer</div></div>
+        <button class="btn sm" data-openpriv="${i}">Open</button>
+      </div>`).join("")}
+    <div style="height:14px"></div>
+    <div class="panel-h" style="margin:6px 0 10px"><span class="lbl">🔐 Encrypted <b>·</b> notes &amp; links</span></div>
+  ` : "";
+  return `
+  <div class="titleblock"><div><div class="tb-eyebrow">Unlocked · session only</div><div class="tb-title">🔓 Private</div>
+    <div class="tb-sub">${priv.length?priv.length+" private page"+(priv.length===1?"":"s")+" · ":""}${vaultItems.length} encrypted item${vaultItems.length===1?"":"s"} · re-locks when you leave or reload.</div></div>
+    <div class="tb-actions">
+      <button class="btn" data-addsecret><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>Add secret</button>
+      <button class="btn danger" data-lock><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Lock</button>
+    </div>
+  </div>
+  ${privHTML}
+  ${vaultItems.length? vaultItems.map((it,i)=>`
+    <div class="secret-row">
+      <div class="si">${it.type==="link"?"🔗":"📝"}</div>
+      <div class="st"><h5>${esc(it.title)}</h5><div class="rev" id="rev-${i}" style="display:none"></div></div>
+      ${it.type==="link"
+        ? `<button class="btn sm" data-openit="${i}">Open</button>`
+        : `<button class="btn sm" data-reveal="${i}">Reveal</button><button class="btn sm" data-copyit="${i}">Copy</button>`}
+      <button class="btn sm danger" data-delit="${i}">Delete</button>
+    </div>`).join("")
+    : `<div class="empty"><div style="font-size:3rem">🗄️</div><h3>Vault is empty</h3><p>Add an encrypted note or private link.</p></div>`}
+  `;
+}
+
+/* --- Web Crypto core --- */
+const enc=new TextEncoder(), dec=new TextDecoder();
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const unb64=str=>Uint8Array.from(atob(str),c=>c.charCodeAt(0));
+async function deriveKey(pass, salt){
+  const km=await crypto.subtle.importKey("raw",enc.encode(pass),"PBKDF2",false,["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);
+}
+async function encryptStr(key, plaintext){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,enc.encode(plaintext));
+  return {iv:b64(iv),data:b64(ct)};
+}
+async function decryptStr(key, pkg){
+  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(pkg.iv)},key,unb64(pkg.data));
+  return dec.decode(pt);
+}
+async function vaultCreate(pass){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  const key=await deriveKey(pass,salt);
+  const verifier=await encryptStr(key,"VAULT_OK");
+  saveVaultRaw({salt:b64(salt),verifier,items:[]});
+  vaultKey=key; vaultItems=[];
+}
+async function vaultUnlock(pass){
+  const raw=loadVaultRaw(); if(!raw) return false;
+  const key=await deriveKey(pass,unb64(raw.salt));
+  try{
+    const ok=await decryptStr(key,raw.verifier);
+    if(ok!=="VAULT_OK") return false;
+  }catch(e){ return false; }
+  vaultKey=key;
+  vaultItems=[];
+  for(const it of (raw.items||[])){
+    try{ vaultItems.push({title:it.title,type:it.type,content:await decryptStr(key,it.pkg)}); }
+    catch(e){ vaultItems.push({title:it.title,type:it.type,content:"[decrypt error]"}); }
+  }
+  return true;
+}
+async function vaultAdd(title,type,content){
+  const raw=loadVaultRaw();
+  const pkg=await encryptStr(vaultKey,content);
+  raw.items=raw.items||[]; raw.items.push({title,type,pkg});
+  saveVaultRaw(raw);
+  vaultItems.push({title,type,content});
+}
+function vaultDelete(i){
+  const raw=loadVaultRaw(); raw.items.splice(i,1); saveVaultRaw(raw); vaultItems.splice(i,1);
+}
+function vaultLock(){ vaultKey=null; vaultItems=[]; }
+
+/* ============================================================================
+   VIEW EVENT BINDING
+   ============================================================================ */
+function bindView(){
+  // dashboard date
+  const dd=$("#dash-date"); if(dd) dd.textContent=new Date().toLocaleDateString("en-US",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+  // generic go buttons
+  $$("[data-go]",$("#view")).forEach(el=>el.onclick=()=>go(el.dataset.go, el.dataset.cat));
+  $$("[data-openart]").forEach(el=>{ el.onclick=()=>{ const a=byId(el.dataset.openart); if(a){ go("artifacts", a.category);} };
+    el.setAttribute("role","button"); el.setAttribute("tabindex","0");
+    el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); el.click(); } }); });
+  $$("[data-newplan]").forEach(el=>el.onclick=()=>openPlanDialog());
+  $$("[data-newnote]").forEach(el=>el.onclick=()=>openNoteDialog());
+  $$("[data-random]").forEach(el=>el.onclick=randomArtifact);
+  $$("[data-openall]").forEach(el=>el.onclick=openAll);
+
+  // status filters
+  $$(".fchip[data-status]").forEach(el=>el.onclick=()=>{ S.statusFilter=el.dataset.status; save(); renderView(); });
+
+  // cards
+  $$(".card [data-fav]").forEach(b=>b.onclick=e=>{e.stopPropagation();toggleFav(b.dataset.fav,b);});
+  $$(".card [data-pin]").forEach(b=>b.onclick=e=>{e.stopPropagation();togglePin(b.dataset.pin,b);});
+  $$(".card [data-copy]").forEach(b=>b.onclick=e=>{e.stopPropagation();copyPrimary(b.dataset.copy);});
+  $$(".card [data-link]").forEach(a=>a.addEventListener("click",()=>trackRecent(a.dataset.link)));
+  bindDrag();
+
+  // plans
+  $$("[data-editplan]").forEach(el=>el.onclick=()=>openPlanDialog(el.dataset.editplan));
+  $$(".plan").forEach(pl=>{
+    $$(".ms",pl).forEach(ms=>{
+      ms.onclick=()=>toggleMilestone(pl.dataset.plan, +ms.dataset.ms);
+      ms.setAttribute("role","checkbox");
+      ms.setAttribute("aria-checked", ms.classList.contains("done")?"true":"false");
+      ms.setAttribute("tabindex","0");
+      ms.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); ms.click(); } });
+    });
+  });
+
+  // notes
+  $$("[data-editnote]").forEach(el=>el.onclick=()=>openNoteDialog(el.dataset.editnote));
+  $$("[data-copynote]").forEach(el=>el.onclick=()=>{ const n=S.notes.find(x=>x.id===el.dataset.copynote); if(n){navigator.clipboard.writeText((n.title?n.title+"\n\n":"")+n.body).then(()=>toast("Note copied","📋"));} });
+
+  // vault
+  const vf=$("#vault-form");
+  if(vf) vf.onsubmit=onVaultSubmit;
+  $$("[data-lock]").forEach(el=>el.onclick=()=>{ vaultLock(); go("dashboard"); toast("Locked","🔒"); });
+  $$("[data-addsecret]").forEach(el=>el.onclick=()=>$("#dlg-secret").showModal());
+  $$("[data-openpriv]").forEach(el=>el.onclick=()=>{ const p=(window.PRIVATE_PAGES||[])[+el.dataset.openpriv]; if(p) openUrl(p.url); });
+  $$("[data-reveal]").forEach(el=>el.onclick=()=>{ const i=+el.dataset.reveal; const r=$("#rev-"+i); r.style.display="block"; r.textContent=vaultItems[i].content; el.style.display="none"; });
+  $$("[data-copyit]").forEach(el=>el.onclick=()=>navigator.clipboard.writeText(vaultItems[+el.dataset.copyit].content).then(()=>toast("Copied","📋")));
+  $$("[data-openit]").forEach(el=>el.onclick=()=>openUrl(vaultItems[+el.dataset.openit].content));
+  $$("[data-delit]").forEach(el=>el.onclick=async()=>{ if(await confirmDlg("Delete secret","Permanently delete this encrypted item?")){ vaultDelete(+el.dataset.delit); renderView(); toast("Deleted","🗑️"); } });
+}
+
+/* ============================================================================
+   ACTIONS
+   ============================================================================ */
+function openUrl(url){ if(!url||url==="#"){ toast("No link set for this item","⚠️"); return; } window.open(url,"_blank","noopener"); }
+function toggleFav(id,btn){
+  const i=S.favorites.indexOf(id);
+  if(i>-1){S.favorites.splice(i,1); toast("Removed from favorites","☆");}
+  else{S.favorites.push(id); toast("Added to favorites","⭐");}
+  save(); btn.classList.toggle("on"); btn.querySelector("svg").style.fill=btn.classList.contains("on")?"currentColor":"none";
+  renderNav();
+  if(S.category==="favorites") renderView();
+}
+function togglePin(id,btn){
+  const i=S.pinned.indexOf(id);
+  if(i>-1){S.pinned.splice(i,1); toast("Unpinned","📌");}
+  else{S.pinned.push(id); toast("Pinned","📌");}
+  save(); btn.classList.toggle("on"); btn.querySelector("svg").style.fill=btn.classList.contains("on")?"currentColor":"none";
+  renderNav();
+  if(S.category==="pinned") renderView();
+}
+function copyPrimary(id){
+  const a=byId(id); const l=(a.links||[]).find(x=>x.type==="primary")||(a.links||[])[0];
+  if(!l||!l.url||l.url==="#"){ toast("No link to copy","⚠️"); return; }
+  navigator.clipboard.writeText(l.url).then(()=>toast("Link copied","📋"));
+}
+function trackRecent(id){
+  S.recent=S.recent.filter(x=>x!==id); S.recent.unshift(id);
+  if(S.recent.length>15) S.recent.pop(); save(); renderNav();
+}
+function randomArtifact(){
+  const list=artifactsFor().length?artifactsFor():CONFIG.artifacts;
+  const a=list[Math.floor(Math.random()*list.length)];
+  if(!a) return;
+  if(S.view!=="artifacts"){ go("artifacts", a.category); }
+  setTimeout(()=>{
+    const el=$(`.card[data-id="${a.id}"]`);
+    if(el){ el.scrollIntoView({block:"center",behavior:"smooth"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1200); }
+    const l=(a.links||[]).find(x=>x.type==="primary");
+    toast(`🎲 ${a.title}`,"✨");
+    if(l&&l.url&&l.url!=="#"){ trackRecent(a.id); openUrl(l.url); }
+  },60);
+}
+async function openAll(){
+  const list=artifactsFor();
+  const urls=list.map(a=>{const l=(a.links||[]).find(x=>x.type==="primary")||(a.links||[])[0];return l&&l.url&&l.url!=="#"?l.url:null;}).filter(Boolean);
+  if(!urls.length){ toast("No openable links here","⚠️"); return; }
+  if(urls.length>5 && !(await confirmDlg("Open many tabs",`Open ${urls.length} links in new tabs?`))) return;
+  urls.forEach(u=>window.open(u,"_blank","noopener"));
+  toast(`Opening ${urls.length} link${urls.length>1?"s":""}`,"↗");
+}
+
+/* ---- drag reorder ---- */
+let dragId=null;
+function bindDrag(){
+  const grid=$("#grid"); if(!grid) return;
+  $$(".card",grid).forEach(card=>{
+    card.addEventListener("dragstart",e=>{ dragId=card.dataset.id; card.classList.add("dragging"); e.dataTransfer.effectAllowed="move"; });
+    card.addEventListener("dragend",()=>{ card.classList.remove("dragging"); $$(".card").forEach(c=>c.classList.remove("drop-target")); });
+    card.addEventListener("dragover",e=>{ e.preventDefault(); card.classList.add("drop-target"); });
+    card.addEventListener("dragleave",()=>card.classList.remove("drop-target"));
+    card.addEventListener("drop",e=>{ e.preventDefault(); card.classList.remove("drop-target");
+      const targetId=card.dataset.id; if(!dragId||dragId===targetId) return; reorder(dragId,targetId); });
+  });
+}
+function reorder(fromId,toId){
+  // Build order from current filtered display, then persist globally.
+  let ids=artifactsFor().map(a=>a.id);
+  ids=ids.filter(x=>x!==fromId);
+  const ti=ids.indexOf(toId);
+  ids.splice(ti,0,fromId);
+  // merge into global order: put these first (in new order), keep the rest after
+  const rest=S.order.filter(x=>!ids.includes(x));
+  S.order=[...ids,...rest];
+  // ensure all artifacts appear so future sorts are stable
+  CONFIG.artifacts.forEach(a=>{ if(!S.order.includes(a.id)) S.order.push(a.id); });
+  save(); renderView(); toast("Reordered","↕️");
+}
+
+/* ---- plan dialog ---- */
+let editingPlan=null;
+function planMsRow(t="",done=false){
+  const div=document.createElement("div"); div.className="ms-edit";
+  div.innerHTML=`<input value="${esc(t)}" placeholder="Milestone…"><label style="display:flex;align-items:center;gap:5px;font-size:.7rem;color:var(--ink-dim);white-space:nowrap"><input type="checkbox" ${done?"checked":""} style="width:auto">done</label><button class="btn sm danger" type="button">✕</button>`;
+  div.querySelector(".danger").onclick=()=>div.remove();
+  return div;
+}
+function openPlanDialog(id){
+  editingPlan = id ? S.plans.find(p=>p.id===id) : null;
+  $("#plan-dlg-title").textContent = editingPlan?"Edit Plan":"New Plan";
+  $("#plan-title").value = editingPlan?editingPlan.title:"";
+  $("#plan-desc").value = editingPlan?editingPlan.desc||"":"";
+  $("#plan-icon").value = editingPlan?editingPlan.icon||"":"🎯";
+  $("#plan-due").value = editingPlan?editingPlan.due||"":"";
+  const box=$("#plan-ms"); box.innerHTML="";
+  (editingPlan?editingPlan.milestones:[{t:"",done:false}]).forEach(m=>box.appendChild(planMsRow(m.t,m.done)));
+  $("#plan-delete").style.display=editingPlan?"inline-flex":"none";
+  $("#dlg-plan").showModal();
+}
+$("#plan-add-ms").onclick=()=>$("#plan-ms").appendChild(planMsRow());
+$("#plan-save").onclick=()=>{
+  const title=$("#plan-title").value.trim(); if(!title){ toast("Give the plan a title","⚠️"); return; }
+  const milestones=$$("#plan-ms .ms-edit").map(r=>({t:r.querySelector("input[type=text],input:not([type])").value.trim(), done:r.querySelector("input[type=checkbox]").checked})).filter(m=>m.t);
+  const data={icon:$("#plan-icon").value.trim()||"🎯",title,desc:$("#plan-desc").value.trim(),due:$("#plan-due").value,milestones};
+  if(editingPlan){ Object.assign(editingPlan,data); toast("Plan updated","✓"); }
+  else{ S.plans.unshift({id:uid(),...data}); toast("Plan created","✓"); }
+  save(); $("#dlg-plan").close(); renderNav(); renderView();
+};
+$("#plan-delete").onclick=async()=>{
+  if(editingPlan && await confirmDlg("Delete plan",`Delete "${editingPlan.title}"?`)){
+    S.plans=S.plans.filter(p=>p!==editingPlan); save(); $("#dlg-plan").close(); renderNav(); renderView(); toast("Plan deleted","🗑️");
+  }
+};
+function toggleMilestone(planId,idx){
+  const p=S.plans.find(x=>x.id===planId); if(!p) return;
+  p.milestones[idx].done=!p.milestones[idx].done; save(); renderView();
+}
+
+/* ---- note dialog ---- */
+let editingNote=null;
+function openNoteDialog(id){
+  editingNote = id ? S.notes.find(n=>n.id===id) : null;
+  $("#note-dlg-title").textContent=editingNote?"Edit Note":"New Note";
+  $("#note-title").value=editingNote?editingNote.title:"";
+  $("#note-body").value=editingNote?editingNote.body:"";
+  $("#note-delete").style.display=editingNote?"inline-flex":"none";
+  $("#dlg-note").showModal();
+}
+$("#note-save").onclick=()=>{
+  const title=$("#note-title").value.trim(), body=$("#note-body").value.trim();
+  if(!title&&!body){ toast("Note is empty","⚠️"); return; }
+  if(editingNote){ editingNote.title=title; editingNote.body=body; editingNote.updated=Date.now(); toast("Note updated","✓"); }
+  else{ S.notes.unshift({id:uid(),title,body,updated:Date.now()}); toast("Note saved","✓"); }
+  save(); $("#dlg-note").close(); renderNav(); renderView();
+};
+$("#note-delete").onclick=async()=>{
+  if(editingNote && await confirmDlg("Delete note",`Delete "${editingNote.title||"Untitled"}"?`)){
+    S.notes=S.notes.filter(n=>n!==editingNote); save(); $("#dlg-note").close(); renderNav(); renderView(); toast("Note deleted","🗑️");
+  }
+};
+
+/* ---- vault handlers ---- */
+async function onVaultSubmit(e){
+  e.preventDefault();
+  const pass=$("#vault-pass").value;
+  const raw=loadVaultRaw();
+  try{
+    if(!raw){
+      const p2=$("#vault-pass2").value;
+      if(pass.length<4){ toast("Use at least 4 characters","⚠️"); return; }
+      if(pass!==p2){ toast("Passcodes don't match","⚠️"); return; }
+      await vaultCreate(pass); toast("Vault created & unlocked","🔓"); renderView();
+    }else{
+      const ok=await vaultUnlock(pass);
+      if(ok){ toast("Vault unlocked","🔓"); renderView(); }
+      else toast("Wrong passcode","⛔");
+    }
+  }catch(err){ console.error(err); toast("Vault error — see console","⚠️"); }
+}
+$("#secret-save").onclick=async()=>{
+  const title=$("#secret-title").value.trim(), type=$("#secret-type").value, content=$("#secret-content").value.trim();
+  if(!title||!content){ toast("Fill title and content","⚠️"); return; }
+  await vaultAdd(title,type,content);
+  $("#secret-title").value=""; $("#secret-content").value="";
+  $("#dlg-secret").close(); renderView(); toast("Encrypted & saved","🔐");
+};
+
+/* ============================================================================
+   SETTINGS / BACKUP / EXPORT
+   ============================================================================ */
+function openSettings(){
+  $("#set-theme").value=S.theme; $("#set-contrast").value=S.contrast;
+  $("#set-json").value=JSON.stringify(S,null,2);
+  $("#dlg-settings").showModal();
+}
+$("#set-theme").onchange=e=>{ S.theme=e.target.value; applyTheme(); save(); };
+$("#set-contrast").onchange=e=>{ S.contrast=e.target.value; applyTheme(); save(); };
+$("#set-copy").onclick=()=>navigator.clipboard.writeText($("#set-json").value).then(()=>toast("State copied","📋"));
+$("#set-download").onclick=()=>{
+  const blob=new Blob([JSON.stringify(S,null,2)],{type:"application/json"});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download=`command-center-backup-${new Date().toISOString().slice(0,10)}.json`; a.click();
+  URL.revokeObjectURL(a.href); toast("Backup downloaded","💾");
+};
+$("#set-import").onclick=()=>{
+  try{
+    const parsed=JSON.parse($("#set-json").value);
+    S={...DEFAULT_STATE,...parsed};
+    if(!S.plans) S.plans=structuredClone(CONFIG.seedPlans);
+    if(!S.notes) S.notes=structuredClone(CONFIG.seedNotes);
+    save(); applyTheme(); $("#dlg-settings").close(); renderNav(); renderView(); toast("State imported","✓");
+  }catch(e){ toast("Invalid JSON","⛔"); }
+};
+$("#set-clear").onclick=async()=>{
+  if(await confirmDlg("Reset all state","This clears favorites, pins, recent, plans, and notes (NOT the encrypted vault). Continue?")){
+    localStorage.removeItem(KEY); location.reload();
+  }
+};
+
+/* ============================================================================
+   GLOBAL EVENTS
+   ============================================================================ */
+function bindGlobal(){
+  $("#search").addEventListener("input",()=>{
+    if(S.view==="dashboard") S.view="artifacts";
+    if(["dashboard","vault"].includes(S.view)) S.view="artifacts";
+    if(!["artifacts","plans","notes"].includes(S.view)) S.view="artifacts";
+    renderNav(); renderView();
+  });
+  $("#btn-theme").onclick=toggleTheme;
+  $("#btn-settings").onclick=openSettings;
+  $("#btn-random").onclick=randomArtifact;
+  $("#hamburger").onclick=()=>$("#sidebar").classList.toggle("open");
+
+  // dialogs: close buttons + backdrop click
+  $$("dialog [data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+  $$("dialog").forEach(d=>d.addEventListener("click",e=>{ if(e.target===d) d.close(); }));
+
+  // scroll-to-top
+  const view=$("#view");
+  view.addEventListener("scroll",()=>{ $("#scrolltop").classList.toggle("show", view.scrollTop>320); });
+  $("#scrolltop").onclick=()=>view.scrollTo({top:0,behavior:"smooth"});
+
+  // keyboard
+  document.addEventListener("keydown",e=>{
+    const typing=/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    const anyDlg=$$("dialog").some(d=>d.open);
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){ e.preventDefault(); $("#search").focus(); return; }
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="d"){ e.preventDefault(); toggleTheme(); return; }
+    if(e.key==="/"&&!typing&&!anyDlg){ e.preventDefault(); $("#search").focus(); return; }
+    if(e.key==="Escape"){
+      if(document.activeElement===$("#search")&&$("#search").value){ $("#search").value=""; renderView(); $("#search").blur(); }
+      return;
+    }
+    if(typing||anyDlg) return;
+    if(e.key.toLowerCase()==="r"){ randomArtifact(); return; }
+    // Ctrl+1..9 → views/categories
+    if((e.ctrlKey||e.metaKey)&&/[1-9]/.test(e.key)){
+      e.preventDefault();
+      const targets=[["dashboard"],["artifacts","all"],["plans"],["notes"],["vault"],
+        ["artifacts",CONFIG.categories[0]?.id],["artifacts",CONFIG.categories[1]?.id],
+        ["artifacts",CONFIG.categories[2]?.id],["artifacts",CONFIG.categories[3]?.id]];
+      const t=targets[+e.key-1]; if(t) go(t[0],t[1]);
+      return;
+    }
+    // arrow navigation across cards
+    if(["ArrowRight","ArrowLeft","ArrowDown","ArrowUp","Enter"].includes(e.key)){
+      const cards=$$(".card"); if(!cards.length) return;
+      const cur=document.activeElement.closest?.(".card");
+      let idx=cards.indexOf(cur);
+      if(e.key==="Enter"&&cur){ const l=cur.querySelector(".clink.primary,.clink"); if(l){ l.click(); } return; }
+      if(idx===-1){ cards[0].focus(); e.preventDefault(); return; }
+      const cols=Math.max(1,Math.floor($("#grid").clientWidth/326));
+      if(e.key==="ArrowRight") idx=Math.min(cards.length-1,idx+1);
+      if(e.key==="ArrowLeft") idx=Math.max(0,idx-1);
+      if(e.key==="ArrowDown") idx=Math.min(cards.length-1,idx+cols);
+      if(e.key==="ArrowUp") idx=Math.max(0,idx-cols);
+      cards[idx].focus(); e.preventDefault();
+    }
+  });
+}
+
+/* ============================================================================
+   CLOCK
+   ============================================================================ */
+function tick(){
+  const now=new Date();
+  $("#clock").innerHTML=`<b>${now.toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"})}</b> · ${now.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}`;
+}
+
+/* ============================================================================
+   BOOT
+   ============================================================================ */
+function init(){
+  load(); applyTheme();
+  $("#brand-name").innerHTML=esc(CONFIG.user.name)+'<span>·</span>Center';
+  $("#brand-sub").textContent=CONFIG.user.subtitle;
+  $("#brand-dwg").textContent=CONFIG.user.drawingNo;
+  tick(); setInterval(tick,1000*20);
+  renderNav(); renderView(); bindGlobal();
+  loadPrivateFile();
+  setupSecretEntrance();
+}
+
+/* Load the LOCAL-ONLY private list (pages/private/private.js). It is git-ignored,
+   so on GitHub this file is absent — the request 404s quietly and nothing private
+   is ever exposed. Locally, it defines window.PRIVATE_PAGES. */
+function loadPrivateFile(){
+  const s=document.createElement("script");
+  s.src="pages/private/private.js";
+  s.onerror=()=>{ /* not present (e.g. on GitHub) — that's fine, stay silent */ };
+  document.head.appendChild(s);
+}
+
+/* SECRET ENTRANCE — click the "DWG. CC-2026" code 5 times quickly to open the
+   Private area. Means nothing to anyone who doesn't know. */
+function setupSecretEntrance(){
+  const trigger=$("#brand-dwg");
+  if(!trigger) return;
+  trigger.style.cursor="default";           // no visual hint that it's clickable
+  trigger.setAttribute("title","");         // no tooltip
+  let clicks=0, timer=null;
+  trigger.addEventListener("click",()=>{
+    clicks++;
+    clearTimeout(timer);
+    timer=setTimeout(()=>{clicks=0;}, 1400); // must be 5 quick clicks in a row
+    if(clicks>=5){ clicks=0; go("vault"); }
+  });
+  // Backup for keyboards/phones where 5 quick taps are awkward: press "p" three times fast.
+  let seq=[], last=0;
+  document.addEventListener("keydown",e=>{
+    if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    const now=Date.now();
+    if(now-last>900) seq=[];
+    last=now;
+    if(e.key.toLowerCase()==="p"){ seq.push("p"); if(seq.length>=3){ seq=[]; go("vault"); } }
+    else seq=[];
+  });
+}
+init();
+</script>
+</body>
+</html>

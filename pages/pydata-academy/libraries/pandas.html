@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>pandas — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <div class="flex items-center gap-2 mb-2 flex-wrap">
+          <span class="pill tier-tier-1">Tier 1 — Core</span>
+          <span class="pill pill-deep">Depth: Deep</span>
+          <span class="pill pill-muted">⏱ Learn 3–5 weeks · Confidence 8–12 weeks</span>
+          <span class="pill pill-muted">Direct use — daily driver</span>
+        </div>
+        <h1 class="section-title">pandas — tabular data, the right way</h1>
+        <p class="section-sub">Series, DataFrames, indexing, joining, grouping, reshaping, time series. The library you'll use more than any other.</p>
+
+        <div class="tabbar mt-4">
+          <div class="tabbtn active" data-tab="overview">Overview</div>
+          <div class="tabbtn" data-tab="lessons">Lessons</div>
+          <div class="tabbtn" data-tab="map">Concept map</div>
+          <div class="tabbtn" data-tab="practice">Practice</div>
+          <div class="tabbtn" data-tab="guide">Deep / Mid / Pass guide</div>
+        </div>
+
+        <section data-pane="overview">
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <h3>What problem does pandas solve?</h3>
+              <p class="text-sm mt-2">Real-world data is messy, heterogeneous, and labelled. NumPy doesn't help you when columns have different dtypes or when you need to join on a key. pandas gives you the <code>DataFrame</code> — a labelled 2D table with column-wise types — plus the operations to clean, reshape, group, and join it.</p>
+            </div>
+            <div class="card">
+              <h3>Where it sits</h3>
+              <p class="text-sm mt-2">Raw I/O, cleaning, transformation, exploration, light statistics, and feeding sklearn. pandas is the bridge between "your data on disk" and "an array a model can train on".</p>
+            </div>
+          </div>
+          <div class="lesson-block mt-3"><b>Big idea.</b> A DataFrame is a dict of Series sharing one index. <i>Indexes</i> are not just row numbers — they are aligned labels that drive arithmetic, joining, grouping, and reshaping.</div>
+        </section>
+
+        <section data-pane="lessons" hidden>
+
+          <article class="card mt-3">
+            <h3>1. Series and DataFrame</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~30 min</span>
+            <pre><code class="language-python">import numpy as np, pandas as pd
+
+s = pd.Series([10, 20, 30], index=["a","b","c"], name="x")
+df = pd.DataFrame({
+    "age":   [22, 35, 58, 41],
+    "city":  ["NY","LA","NY","SF"],
+    "spend": [120.5, 80.0, 200.0, np.nan],
+})
+df.shape, df.dtypes, df.index, df.columns
+df.head(), df.info(), df.describe(include="all")</code></pre>
+            <div class="lesson-block mt-2"><b>Note.</b> A Series is a 1D NumPy array + index + name. A DataFrame is a dict of Series with a shared index.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>2. Reading and writing files</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~35 min</span>
+            <pre><code class="language-python">df = pd.read_csv("data/sales.csv",
+                 parse_dates=["order_date"],
+                 dtype={"sku": "string", "qty": "Int64"},
+                 na_values=["", "NA", "n/a"])
+# Prefer parquet for size + speed
+df.to_parquet("data/sales.parquet", index=False)
+
+# Other readers: read_json, read_excel, read_sql, read_html
+# Always: parse_dates, dtype hints, encoding for non-ASCII, low_memory=False
+</code></pre>
+            <div class="lesson-block bad mt-2"><b>Common mistake.</b> Loading a 2 GB CSV with default options, then complaining it's slow. Use parquet, dtype hints, and <code>usecols</code>.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>3. Selection: <code>.loc</code> vs <code>.iloc</code> vs <code>[]</code></h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~45 min</span>
+            <pre><code class="language-python">df["age"]                 # column → Series
+df[["age","city"]]         # multiple columns → DataFrame
+df.loc[0, "age"]           # by label
+df.loc[df["city"] == "NY", ["age","spend"]]   # boolean rows + columns
+df.iloc[0:2, 0:2]          # by integer position</code></pre>
+            <div class="lesson-block warn mt-2"><b>Rule.</b> Use <code>.loc</code> for labels (rows by index, columns by name). Use <code>.iloc</code> for positions. Avoid chained indexing like <code>df[df.x &gt; 0]["y"] = 5</code> — it triggers <code>SettingWithCopyWarning</code>.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>4. Filtering, sorting, deriving</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~30 min</span>
+            <pre><code class="language-python">df.query("age &gt; 30 and city != 'LA'")
+df.sort_values(["city","age"], ascending=[True, False])
+df.assign(spend_per_year=lambda d: d["spend"] / d["age"])
+df.rename(columns={"spend": "total_spend"})</code></pre>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> Build a "method chain": <code>df.assign(...).query(...).sort_values(...)</code>. It's readable, lint-friendly, and avoids intermediate variables.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>5. Missing data</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~40 min</span>
+            <pre><code class="language-python">df.isna().sum()                   # per-column missing counts
+df.dropna(subset=["spend"])       # drop rows with missing spend
+df["spend"].fillna(df["spend"].median())   # impute
+df["city"].fillna("unknown")
+# Be explicit: missingness is information
+df["spend_missing"] = df["spend"].isna().astype("int8")</code></pre>
+            <div class="lesson-block bad mt-2"><b>Common mistake.</b> Imputing with the mean of the entire dataset before splitting train/test — that's <i>data leakage</i>. Impute inside an sklearn pipeline.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>6. GroupBy: split — apply — combine</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~60 min</span>
+            <pre><code class="language-python"># Per-city stats
+df.groupby("city")["spend"].agg(["mean","median","count"])
+
+# Multiple aggregations with names
+df.groupby("city").agg(
+    avg_age=("age","mean"),
+    n=("age","size"),
+    spend_p90=("spend", lambda s: s.quantile(0.9)),
+)
+
+# Transform: same shape as input — useful for per-group z-scoring
+df["spend_z"] = df.groupby("city")["spend"].transform(
+    lambda s: (s - s.mean()) / s.std()
+)</code></pre>
+            <div class="concept-diagram mt-2">
+              <div class="concept-row">
+                <span class="concept-node">DataFrame</span><span class="concept-arrow">→ split by key →</span>
+                <span class="concept-node">groups</span><span class="concept-arrow">→ apply →</span>
+                <span class="concept-node">per-group result</span><span class="concept-arrow">→ combine →</span>
+                <span class="concept-node">DataFrame</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>7. Merge, join, concat</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~45 min</span>
+            <pre><code class="language-python">orders = pd.DataFrame({"id":[1,2,3], "user_id":[10,11,10], "amt":[12,5,8]})
+users  = pd.DataFrame({"user_id":[10,11,12], "country":["US","DE","FR"]})
+
+# inner / left / right / outer
+orders.merge(users, on="user_id", how="left")
+
+# Concat (stack) — same columns, more rows
+pd.concat([orders, orders], ignore_index=True)
+
+# Index-based join shortcut
+users.set_index("user_id").join(orders.set_index("user_id"), how="inner")</code></pre>
+            <div class="lesson-block warn mt-2"><b>Sanity check every join.</b> Compare <code>len(left)</code> vs <code>len(result)</code>. A surprise increase = duplicates on the key. A drop = missing keys (use <code>indicator=True</code> to debug).</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>8. Reshape: pivot, melt, stack</h3>
+            <span class="pill pill-mid">Mid → Deep</span> <span class="pill pill-muted">~35 min</span>
+            <pre><code class="language-python"># Long → wide
+df.pivot_table(index="city", columns="age_bucket", values="spend", aggfunc="mean")
+
+# Wide → long (tidy data)
+df.melt(id_vars=["user_id"], var_name="metric", value_name="value")
+
+# Multi-index reshapes
+df.stack(); df.unstack()</code></pre>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> Default to <i>tidy</i> data (one observation per row, one variable per column). Pivot only at the last step before display.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>9. Time series basics</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~40 min</span>
+            <pre><code class="language-python">ts = pd.read_csv("data/stocks.csv", parse_dates=["date"]).set_index("date").sort_index()
+ts.loc["2024-01"]                   # partial-string slicing
+ts.resample("W").mean()             # weekly
+ts["ret"] = ts["close"].pct_change()
+ts["ma20"] = ts["close"].rolling(20, min_periods=5).mean()
+ts.tz_localize("UTC").tz_convert("America/New_York")</code></pre>
+          </article>
+
+          <article class="card mt-3">
+            <h3>10. Performance &amp; correctness habits</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~30 min</span>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>Avoid <code>iterrows</code> and <code>apply(axis=1)</code> for elementwise math — vectorize.</li>
+              <li>Set the right dtypes early: <code>category</code> for low-cardinality strings, <code>Int64</code> for nullable ints.</li>
+              <li>Use <code>copy()</code> when you slice and intend to mutate.</li>
+              <li>Always check <code>len(df)</code> before and after merges and filters.</li>
+              <li>Profile with <code>%%time</code> and <code>memory_usage(deep=True)</code>.</li>
+            </ul>
+          </article>
+
+        </section>
+
+        <section data-pane="map" hidden>
+          <div class="card mt-3">
+            <h3>pandas concept map</h3>
+            <div class="concept-diagram mt-2">
+              <div class="concept-row"><span class="concept-node">Series</span><span class="concept-arrow">⊂</span><span class="concept-node">DataFrame</span><span class="concept-arrow">↘</span><span class="concept-node">Index</span></div>
+              <div class="concept-row"><span class="concept-node">I/O</span><span class="concept-arrow">→</span><span class="concept-node">read_csv</span><span class="concept-node">read_parquet</span><span class="concept-node">read_sql</span></div>
+              <div class="concept-row"><span class="concept-node">select</span><span class="concept-arrow">→</span><span class="concept-node">.loc</span><span class="concept-node">.iloc</span><span class="concept-node">query</span></div>
+              <div class="concept-row"><span class="concept-node">clean</span><span class="concept-arrow">→</span><span class="concept-node">isna/fillna/dropna</span><span class="concept-node">astype</span></div>
+              <div class="concept-row"><span class="concept-node">aggregate</span><span class="concept-arrow">→</span><span class="concept-node">groupby</span><span class="concept-node">pivot_table</span><span class="concept-node">resample</span></div>
+              <div class="concept-row"><span class="concept-node">combine</span><span class="concept-arrow">→</span><span class="concept-node">merge</span><span class="concept-node">concat</span><span class="concept-node">join</span></div>
+              <div class="concept-row"><span class="concept-node">reshape</span><span class="concept-arrow">→</span><span class="concept-node">pivot/melt</span><span class="concept-node">stack/unstack</span></div>
+            </div>
+          </div>
+        </section>
+
+        <section data-pane="practice" hidden>
+          <div class="card mt-3">
+            <h3>EDA drills (Titanic dataset)</h3>
+            <ol class="list-decimal pl-5 text-sm mt-2 space-y-1">
+              <li>Load <code>titanic.csv</code>, set the right dtypes for <code>sex</code>, <code>class</code>, <code>embarked</code> as <code>category</code>.</li>
+              <li>Survival rate by class and sex, as a 2D pivot table.</li>
+              <li>Median fare by embarkation port, dropping missing fares.</li>
+              <li>Add a <code>family_size</code> column from <code>sibsp + parch + 1</code>.</li>
+              <li>Bin <code>age</code> into "child / teen / adult / senior" with <code>pd.cut</code>.</li>
+              <li>Compute survival rate per age-bin × class.</li>
+              <li>Find the 5 most expensive tickets and the passengers on them.</li>
+              <li>Create a tidy DataFrame of (passenger_id, metric, value) using <code>melt</code>.</li>
+            </ol>
+          </div>
+          <div class="card mt-3">
+            <h3>Mini-projects</h3>
+            <ul class="list-disc pl-5 text-sm space-y-1">
+              <li><b>Sales report.</b> Monthly revenue by category, year-over-year delta, top-10 SKUs by margin.</li>
+              <li><b>Customer cohorts.</b> Group customers by sign-up month; compute retention curves.</li>
+              <li><b>Time series cleanup.</b> Detect gaps in a daily series and forward-fill within reason.</li>
+            </ul>
+          </div>
+          <details class="collapsible mt-3">
+            <summary>Interview classics</summary>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>Difference between <code>merge</code> and <code>join</code>?</li>
+              <li>What does <code>SettingWithCopyWarning</code> mean and how do you fix it?</li>
+              <li>When is <code>apply</code> the wrong tool?</li>
+              <li>What's the cost of <code>.loc[row_indexer, col_indexer] = value</code> vs chained assignment?</li>
+              <li>How would you compute a 7-day rolling average per user, where each user has irregular dates?</li>
+            </ul>
+          </details>
+        </section>
+
+        <section data-pane="guide" hidden>
+          <div class="grid-cards mt-3">
+            <div class="card"><span class="pill pill-pass">Pass</span>
+              <p class="text-sm mt-2">You can read CSVs, filter, and compute simple aggregates. You know <code>head/tail/describe</code>.</p>
+              <p class="text-xs mt-2" style="color:var(--muted)">Time: ~1 week.</p>
+            </div>
+            <div class="card"><span class="pill pill-mid">Mid</span>
+              <p class="text-sm mt-2">You merge, group, reshape, and clean missing data without copy-pasting from Stack Overflow. You debug joins.</p>
+              <p class="text-xs mt-2" style="color:var(--muted)">Time: ~3–4 weeks.</p>
+            </div>
+            <div class="card"><span class="pill pill-deep">Deep</span>
+              <p class="text-sm mt-2">You write tidy method chains, pick dtypes deliberately, profile memory, and never get fooled by <code>SettingWithCopy</code>. You know when to leave pandas (Dask, DuckDB, SQL).</p>
+              <p class="text-xs mt-2" style="color:var(--muted)">Time: ~8–12 weeks of regular use.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="h-rule"></div>
+        <div class="card flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h3>Mark complete</h3>
+            <p class="text-sm" style="color:var(--muted)">Move on once you can produce a clean, joined, grouped DataFrame from raw CSVs without intermediate variables.</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="px-3 py-1.5 rounded-lg text-white font-semibold" style="background:var(--accent)"
+                    onclick="PDA.toggleDone('pandas')">Toggle done ✓</button>
+            <a class="px-3 py-1.5 rounded-lg border" style="border-color:var(--border)" href="matplotlib.html">Next: Matplotlib →</a>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "pandas", crumbs: [
+      {label:"Home", href:"../index.html"},{label:"Libraries"},{label:"pandas"}]});
+    document.querySelectorAll(".tabbtn").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.tab;
+      document.querySelectorAll(".tabbtn").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-pane]").forEach(p => p.hidden = (p.dataset.pane !== k));
+    }));
+  </script>
+</body>
+</html>

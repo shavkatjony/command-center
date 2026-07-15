@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COMMAND HUB — Klaus</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080b10;
+    --bg2: #0d1117;
+    --bg3: #141b25;
+    --border: rgba(0,255,200,0.12);
+    --accent: #00ffc8;
+    --accent2: #0af;
+    --accent3: #ff6b35;
+    --text: #e0eaf5;
+    --muted: #5a7080;
+    --card-bg: rgba(13,17,23,0.92);
+    --glow: rgba(0,255,200,0.18);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg, transparent, transparent 2px,
+      rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Animated mesh background */
+  .bg-mesh {
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 20% 10%, rgba(0,255,200,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 60% at 80% 80%, rgba(0,170,255,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,107,53,0.03) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 28px 80px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 32px 0 28px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .logo-title {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    background: linear-gradient(135deg, var(--text) 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .header-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  .header-meta span {
+    color: var(--accent);
+  }
+
+  /* ── SEARCH + CONTROLS ── */
+  .controls {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .search-wrap {
+    flex: 1;
+    min-width: 240px;
+    position: relative;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    padding: 12px 16px 12px 40px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  input[type="text"]:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--glow);
+  }
+
+  input[type="text"]::placeholder { color: var(--muted); }
+
+  .btn-add {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    background: var(--accent);
+    color: #080b10;
+    border: none;
+    border-radius: 10px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .btn-add:hover {
+    background: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px var(--glow);
+  }
+
+  /* ── FILTERS ── */
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 6px 16px;
+    border-radius: 30px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--accent);
+    color: #080b10;
+    border-color: var(--accent);
+  }
+
+  /* ── STATS BAR ── */
+  .stats-bar {
+    display: flex;
+    gap: 28px;
+    margin-bottom: 32px;
+    padding: 16px 22px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .stat-num {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ── GRID ── */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+  }
+
+  /* ── CARD ── */
+  .card {
+    position: relative;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px;
+    cursor: pointer;
+    transition: transform 0.22s, border-color 0.22s, box-shadow 0.22s;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    background: linear-gradient(135deg, transparent 60%, rgba(0,255,200,0.04));
+    pointer-events: none;
+    transition: opacity 0.2s;
+    opacity: 0;
+  }
+
+  .card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(0,255,200,0.4);
+    box-shadow: 0 18px 48px rgba(0,255,200,0.1), 0 4px 12px rgba(0,0,0,0.4);
+  }
+
+  .card:hover::before { opacity: 1; }
+
+  /* Category color variants */
+  .card[data-cat="AI"] { --cc: #00ffc8; }
+  .card[data-cat="Code"] { --cc: #0af; }
+  .card[data-cat="Data"] { --cc: #a78bfa; }
+  .card[data-cat="Learning"] { --cc: #fbbf24; }
+  .card[data-cat="Tools"] { --cc: #f472b6; }
+  .card[data-cat="Portfolio"] { --cc: #ff6b35; }
+  .card[data-cat="Other"] { --cc: #94a3b8; }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.07);
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+
+  .card:hover .card-icon { transform: scale(1.1); }
+
+  .card-actions {
+    display: flex;
+    gap: 6px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .card:hover .card-actions { opacity: 1; }
+
+  .card-action-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    transition: all 0.15s;
+  }
+
+  .card-action-btn:hover { background: var(--bg3); color: var(--text); }
+  .card-action-btn.del:hover { background: rgba(255,60,60,0.15); color: #ff6060; border-color: rgba(255,60,60,0.3); }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .card-url {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 14px;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    border: 1px solid;
+    color: var(--cc, var(--accent));
+    border-color: var(--cc, var(--accent));
+    background: transparent;
+    opacity: 0.8;
+  }
+
+  .card-arrow {
+    font-size: 18px;
+    color: var(--cc, var(--accent));
+    opacity: 0.5;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .card:hover .card-arrow {
+    opacity: 1;
+    transform: translate(3px, -3px);
+  }
+
+  /* ── EMPTY STATE ── */
+  .empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+
+  .empty-icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-text { font-size: 16px; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8,11,16,0.88);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  .modal {
+    background: var(--bg2);
+    border: 1px solid rgba(0,255,200,0.25);
+    border-radius: 18px;
+    padding: 34px;
+    width: 100%;
+    max-width: 480px;
+    transform: translateY(20px);
+    transition: transform 0.25s;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,255,200,0.08);
+  }
+
+  .modal-overlay.open .modal { transform: translateY(0); }
+
+  .modal-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 24px;
+    color: var(--accent);
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .field input, .field select, .field textarea {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .field select option { background: var(--bg2); }
+
+  .emoji-picker {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+
+  .emoji-opt {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .emoji-opt:hover, .emoji-opt.selected { border-color: var(--accent); background: rgba(0,255,200,0.1); }
+
+  .modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 26px;
+    justify-content: flex-end;
+  }
+
+  .btn-cancel {
+    padding: 10px 20px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-cancel:hover { border-color: var(--muted); color: var(--text); }
+
+  .btn-save {
+    padding: 10px 26px;
+    background: var(--accent);
+    border: none;
+    border-radius: 9px;
+    color: #080b10;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .btn-save:hover { background: #fff; transform: translateY(-1px); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--bg3);
+    border: 1px solid var(--accent);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 14px;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    z-index: 2000;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.25s;
+    pointer-events: none;
+  }
+
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* stagger children */
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.10s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.20s; }
+  .card:nth-child(5) { animation-delay: 0.25s; }
+  .card:nth-child(6) { animation-delay: 0.30s; }
+  .card:nth-child(7) { animation-delay: 0.35s; }
+  .card:nth-child(8) { animation-delay: 0.40s; }
+  .card:nth-child(9) { animation-delay: 0.45s; }
+  .card:nth-child(10) { animation-delay: 0.50s; }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Keyboard shortcut badge */
+  .kbd {
+    display: inline-block;
+    padding: 2px 7px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .shortcut-hint {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+
+<div class="wrapper">
+
+  <header>
+    <div class="logo">
+      <div style="display:flex; flex-direction:column; gap:2px;">
+        <span class="logo-mark">// COMMAND HUB</span>
+        <span class="logo-title">SHAVKATJON</span>
+      </div>
+    </div>
+    <div class="header-meta">
+      <div>v<span>2.0</span> · Personal Navigator</div>
+      <div id="clock" style="font-size:13px; color:var(--text);"></div>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="searchInput" placeholder="Search links... (press / to focus)" autocomplete="off">
+    </div>
+    <button class="btn-add" onclick="openModal()">＋ Add Link</button>
+  </div>
+
+  <div class="filters" id="filterContainer">
+    <button class="filter-btn active" data-filter="All" onclick="setFilter('All', this)">All</button>
+    <button class="filter-btn" data-filter="AI" onclick="setFilter('AI', this)">AI</button>
+    <button class="filter-btn" data-filter="Code" onclick="setFilter('Code', this)">Code</button>
+    <button class="filter-btn" data-filter="Data" onclick="setFilter('Data', this)">Data</button>
+    <button class="filter-btn" data-filter="Learning" onclick="setFilter('Learning', this)">Learning</button>
+    <button class="filter-btn" data-filter="Tools" onclick="setFilter('Tools', this)">Tools</button>
+    <button class="filter-btn" data-filter="Portfolio" onclick="setFilter('Portfolio', this)">Portfolio</button>
+    <button class="filter-btn" data-filter="Other" onclick="setFilter('Other', this)">Other</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-num" id="statTotal">0</div>
+      <div class="stat-label">Total Links</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statVisible">0</div>
+      <div class="stat-label">Showing</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num" id="statCats">0</div>
+      <div class="stat-label">Categories</div>
+    </div>
+    <div style="margin-left:auto; display:flex; align-items:center;">
+      <span class="shortcut-hint"><span class="kbd">/</span> search &nbsp; <span class="kbd">N</span> new &nbsp; <span class="kbd">ESC</span> close</span>
+    </div>
+  </div>
+
+  <div class="section-label" id="sectionLabel">All Links</div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalIfOutside(event)">
+  <div class="modal" id="modal">
+    <div class="modal-title" id="modalTitle">＋ New Link</div>
+
+    <div class="field">
+      <label>Title</label>
+      <input type="text" id="fTitle" placeholder="e.g. Google Colab">
+    </div>
+
+    <div class="field">
+      <label>URL</label>
+      <input type="text" id="fUrl" placeholder="https://...">
+    </div>
+
+    <div class="field">
+      <label>Category</label>
+      <select id="fCat">
+        <option value="AI">AI</option>
+        <option value="Code">Code</option>
+        <option value="Data">Data</option>
+        <option value="Learning">Learning</option>
+        <option value="Tools">Tools</option>
+        <option value="Portfolio">Portfolio</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Icon</label>
+      <div class="emoji-picker" id="emojiPicker">
+        <!-- populated by JS -->
+      </div>
+    </div>
+
+    <div class="modal-buttons">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveLink()">Save Link</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const EMOJIS = ['🤖','🧠','💡','🔗','📊','📈','🚀','⚡','🎯','🛠️','📚','🗂️','🌐','🔍','💻','🧪','📐','🏗️','🎨','📝','🔬','💾','🧬','🌍','⭐','🔐','📡','🎓','🏆','🔥'];
+const CATS = ['AI','Code','Data','Learning','Tools','Portfolio','Other'];
+
+// ── Default links ──────────────────────────────────────────────
+const DEFAULT_LINKS = [
+  { id:1, title:'Claude.ai', url:'https://claude.ai', cat:'AI', icon:'🤖' },
+  { id:2, title:'ChatGPT', url:'https://chat.openai.com', cat:'AI', icon:'🧠' },
+  { id:3, title:'GitHub — shavkatjony', url:'https://github.com/shavkatjony', cat:'Code', icon:'💻' },
+  { id:4, title:'Google Colab', url:'https://colab.research.google.com', cat:'Data', icon:'📓' },
+  { id:5, title:'Kaggle', url:'https://kaggle.com', cat:'Data', icon:'📊' },
+  { id:6, title:'Jupyter (local)', url:'http://localhost:8888', cat:'Data', icon:'📒' },
+  { id:7, title:'Hugging Face', url:'https://huggingface.co', cat:'AI', icon:'🤗' },
+  { id:8, title:'Stack Overflow', url:'https://stackoverflow.com', cat:'Code', icon:'📚' },
+  { id:9, title:'PyPI', url:'https://pypi.org', cat:'Code', icon:'🐍' },
+  { id:10, title:'Arxiv — CS/AI', url:'https://arxiv.org/list/cs.AI/recent', cat:'Learning', icon:'🔬' },
+  { id:11, title:'Notion', url:'https://notion.so', cat:'Tools', icon:'🗂️' },
+  { id:12, title:'Excalidraw', url:'https://excalidraw.com', cat:'Tools', icon:'🎨' },
+  { id:13, title:'Canva', url:'https://canva.com', cat:'Tools', icon:'🎯' },
+  { id:14, title:'Google Drive', url:'https://drive.google.com', cat:'Tools', icon:'💾' },
+  { id:15, title:'Dong-A University', url:'https://www.donga.ac.kr', cat:'Learning', icon:'🎓' },
+  { id:16, title:'Papers With Code', url:'https://paperswithcode.com', cat:'Learning', icon:'📐' },
+  { id:17, title:'MDN Web Docs', url:'https://developer.mozilla.org', cat:'Learning', icon:'🌐' },
+  { id:18, title:'Towards Data Science', url:'https://towardsdatascience.com', cat:'Learning', icon:'📈' },
+];
+
+// ── State ──────────────────────────────────────────────────────
+let links = [];
+let activeFilter = 'All';
+let searchQuery = '';
+let editingId = null;
+let selectedEmoji = '🔗';
+let nextId = 1;
+
+function loadData() {
+  const saved = localStorage.getItem('hub_links');
+  if (saved) {
+    links = JSON.parse(saved);
+    nextId = Math.max(...links.map(l => l.id), 0) + 1;
+  } else {
+    links = DEFAULT_LINKS;
+    nextId = links.length + 1;
+    saveData();
+  }
+}
+
+function saveData() {
+  localStorage.setItem('hub_links', JSON.stringify(links));
+}
+
+// ── Render ─────────────────────────────────────────────────────
+function render() {
+  const grid = document.getElementById('grid');
+  const label = document.getElementById('sectionLabel');
+
+  let filtered = links;
+  if (activeFilter !== 'All') filtered = filtered.filter(l => l.cat === activeFilter);
+  if (searchQuery) {
+    const q = searchQuery.toLowerCase();
+    filtered = filtered.filter(l =>
+      l.title.toLowerCase().includes(q) ||
+      l.url.toLowerCase().includes(q) ||
+      l.cat.toLowerCase().includes(q)
+    );
+  }
+
+  // Update stats
+  document.getElementById('statTotal').textContent = links.length;
+  document.getElementById('statVisible').textContent = filtered.length;
+  const cats = new Set(links.map(l => l.cat));
+  document.getElementById('statCats').textContent = cats.size;
+
+  label.textContent = activeFilter === 'All'
+    ? (searchQuery ? `Results for "${searchQuery}"` : 'All Links')
+    : activeFilter;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-text">No links found</div></div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map((l, i) => `
+    <div class="card" data-cat="${l.cat}" data-id="${l.id}"
+         onclick="openLink('${escHtml(l.url)}', event)"
+         style="animation-delay:${i * 0.05}s">
+      <div class="card-top">
+        <div class="card-icon">${l.icon}</div>
+        <div class="card-actions">
+          <button class="card-action-btn" title="Edit" onclick="editLink(${l.id}, event)">✎</button>
+          <button class="card-action-btn del" title="Delete" onclick="deleteLink(${l.id}, event)">✕</button>
+        </div>
+      </div>
+      <div class="card-title">${escHtml(l.title)}</div>
+      <div class="card-url">${escHtml(l.url)}</div>
+      <div class="card-footer">
+        <span class="card-tag">${l.cat}</span>
+        <span class="card-arrow">↗</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function openLink(url, e) {
+  e.stopPropagation();
+  window.open(url, '_blank');
+}
+
+// ── Filter / Search ────────────────────────────────────────────
+function setFilter(f, btn) {
+  activeFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value.trim();
+  render();
+});
+
+// ── Modal ──────────────────────────────────────────────────────
+function buildEmojiPicker(selected) {
+  const el = document.getElementById('emojiPicker');
+  el.innerHTML = EMOJIS.map(e => `
+    <div class="emoji-opt ${e === selected ? 'selected' : ''}" onclick="selectEmoji('${e}', this)">${e}</div>
+  `).join('');
+}
+
+function selectEmoji(e, el) {
+  selectedEmoji = e;
+  document.querySelectorAll('.emoji-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+}
+
+function openModal(isEdit = false) {
+  if (!isEdit) {
+    editingId = null;
+    document.getElementById('modalTitle').textContent = '＋ New Link';
+    document.getElementById('fTitle').value = '';
+    document.getElementById('fUrl').value = '';
+    document.getElementById('fCat').value = 'Other';
+    selectedEmoji = '🔗';
+    buildEmojiPicker(selectedEmoji);
+  }
+  document.getElementById('modalOverlay').classList.add('open');
+  setTimeout(() => document.getElementById('fTitle').focus(), 200);
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  editingId = null;
+}
+
+function closeModalIfOutside(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function editLink(id, e) {
+  e.stopPropagation();
+  const link = links.find(l => l.id === id);
+  if (!link) return;
+  editingId = id;
+  document.getElementById('modalTitle').textContent = '✎ Edit Link';
+  document.getElementById('fTitle').value = link.title;
+  document.getElementById('fUrl').value = link.url;
+  document.getElementById('fCat').value = link.cat;
+  selectedEmoji = link.icon;
+  buildEmojiPicker(selectedEmoji);
+  document.getElementById('modalOverlay').classList.add('open');
+}
+
+function deleteLink(id, e) {
+  e.stopPropagation();
+  links = links.filter(l => l.id !== id);
+  saveData();
+  render();
+  showToast('Link removed');
+}
+
+function saveLink() {
+  const title = document.getElementById('fTitle').value.trim();
+  let url = document.getElementById('fUrl').value.trim();
+  const cat = document.getElementById('fCat').value;
+
+  if (!title || !url) { showToast('Title and URL required!'); return; }
+  if (!url.startsWith('http')) url = 'https://' + url;
+
+  if (editingId) {
+    const idx = links.findIndex(l => l.id === editingId);
+    if (idx > -1) links[idx] = { id: editingId, title, url, cat, icon: selectedEmoji };
+    showToast('Link updated ✓');
+  } else {
+    links.push({ id: nextId++, title, url, cat, icon: selectedEmoji });
+    showToast('Link added ✓');
+  }
+
+  saveData();
+  closeModal();
+  render();
+}
+
+// ── Toast ──────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── Clock ──────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const opts = { timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit', second:'2-digit', hour12:false };
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-US', opts) + ' KST';
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Keyboard shortcuts ─────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  const overlay = document.getElementById('modalOverlay');
+  const active = document.activeElement;
+  const inInput = ['INPUT','SELECT','TEXTAREA'].includes(active.tagName);
+
+  if (e.key === 'Escape') closeModal();
+  if (e.key === '/' && !inInput && !overlay.classList.contains('open')) {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
+  }
+  if (e.key === 'n' && !inInput && !overlay.classList.contains('open')) {
+    openModal();
+  }
+  if (e.key === 'Enter' && overlay.classList.contains('open') && !inInput) {
+    saveLink();
+  }
+});
+
+// ── Paste URL auto-detect ──────────────────────────────────────
+document.getElementById('fUrl').addEventListener('paste', e => {
+  setTimeout(() => {
+    const val = document.getElementById('fUrl').value.trim();
+    if (!document.getElementById('fTitle').value && val.startsWith('http')) {
+      try {
+        const h = new URL(val).hostname.replace('www.','');
+        document.getElementById('fTitle').value = h.split('.')[0].charAt(0).toUpperCase() + h.split('.')[0].slice(1);
+      } catch(err) {}
+    }
+  }, 50);
+});
+
+// ── Init ───────────────────────────────────────────────────────
+loadData();
+render();
+buildEmojiPicker('🔗');
+</script>
+</body>
+</html>

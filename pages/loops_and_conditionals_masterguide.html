@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loops + Conditionals — Master Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:       #0a0c10;
+    --surface:  #111318;
+    --card:     #161921;
+    --border:   #1f2430;
+    --border2:  #2a3040;
+    --gold:     #f0a500;
+    --gold2:    #ffc94d;
+    --cyan:     #3dd6f5;
+    --green:    #3dffa0;
+    --red:      #ff5b5b;
+    --purple:   #b57aff;
+    --text:     #e2e8f0;
+    --muted:    #7a8499;
+    --dim:      #3a4255;
+    --keyword:  #f0a500;
+    --string:   #3dffa0;
+    --number:   #3dd6f5;
+    --comment:  #4a5568;
+    --func:     #b57aff;
+    --operator: #ff8c69;
+    --var:      #e2e8f0;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  .hero {
+    background: linear-gradient(135deg, #0a0c10 0%, #0f1520 50%, #0a0c10 100%);
+    border-bottom: 1px solid var(--border2);
+    padding: 56px 40px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(240,165,0,0.07) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; right: 80px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, rgba(61,214,245,0.05) 0%, transparent 70%);
+    border-radius: 50%;
+  }
+  .hero-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: #fff;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--gold); }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 580px;
+    line-height: 1.6;
+  }
+  .hero-badges {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 24px;
+  }
+  .badge {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--muted);
+  }
+  .badge.gold { border-color: var(--gold); color: var(--gold); }
+  .badge.cyan { border-color: var(--cyan); color: var(--cyan); }
+  .badge.green { border-color: var(--green); color: var(--green); }
+
+  /* ─── NAV TABS ─── */
+  .tab-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .tab-bar::-webkit-scrollbar { height: 3px; }
+  .tab-bar::-webkit-scrollbar-track { background: var(--surface); }
+  .tab-bar::-webkit-scrollbar-thumb { background: var(--dim); }
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 14px 20px;
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.5;
+  }
+
+  /* ─── CONTENT AREA ─── */
+  .content { max-width: 1000px; margin: 0 auto; padding: 40px; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ─── SECTION TITLES ─── */
+  .sec-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .sec-title span { color: var(--gold); }
+  .sec-desc {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 36px;
+    border-left: 2px solid var(--gold);
+    padding-left: 14px;
+  }
+
+  /* ─── CONCEPT CARD ─── */
+  .concept-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 28px;
+    overflow: hidden;
+  }
+  .concept-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .concept-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    background: rgba(240,165,0,0.1);
+    border: 1px solid rgba(240,165,0,0.2);
+    flex-shrink: 0;
+  }
+  .concept-icon.cyan { background: rgba(61,214,245,0.1); border-color: rgba(61,214,245,0.2); }
+  .concept-icon.green { background: rgba(61,255,160,0.1); border-color: rgba(61,255,160,0.2); }
+  .concept-icon.red { background: rgba(255,91,91,0.1); border-color: rgba(255,91,91,0.2); }
+  .concept-icon.purple { background: rgba(181,122,255,0.1); border-color: rgba(181,122,255,0.2); }
+  .concept-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .concept-subtitle { font-size: 12px; color: var(--muted); }
+  .concept-body { padding: 24px; }
+
+  /* ─── CODE BLOCK ─── */
+  .code-wrap {
+    background: #0d0f14;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 18px 0;
+  }
+  .code-header {
+    background: #131620;
+    border-bottom: 1px solid var(--border);
+    padding: 9px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .code-dots { display: flex; gap: 6px; }
+  .code-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+  .code-dot:nth-child(1) { background: #ff5f57; }
+  .code-dot:nth-child(2) { background: #febc2e; }
+  .code-dot:nth-child(3) { background: #28c840; }
+  .code-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .code-body {
+    padding: 20px 24px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    line-height: 1.9;
+    overflow-x: auto;
+  }
+
+  /* ─── SYNTAX HIGHLIGHTING ─── */
+  .kw  { color: var(--keyword); font-weight: 600; }
+  .st  { color: var(--string); }
+  .nm  { color: var(--number); }
+  .cm  { color: var(--comment); font-style: italic; }
+  .fn  { color: var(--func); }
+  .op  { color: var(--operator); }
+  .vr  { color: var(--var); }
+  .bl  { color: #3dd6f5; } /* blue accent */
+
+  /* ─── ANNOTATION ROWS ─── */
+  .annotation-block {
+    margin: 16px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .ann-row {
+    display: grid;
+    grid-template-columns: 32px 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+    cursor: default;
+  }
+  .ann-row:hover { border-color: var(--gold); }
+  .ann-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--dim);
+    text-align: right;
+    padding-top: 2px;
+  }
+  .ann-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .ann-meaning {
+    font-size: 12.5px;
+    color: var(--muted);
+    border-left: 2px solid var(--border2);
+    padding-left: 10px;
+  }
+  .ann-row.highlight { border-color: var(--gold); background: rgba(240,165,0,0.04); }
+  .ann-row.highlight .ann-meaning { color: var(--gold2); border-left-color: var(--gold); }
+
+  /* ─── BACK-PROCESS BOX ─── */
+  .process-box {
+    background: linear-gradient(135deg, rgba(61,214,245,0.04), rgba(61,214,245,0.01));
+    border: 1px solid rgba(61,214,245,0.2);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+  .process-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .process-steps {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .p-step {
+    display: flex;
+    gap: 12px;
+    align-items: start;
+  }
+  .p-num {
+    background: var(--cyan);
+    color: #000;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'JetBrains Mono', monospace;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .p-text { font-size: 13.5px; color: var(--muted); line-height: 1.6; }
+  .p-text strong { color: var(--text); }
+  .p-text code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: rgba(61,214,245,0.1);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--cyan);
+  }
+
+  /* ─── OUTPUT BOX ─── */
+  .output-box {
+    background: #060810;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 12px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .output-label {
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 6px;
+  }
+  .out-line { color: var(--green); }
+  .out-iter { color: var(--cyan); margin-right: 8px; font-size: 11px; }
+
+  /* ─── CONFUSION CARD ─── */
+  .confusion-card {
+    background: var(--card);
+    border: 1px solid rgba(255,91,91,0.2);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .confusion-header {
+    background: rgba(255,91,91,0.06);
+    border-bottom: 1px solid rgba(255,91,91,0.15);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .confusion-header .icon { font-size: 18px; }
+  .confusion-title { font-family: 'Syne', sans-serif; font-weight: 700; color: #fff; }
+  .confusion-body { padding: 20px 24px; }
+  .wrong-right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .wr-box { border-radius: 8px; overflow: hidden; }
+  .wr-label {
+    padding: 6px 12px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  .wr-label.wrong { background: rgba(255,91,91,0.15); color: var(--red); }
+  .wr-label.right { background: rgba(61,255,160,0.1); color: var(--green); }
+  .wr-code {
+    background: #0d0f14;
+    padding: 12px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.8;
+    border: 1px solid var(--border);
+  }
+  .fix-note {
+    background: rgba(61,255,160,0.05);
+    border: 1px solid rgba(61,255,160,0.15);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+  .fix-note strong { color: var(--green); }
+
+  /* ─── LEVEL BADGE ─── */
+  .level {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+  .level.beg { background: rgba(61,255,160,0.1); color: var(--green); border: 1px solid rgba(61,255,160,0.2); }
+  .level.mid { background: rgba(240,165,0,0.1); color: var(--gold); border: 1px solid rgba(240,165,0,0.2); }
+  .level.adv { background: rgba(181,122,255,0.1); color: var(--purple); border: 1px solid rgba(181,122,255,0.2); }
+
+  /* ─── MEMORY DIAGRAM ─── */
+  .memory-viz {
+    background: #080a10;
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 14px 0;
+    overflow-x: auto;
+  }
+  .mem-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .mem-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .mem-iter-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    min-width: 70px;
+  }
+  .mem-cell {
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+  }
+  .mem-cell.active { border-color: var(--gold); color: var(--gold); background: rgba(240,165,0,0.07); }
+  .mem-cell.pass { border-color: var(--green); color: var(--green); background: rgba(61,255,160,0.05); }
+  .mem-cell.fail { border-color: var(--dim); color: var(--dim); }
+  .mem-arrow { color: var(--dim); font-size: 13px; }
+  .mem-result {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 5px;
+  }
+  .mem-result.yes { background: rgba(61,255,160,0.1); color: var(--green); }
+  .mem-result.no { background: rgba(90,90,100,0.2); color: var(--dim); }
+
+  /* ─── FLOW DIAGRAM ─── */
+  .flow-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    margin: 20px 0;
+  }
+  .flow-node {
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    text-align: center;
+    max-width: 280px;
+    width: 100%;
+  }
+  .flow-node.start { background: rgba(61,255,160,0.1); border: 1px solid rgba(61,255,160,0.3); color: var(--green); }
+  .flow-node.check { background: rgba(240,165,0,0.1); border: 1px solid rgba(240,165,0,0.3); color: var(--gold); border-radius: 50px; }
+  .flow-node.action { background: rgba(181,122,255,0.1); border: 1px solid rgba(181,122,255,0.3); color: var(--purple); }
+  .flow-node.update { background: rgba(61,214,245,0.08); border: 1px solid rgba(61,214,245,0.25); color: var(--cyan); }
+  .flow-node.end { background: rgba(255,91,91,0.1); border: 1px solid rgba(255,91,91,0.3); color: var(--red); }
+  .flow-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .flow-line { width: 2px; height: 18px; background: var(--border2); }
+  .flow-head { color: var(--border2); font-size: 12px; }
+  .flow-branch {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 8px;
+    width: 100%;
+    align-items: start;
+    margin: 4px 0;
+  }
+  .flow-yes { text-align: right; }
+  .flow-no { text-align: left; }
+  .flow-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+  }
+  .flow-label.yes { background: rgba(61,255,160,0.1); color: var(--green); }
+  .flow-label.no { background: rgba(255,91,91,0.1); color: var(--red); }
+
+  /* ─── CALLOUT ─── */
+  .callout {
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    font-size: 13.5px;
+    display: flex;
+    gap: 12px;
+    align-items: start;
+  }
+  .callout.gold { background: rgba(240,165,0,0.07); border: 1px solid rgba(240,165,0,0.2); }
+  .callout.cyan { background: rgba(61,214,245,0.05); border: 1px solid rgba(61,214,245,0.2); }
+  .callout.red { background: rgba(255,91,91,0.07); border: 1px solid rgba(255,91,91,0.2); }
+  .callout.green { background: rgba(61,255,160,0.05); border: 1px solid rgba(61,255,160,0.2); }
+  .callout-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .callout p { color: var(--muted); line-height: 1.6; }
+  .callout p strong { color: var(--text); }
+  .callout p code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: rgba(255,255,255,0.06);
+    padding: 1px 6px;
+    border-radius: 4px;
+    color: var(--gold);
+  }
+
+  /* ─── ANALOGY BOX ─── */
+  .analogy {
+    background: linear-gradient(135deg, rgba(181,122,255,0.05), rgba(61,214,245,0.03));
+    border: 1px dashed rgba(181,122,255,0.25);
+    border-radius: 10px;
+    padding: 18px;
+    margin: 14px 0;
+  }
+  .analogy-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--purple);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .analogy p { font-size: 13.5px; color: var(--muted); line-height: 1.7; }
+  .analogy p strong { color: var(--purple); }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border2), transparent);
+    margin: 32px 0;
+  }
+
+  /* ─── SUMMARY TABLE ─── */
+  .sum-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+  .sum-table th {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    text-align: left;
+    letter-spacing: 1px;
+  }
+  .sum-table td {
+    border: 1px solid var(--border);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    vertical-align: top;
+  }
+  .sum-table td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--cyan);
+    font-size: 12.5px;
+    background: rgba(61,214,245,0.03);
+  }
+  .sum-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ─── INTERACTIVE STEPPER ─── */
+  .stepper {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin: 16px 0;
+  }
+  .stepper-header {
+    background: var(--surface);
+    padding: 14px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .stepper-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+  }
+  .step-btns { display: flex; gap: 8px; }
+  .step-btn {
+    background: var(--card);
+    border: 1px solid var(--border2);
+    border-radius: 6px;
+    padding: 5px 14px;
+    font-size: 12px;
+    color: var(--muted);
+    cursor: pointer;
+    font-family: 'JetBrains Mono', monospace;
+    transition: all 0.2s;
+  }
+  .step-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .stepper-body { padding: 20px; }
+  .step-frame { display: none; }
+  .step-frame.active { display: block; }
+  .step-info {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .step-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--dim);
+    text-align: center;
+    padding: 8px;
+  }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 700px) {
+    .content { padding: 20px; }
+    .hero { padding: 36px 20px; }
+    .tab-bar { padding: 0 10px; }
+    .tab-btn { padding: 12px 10px; font-size: 12px; }
+    .wrong-right { grid-template-columns: 1fr; }
+    .ann-row { grid-template-columns: 24px 1fr; }
+    .ann-meaning { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-label">Python — Complete Guide</div>
+  <h1>Loops <span>+</span> Conditional Statements</h1>
+  <p class="hero-sub">From first principles to advanced patterns — every back-process explained, every confusion resolved. You don't just read code here — you understand what Python's engine is actually doing.</p>
+  <div class="hero-badges">
+    <span class="badge gold">● Beginner → Advanced</span>
+    <span class="badge cyan">● Back-Process Explained</span>
+    <span class="badge green">● All Confusions Covered</span>
+    <span class="badge">for · while · if · elif · else · break · continue · pass</span>
+  </div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('overview')"><span class="tab-dot"></span>Big Picture</button>
+  <button class="tab-btn" onclick="switchTab('for-if')"><span class="tab-dot"></span>for + if</button>
+  <button class="tab-btn" onclick="switchTab('while-if')"><span class="tab-dot"></span>while + if</button>
+  <button class="tab-btn" onclick="switchTab('control')"><span class="tab-dot"></span>break · continue · pass</button>
+  <button class="tab-btn" onclick="switchTab('nested')"><span class="tab-dot"></span>Nested</button>
+  <button class="tab-btn" onclick="switchTab('advanced')"><span class="tab-dot"></span>Advanced</button>
+  <button class="tab-btn" onclick="switchTab('confusions')"><span class="tab-dot"></span>⚠ Confusions</button>
+  <button class="tab-btn" onclick="switchTab('cheatsheet')"><span class="tab-dot"></span>Cheatsheet</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION: BIG PICTURE -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="content">
+<div class="section active" id="overview">
+  <div class="sec-title">The <span>Big Picture</span></div>
+  <div class="sec-desc">Before any code — understand WHY these two tools exist, and WHY they almost always work together.</div>
+
+  <!-- WHY LOOPS EXIST -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon">🔁</div>
+      <div>
+        <div class="concept-title">What is a Loop?</div>
+        <div class="concept-subtitle">The engine of repetition</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="analogy">
+        <div class="analogy-label">🧠 Real-world analogy</div>
+        <p>Imagine a factory conveyor belt. Items pass one by one. A <strong>loop</strong> is that belt — it picks up each item and carries it to the worker. Without a loop, you'd have to handle each item manually, one by one, in separate lines of code. Loops eliminate repetition.</p>
+      </div>
+      <p style="color:var(--muted); font-size:13.5px; margin-top:14px;">In Python, you have two types of loops:</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;">
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px;">
+          <div style="font-family:'JetBrains Mono',monospace; color:var(--gold); font-size:13px; margin-bottom:6px;">for loop</div>
+          <div style="font-size:13px; color:var(--muted);">Repeats a <strong style="color:var(--text)">known number of times</strong> or over a collection. You tell it <em>"go through these items."</em></div>
+        </div>
+        <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:14px;">
+          <div style="font-family:'JetBrains Mono',monospace; color:var(--cyan); font-size:13px; margin-bottom:6px;">while loop</div>
+          <div style="font-size:13px; color:var(--muted);">Repeats <strong style="color:var(--text)">as long as a condition is true</strong>. You tell it <em>"keep going until this stops being true."</em></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHY CONDITIONALS EXIST -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon cyan">🔀</div>
+      <div>
+        <div class="concept-title">What is a Conditional?</div>
+        <div class="concept-subtitle">The decision-maker</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="analogy">
+        <div class="analogy-label">🧠 Real-world analogy</div>
+        <p>Back to the factory. The worker at the end of the belt doesn't treat every item the same. <strong>If</strong> the item is defective → discard it. <strong>Elif</strong> it's a special order → put it in a different box. <strong>Else</strong> → pack it normally. A conditional is the <strong>decision logic</strong> for each item that passes by.</p>
+      </div>
+      <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; gap:10px; align-items:start; font-size:13.5px;">
+          <span style="font-family:'JetBrains Mono',monospace; color:var(--gold); min-width:40px;">if</span>
+          <span style="color:var(--muted);">Run this block <strong style="color:var(--text)">only when</strong> a condition is True</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:start; font-size:13.5px;">
+          <span style="font-family:'JetBrains Mono',monospace; color:var(--gold); min-width:40px;">elif</span>
+          <span style="color:var(--muted);">Otherwise, check <strong style="color:var(--text)">another condition</strong> (chain of alternatives)</span>
+        </div>
+        <div style="display:flex; gap:10px; align-items:start; font-size:13.5px;">
+          <span style="font-family:'JetBrains Mono',monospace; color:var(--gold); min-width:40px;">else</span>
+          <span style="color:var(--muted);">Run this block when <strong style="color:var(--text)">nothing above matched</strong></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WHY THEY WORK TOGETHER -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon green">⚡</div>
+      <div>
+        <div class="concept-title">Why They Always Work Together</div>
+        <div class="concept-subtitle">The loop provides the items — the conditional decides what to do with each one</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <p style="color:var(--muted); font-size:13.5px; margin-bottom:16px;">A loop alone just repeats the same action on everything. A conditional alone only checks once. Together:</p>
+      <div class="flow-diagram">
+        <div class="flow-node start">▶ Start loop</div>
+        <div class="flow-arrow"><div class="flow-line"></div><div class="flow-head">▼</div></div>
+        <div class="flow-node check">Is there a next item / is condition True?</div>
+        <div class="flow-branch">
+          <div class="flow-yes"><span class="flow-label yes">YES</span></div>
+          <div></div>
+          <div class="flow-no"><span class="flow-label no">NO → Exit</span></div>
+        </div>
+        <div class="flow-arrow"><div class="flow-line"></div><div class="flow-head">▼</div></div>
+        <div class="flow-node check">Does the item meet our condition?</div>
+        <div class="flow-branch">
+          <div class="flow-yes"><span class="flow-label yes">YES → do action</span></div>
+          <div></div>
+          <div class="flow-no"><span class="flow-label no">NO → skip</span></div>
+        </div>
+        <div class="flow-arrow"><div class="flow-line"></div><div class="flow-head">▼</div></div>
+        <div class="flow-node update">Move to next item / update state</div>
+        <div class="flow-arrow"><div class="flow-line"></div><div class="flow-head">↑ loop back</div></div>
+      </div>
+      <div class="callout gold">
+        <span class="callout-icon">💡</span>
+        <p><strong>Mental model:</strong> The loop is the <strong>engine</strong>. The conditional is the <strong>filter</strong>. The loop keeps the machine running. The conditional decides what each item is worth doing.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANATOMY -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon purple">🔬</div>
+      <div>
+        <div class="concept-title">Anatomy of Each Keyword</div>
+        <div class="concept-subtitle">What Python sees when it reads each word</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">anatomy.py</span></div>
+        <div class="code-body">
+<span class="kw">for</span> <span class="vr">item</span> <span class="kw">in</span> <span class="fn">collection</span><span class="op">:</span>   <span class="cm"># ① iterator setup</span>
+    <span class="kw">if</span> <span class="vr">item</span> <span class="op">==</span> <span class="st">"target"</span><span class="op">:</span>  <span class="cm"># ② condition test</span>
+        <span class="fn">do_something</span><span class="op">()</span>     <span class="cm"># ③ action (only if True)</span>
+    <span class="kw">elif</span> <span class="vr">item</span> <span class="op">==</span> <span class="st">"other"</span><span class="op">:</span> <span class="cm"># ④ secondary check</span>
+        <span class="fn">do_other</span><span class="op">()</span>          <span class="cm"># ⑤ secondary action</span>
+    <span class="kw">else</span><span class="op">:</span>                  <span class="cm"># ⑥ fallback</span>
+        <span class="fn">do_default</span><span class="op">()</span>        <span class="cm"># ⑦ default action</span>
+        </div>
+      </div>
+      <div class="annotation-block">
+        <div class="ann-row highlight">
+          <div class="ann-num">①</div>
+          <div class="ann-code"><span class="kw">for</span> item <span class="kw">in</span> collection</div>
+          <div class="ann-meaning">Python creates an <strong>iterator</strong> from collection. Each cycle, it grabs the next item and assigns it to the name <code>item</code>.</div>
+        </div>
+        <div class="ann-row">
+          <div class="ann-num">②</div>
+          <div class="ann-code"><span class="kw">if</span> item == "target"</div>
+          <div class="ann-meaning">Evaluates the expression. Results in <code>True</code> or <code>False</code>. If True → enter block. If False → skip.</div>
+        </div>
+        <div class="ann-row">
+          <div class="ann-num">③</div>
+          <div class="ann-code">do_something()</div>
+          <div class="ann-meaning">Executes <strong>only</strong> if condition ② was True. Indentation (4 spaces) is what makes it "inside" the if.</div>
+        </div>
+        <div class="ann-row">
+          <div class="ann-num">④</div>
+          <div class="ann-code"><span class="kw">elif</span> item == "other"</div>
+          <div class="ann-meaning">Only checked if ② was False. Python tests alternatives in order — first match wins.</div>
+        </div>
+        <div class="ann-row">
+          <div class="ann-num">⑥</div>
+          <div class="ann-code"><span class="kw">else</span></div>
+          <div class="ann-meaning">Runs when none of the above conditions matched. The "default" bucket.</div>
+        </div>
+      </div>
+      <div class="callout red">
+        <span class="callout-icon">🚨</span>
+        <p><strong>The colon <code>:</code> is mandatory.</strong> It signals to Python: "a new indented block is starting." Forgetting it = SyntaxError every time.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION: FOR + IF -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="section" id="for-if">
+  <div class="sec-title"><span>for</span> + <span>if</span></div>
+  <div class="sec-desc">The most common pattern. Loop over a collection, conditionally act on items that match a rule.</div>
+
+  <!-- CASE 1: Basic Filter -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon">🎯</div>
+      <div>
+        <div class="concept-title">Case 1 — Basic Filter</div>
+        <div class="concept-subtitle">Find specific items in a list</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level beg">● BEGINNER</div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">case1_filter.py</span></div>
+        <div class="code-body">
+<span class="vr">fruits</span> <span class="op">=</span> <span class="op">[</span><span class="st">"apple"</span><span class="op">,</span> <span class="st">"banana"</span><span class="op">,</span> <span class="st">"mango"</span><span class="op">,</span> <span class="st">"grape"</span><span class="op">,</span> <span class="st">"mango"</span><span class="op">]</span>
+
+<span class="kw">for</span> <span class="vr">fruit</span> <span class="kw">in</span> <span class="vr">fruits</span><span class="op">:</span>
+    <span class="kw">if</span> <span class="vr">fruit</span> <span class="op">==</span> <span class="st">"mango"</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"Found it: </span><span class="op">{</span><span class="vr">fruit</span><span class="op">}</span><span class="st">"</span><span class="op">)</span>
+        </div>
+      </div>
+
+      <div class="process-box">
+        <div class="process-title">⚙ Back-Process — What Python Is Actually Doing</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text">Python sees the list <code>fruits</code> and creates an <strong>iterator object</strong> — a pointer that starts at index 0.</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text"><strong>Cycle 1:</strong> The iterator returns <code>"apple"</code>. Python assigns it to the variable <code>fruit</code>. Now <code>fruit = "apple"</code>.</div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text">Python evaluates <code>fruit == "mango"</code> → <code>"apple" == "mango"</code> → <strong>False</strong>. The print is skipped. Loop cycles.</div></div>
+          <div class="p-step"><div class="p-num">4</div><div class="p-text"><strong>Cycle 2:</strong> Iterator returns <code>"banana"</code>. <code>fruit = "banana"</code>. Condition → False. Skip. Cycle again.</div></div>
+          <div class="p-step"><div class="p-num">5</div><div class="p-text"><strong>Cycle 3:</strong> Iterator returns <code>"mango"</code>. <code>fruit = "mango"</code>. Condition → <strong>True</strong>. <code>print()</code> runs.</div></div>
+          <div class="p-step"><div class="p-num">6</div><div class="p-text">Loop continues to "grape" (skip), then last "mango" (print again). Then iterator has no more items → <strong>StopIteration</strong> raised internally → loop ends silently.</div></div>
+        </div>
+      </div>
+
+      <div class="memory-viz">
+        <div class="mem-title">iteration trace — what fruit holds at each cycle</div>
+        <div class="mem-row"><div class="mem-iter-label">cycle 1</div><div class="mem-cell active">"apple"</div><div class="mem-arrow">→</div><div class="mem-result no">no match</div></div>
+        <div class="mem-row"><div class="mem-iter-label">cycle 2</div><div class="mem-cell active">"banana"</div><div class="mem-arrow">→</div><div class="mem-result no">no match</div></div>
+        <div class="mem-row"><div class="mem-iter-label">cycle 3</div><div class="mem-cell pass">"mango"</div><div class="mem-arrow">→</div><div class="mem-result yes">✓ PRINT</div></div>
+        <div class="mem-row"><div class="mem-iter-label">cycle 4</div><div class="mem-cell active">"grape"</div><div class="mem-arrow">→</div><div class="mem-result no">no match</div></div>
+        <div class="mem-row"><div class="mem-iter-label">cycle 5</div><div class="mem-cell pass">"mango"</div><div class="mem-arrow">→</div><div class="mem-result yes">✓ PRINT</div></div>
+      </div>
+
+      <div class="output-box">
+        <div class="output-label">output</div>
+        <div class="out-line">Found it: mango</div>
+        <div class="out-line">Found it: mango</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 2: if-elif-else inside for -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon cyan">🏷</div>
+      <div>
+        <div class="concept-title">Case 2 — Classify Every Item (if / elif / else)</div>
+        <div class="concept-subtitle">Every item gets categorized — no item is ignored</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level beg">● BEGINNER</div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">case2_classify.py</span></div>
+        <div class="code-body">
+<span class="vr">scores</span> <span class="op">=</span> <span class="op">[</span><span class="nm">95</span><span class="op">,</span> <span class="nm">72</span><span class="op">,</span> <span class="nm">58</span><span class="op">,</span> <span class="nm">40</span><span class="op">,</span> <span class="nm">88</span><span class="op">]</span>
+
+<span class="kw">for</span> <span class="vr">score</span> <span class="kw">in</span> <span class="vr">scores</span><span class="op">:</span>
+    <span class="kw">if</span> <span class="vr">score</span> <span class="op">>=</span> <span class="nm">90</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"</span><span class="op">{</span><span class="vr">score</span><span class="op">}</span><span class="st"> → A grade"</span><span class="op">)</span>
+    <span class="kw">elif</span> <span class="vr">score</span> <span class="op">>=</span> <span class="nm">70</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"</span><span class="op">{</span><span class="vr">score</span><span class="op">}</span><span class="st"> → B grade"</span><span class="op">)</span>
+    <span class="kw">elif</span> <span class="vr">score</span> <span class="op">>=</span> <span class="nm">55</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"</span><span class="op">{</span><span class="vr">score</span><span class="op">}</span><span class="st"> → C grade"</span><span class="op">)</span>
+    <span class="kw">else</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"</span><span class="op">{</span><span class="vr">score</span><span class="op">}</span><span class="st"> → Fail"</span><span class="op">)</span>
+        </div>
+      </div>
+
+      <div class="process-box">
+        <div class="process-title">⚙ Critical — Python checks conditions in ORDER and stops at the FIRST True</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text"><strong>score = 95:</strong> Is <code>95 >= 90</code>? → <strong>True</strong>. Prints "A grade". Python does NOT check elif or else.</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text"><strong>score = 72:</strong> Is <code>72 >= 90</code>? → False. Is <code>72 >= 70</code>? → <strong>True</strong>. Prints "B grade". Stops. Does not check 55+.</div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text"><strong>score = 40:</strong> All conditions fail (40 is not ≥90, not ≥70, not ≥55). Falls to <code>else</code>. Prints "Fail".</div></div>
+          <div class="p-step"><div class="p-num">4</div><div class="p-text">This "first match wins" rule is why <strong>order of elif matters</strong>. If you put <code>score >= 55</code> before <code>score >= 70</code>, score 72 would get "C" (wrong), because 72 >= 55 is also True and it would match first.</div></div>
+        </div>
+      </div>
+
+      <div class="output-box">
+        <div class="output-label">output</div>
+        <div class="out-line">95 → A grade</div>
+        <div class="out-line">72 → B grade</div>
+        <div class="out-line">58 → C grade</div>
+        <div class="out-line">40 → Fail</div>
+        <div class="out-line">88 → B grade</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 3: for + if with index (enumerate) -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon green">🔢</div>
+      <div>
+        <div class="concept-title">Case 3 — Loop With Index (enumerate)</div>
+        <div class="concept-subtitle">When you need BOTH the item and its position</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level mid">● INTERMEDIATE</div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">case3_enumerate.py</span></div>
+        <div class="code-body">
+<span class="vr">names</span> <span class="op">=</span> <span class="op">[</span><span class="st">"Ali"</span><span class="op">,</span> <span class="st">"Zara"</span><span class="op">,</span> <span class="st">"Admin"</span><span class="op">,</span> <span class="st">"Klaus"</span><span class="op">,</span> <span class="st">"Admin"</span><span class="op">]</span>
+
+<span class="kw">for</span> <span class="vr">index</span><span class="op">,</span> <span class="vr">name</span> <span class="kw">in</span> <span class="fn">enumerate</span><span class="op">(</span><span class="vr">names</span><span class="op">):</span>
+    <span class="kw">if</span> <span class="vr">name</span> <span class="op">==</span> <span class="st">"Admin"</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"Admin found at position </span><span class="op">{</span><span class="vr">index</span><span class="op">}</span><span class="st">"</span><span class="op">)</span>
+        </div>
+      </div>
+
+      <div class="process-box">
+        <div class="process-title">⚙ Back-Process — What enumerate() Actually Does</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text"><code>enumerate(names)</code> wraps the list and creates pairs: <code>(0, "Ali")</code>, <code>(1, "Zara")</code>, <code>(2, "Admin")</code>…</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text">Each cycle, Python <strong>unpacks</strong> the tuple automatically: <code>index, name = (0, "Ali")</code> → <code>index=0</code>, <code>name="Ali"</code></div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text">Now you have both pieces of info available inside the loop. The condition checks the name, and if you need to report it, you also have the index.</div></div>
+        </div>
+      </div>
+      <div class="output-box">
+        <div class="output-label">output</div>
+        <div class="out-line">Admin found at position 2</div>
+        <div class="out-line">Admin found at position 4</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 4: for + if with multiple conditions -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon purple">🔗</div>
+      <div>
+        <div class="concept-title">Case 4 — Multiple Conditions with and / or / not</div>
+        <div class="concept-subtitle">Compound logic inside if</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level mid">● INTERMEDIATE</div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">case4_compound.py</span></div>
+        <div class="code-body">
+<span class="vr">students</span> <span class="op">=</span> <span class="op">[</span>
+    <span class="op">{</span><span class="st">"name"</span><span class="op">:</span> <span class="st">"Ali"</span><span class="op">,</span>   <span class="st">"score"</span><span class="op">:</span> <span class="nm">88</span><span class="op">,</span> <span class="st">"attended"</span><span class="op">:</span> <span class="kw">True</span><span class="op">},</span>
+    <span class="op">{</span><span class="st">"name"</span><span class="op">:</span> <span class="st">"Zara"</span><span class="op">,</span>  <span class="st">"score"</span><span class="op">:</span> <span class="nm">91</span><span class="op">,</span> <span class="st">"attended"</span><span class="op">:</span> <span class="kw">False</span><span class="op">},</span>
+    <span class="op">{</span><span class="st">"name"</span><span class="op">:</span> <span class="st">"Ivan"</span><span class="op">,</span>  <span class="st">"score"</span><span class="op">:</span> <span class="nm">65</span><span class="op">,</span> <span class="st">"attended"</span><span class="op">:</span> <span class="kw">True</span><span class="op">},</span>
+<span class="op">]</span>
+
+<span class="kw">for</span> <span class="vr">s</span> <span class="kw">in</span> <span class="vr">students</span><span class="op">:</span>
+    <span class="kw">if</span> <span class="vr">s</span><span class="op">[</span><span class="st">"score"</span><span class="op">]</span> <span class="op">>=</span> <span class="nm">80</span> <span class="kw">and</span> <span class="vr">s</span><span class="op">[</span><span class="st">"attended"</span><span class="op">]</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"</span><span class="op">{</span><span class="vr">s</span><span class="op">[</span><span class="st">'name'</span><span class="op">]}</span><span class="st"> → Honor roll ✓"</span><span class="op">)</span>
+    <span class="kw">elif</span> <span class="vr">s</span><span class="op">[</span><span class="st">"score"</span><span class="op">]</span> <span class="op">>=</span> <span class="nm">80</span> <span class="kw">and</span> <span class="kw">not</span> <span class="vr">s</span><span class="op">[</span><span class="st">"attended"</span><span class="op">]</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"</span><span class="op">{</span><span class="vr">s</span><span class="op">[</span><span class="st">'name'</span><span class="op">]}</span><span class="st"> → Good score, missed classes"</span><span class="op">)</span>
+    <span class="kw">else</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"</span><span class="op">{</span><span class="vr">s</span><span class="op">[</span><span class="st">'name'</span><span class="op">]}</span><span class="st"> → Needs improvement"</span><span class="op">)</span>
+        </div>
+      </div>
+
+      <div class="process-box">
+        <div class="process-title">⚙ How Python evaluates compound conditions (Short-Circuit Evaluation)</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text">For <code>A and B</code>: Python checks A first. If A is <strong>False</strong>, it immediately stops — B is never checked. (Why compute B when the whole thing is already False?)</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text">For <code>A or B</code>: Python checks A first. If A is <strong>True</strong>, it stops — B is never checked. (Already True, no need.)</div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text"><code>not s["attended"]</code> flips the boolean: <code>not True = False</code>, <code>not False = True</code>.</div></div>
+          <div class="p-step"><div class="p-num">4</div><div class="p-text">Zara has score 91 (≥80 ✓) but attended=False → second elif matches. "Good score, missed classes."</div></div>
+        </div>
+      </div>
+      <div class="output-box">
+        <div class="output-label">output</div>
+        <div class="out-line">Ali → Honor roll ✓</div>
+        <div class="out-line">Zara → Good score, missed classes</div>
+        <div class="out-line">Ivan → Needs improvement</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION: WHILE + IF -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="section" id="while-if">
+  <div class="sec-title"><span>while</span> + <span>if</span></div>
+  <div class="sec-desc">while loops run as long as a condition stays True. Combined with if, you get conditional behavior on every tick of the loop.</div>
+
+  <div class="callout gold">
+    <span class="callout-icon">⚠</span>
+    <p><strong>Key difference from for:</strong> <code>for</code> loops know when to stop (end of collection). <code>while</code> loops don't — <strong>you must manually update something</strong> that eventually makes the condition False, or it runs forever.</p>
+  </div>
+
+  <!-- CASE 1: Basic Counter -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon">🔢</div>
+      <div>
+        <div class="concept-title">Case 1 — Counter with Decision</div>
+        <div class="concept-subtitle">Act differently on even vs odd numbers</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level beg">● BEGINNER</div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">while_counter.py</span></div>
+        <div class="code-body">
+<span class="vr">count</span> <span class="op">=</span> <span class="nm">0</span>              <span class="cm"># ① initialize the counter</span>
+
+<span class="kw">while</span> <span class="vr">count</span> <span class="op"><</span> <span class="nm">6</span><span class="op">:</span>     <span class="cm"># ② loop condition — checked before EVERY cycle</span>
+    <span class="kw">if</span> <span class="vr">count</span> <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"</span><span class="op">{</span><span class="vr">count</span><span class="op">}</span><span class="st"> is EVEN"</span><span class="op">)</span>
+    <span class="kw">else</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"</span><span class="op">{</span><span class="vr">count</span><span class="op">}</span><span class="st"> is ODD"</span><span class="op">)</span>
+    <span class="vr">count</span> <span class="op">+=</span> <span class="nm">1</span>        <span class="cm"># ③ CRITICAL: advance the counter</span>
+
+<span class="fn">print</span><span class="op">(</span><span class="st">"Loop ended. count ="</span><span class="op">,</span> <span class="vr">count</span><span class="op">)</span>
+        </div>
+      </div>
+
+      <div class="process-box">
+        <div class="process-title">⚙ Back-Process — Every Single Step</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text"><strong>Before loop:</strong> <code>count = 0</code> stored in memory.</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text"><strong>Check:</strong> <code>0 < 6</code> → True → enter loop.</div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text"><strong>Inside:</strong> <code>0 % 2 == 0</code> → True → prints "0 is EVEN". Then <code>count += 1</code> → count becomes 1.</div></div>
+          <div class="p-step"><div class="p-num">4</div><div class="p-text"><strong>Check again:</strong> <code>1 < 6</code> → True → enter. <code>1 % 2 == 0</code> → False → else branch → "1 is ODD". count → 2.</div></div>
+          <div class="p-step"><div class="p-num">5</div><div class="p-text">… continues … after count becomes 6: <code>6 < 6</code> → <strong>False</strong>. Loop exits. Python moves to the line after the while block.</div></div>
+          <div class="p-step"><div class="p-num">6</div><div class="p-text"><code>%</code> is the <strong>modulo operator</strong> — gives the remainder of division. <code>4 % 2 = 0</code> means "4 divides evenly by 2" → it's even. <code>5 % 2 = 1</code> → odd.</div></div>
+        </div>
+      </div>
+
+      <div class="output-box">
+        <div class="output-label">output</div>
+        <div class="out-line">0 is EVEN</div>
+        <div class="out-line">1 is ODD</div>
+        <div class="out-line">2 is EVEN</div>
+        <div class="out-line">3 is ODD</div>
+        <div class="out-line">4 is EVEN</div>
+        <div class="out-line">5 is ODD</div>
+        <div class="out-line">Loop ended. count = 6</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 2: Input Validation -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon cyan">🔐</div>
+      <div>
+        <div class="concept-title">Case 2 — Input Validation Loop (Real-World Pattern)</div>
+        <div class="concept-subtitle">Keep asking until the user gives a valid answer</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level mid">● INTERMEDIATE</div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">input_validation.py</span></div>
+        <div class="code-body">
+<span class="vr">attempts</span> <span class="op">=</span> <span class="nm">0</span>
+<span class="vr">max_attempts</span> <span class="op">=</span> <span class="nm">3</span>
+<span class="vr">correct_password</span> <span class="op">=</span> <span class="st">"python123"</span>
+
+<span class="kw">while</span> <span class="vr">attempts</span> <span class="op"><</span> <span class="vr">max_attempts</span><span class="op">:</span>
+    <span class="vr">user_input</span> <span class="op">=</span> <span class="fn">input</span><span class="op">(</span><span class="st">"Enter password: "</span><span class="op">)</span>
+    <span class="vr">attempts</span> <span class="op">+=</span> <span class="nm">1</span>
+
+    <span class="kw">if</span> <span class="vr">user_input</span> <span class="op">==</span> <span class="vr">correct_password</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"✓ Access granted!"</span><span class="op">)</span>
+        <span class="kw">break</span>                          <span class="cm"># EXIT loop immediately</span>
+    <span class="kw">elif</span> <span class="vr">attempts</span> <span class="op"><</span> <span class="vr">max_attempts</span><span class="op">:</span>
+        <span class="vr">remaining</span> <span class="op">=</span> <span class="vr">max_attempts</span> <span class="op">-</span> <span class="vr">attempts</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"✗ Wrong. {remaining} attempt(s) left."</span><span class="op">)</span>
+    <span class="kw">else</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"✗ Account locked."</span><span class="op">)</span>
+        </div>
+      </div>
+
+      <div class="process-box">
+        <div class="process-title">⚙ Back-Process — State Machine in Action</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text">This is a <strong>state machine</strong>: the loop tracks <em>state</em> (how many attempts) and branches based on that state at each tick.</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text">The while condition <code>attempts < 3</code> is the <strong>gate</strong>. If correct password given, <code>break</code> forces exit regardless of the gate condition. If 3 wrong → gate closes naturally.</div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text">Note: <code>attempts += 1</code> runs <strong>before</strong> the if-elif-else. So when we check <code>attempts < max_attempts</code> in elif, it already includes the current attempt.</div></div>
+        </div>
+      </div>
+
+      <div class="callout cyan">
+        <span class="callout-icon">💡</span>
+        <p>This pattern — <strong>while True + if + break</strong> — is very common in real programs. It means "loop forever until a specific condition exits me." You'll see it in game loops, server loops, menu systems.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 3: while True + if + break (infinite loop pattern) -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon green">∞</div>
+      <div>
+        <div class="concept-title">Case 3 — while True + if + break Pattern</div>
+        <div class="concept-subtitle">The deliberate infinite loop that exits only on your terms</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level mid">● INTERMEDIATE</div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">menu_loop.py</span></div>
+        <div class="code-body">
+<span class="kw">while True</span><span class="op">:</span>           <span class="cm"># deliberately infinite</span>
+    <span class="fn">print</span><span class="op">(</span><span class="st">"\n--- MENU ---"</span><span class="op">)</span>
+    <span class="fn">print</span><span class="op">(</span><span class="st">"1. Start"</span><span class="op">)</span>
+    <span class="fn">print</span><span class="op">(</span><span class="st">"2. Settings"</span><span class="op">)</span>
+    <span class="fn">print</span><span class="op">(</span><span class="st">"3. Quit"</span><span class="op">)</span>
+
+    <span class="vr">choice</span> <span class="op">=</span> <span class="fn">input</span><span class="op">(</span><span class="st">"Choose: "</span><span class="op">)</span>
+
+    <span class="kw">if</span> <span class="vr">choice</span> <span class="op">==</span> <span class="st">"1"</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"Starting..."</span><span class="op">)</span>
+    <span class="kw">elif</span> <span class="vr">choice</span> <span class="op">==</span> <span class="st">"2"</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"Opening settings..."</span><span class="op">)</span>
+    <span class="kw">elif</span> <span class="vr">choice</span> <span class="op">==</span> <span class="st">"3"</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"Goodbye!"</span><span class="op">)</span>
+        <span class="kw">break</span>                <span class="cm"># the ONLY exit</span>
+    <span class="kw">else</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"Invalid choice."</span><span class="op">)</span>
+        </div>
+      </div>
+
+      <div class="process-box">
+        <div class="process-title">⚙ Why while True is Used Here</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text"><code>while True</code> literally means "the condition is always True." Python will loop until something inside causes an exit.</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text">The <strong>only</strong> exit is <code>break</code> inside the <code>elif choice == "3"</code> branch. Every other branch loops back to the top.</div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text">This is the standard pattern for menus, game loops, server polling, and any "keep running until told to stop" scenario.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION: BREAK / CONTINUE / PASS -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="section" id="control">
+  <div class="sec-title">Loop <span>Control</span> — break · continue · pass</div>
+  <div class="sec-desc">Three keywords that change the FLOW of a loop from inside. Most confusing topic for beginners — explained precisely.</div>
+
+  <!-- BREAK -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon red">⛔</div>
+      <div>
+        <div class="concept-title">break — Eject from the loop entirely</div>
+        <div class="concept-subtitle">"Stop everything. We're done."</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="analogy">
+        <div class="analogy-label">🧠 Analogy</div>
+        <p>You're searching through boxes for a lost key. The moment you find it — you <strong>stop</strong> opening boxes. <code>break</code> is that moment. You found what you needed. Continuing would be waste.</p>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">break_example.py</span></div>
+        <div class="code-body">
+<span class="vr">numbers</span> <span class="op">=</span> <span class="op">[</span><span class="nm">3</span><span class="op">,</span> <span class="nm">7</span><span class="op">,</span> <span class="nm">2</span><span class="op">,</span> <span class="nm">9</span><span class="op">,</span> <span class="nm">1</span><span class="op">,</span> <span class="nm">5</span><span class="op">]</span>
+
+<span class="kw">for</span> <span class="vr">num</span> <span class="kw">in</span> <span class="vr">numbers</span><span class="op">:</span>
+    <span class="fn">print</span><span class="op">(</span><span class="st">f"Checking: {num}"</span><span class="op">)</span>
+    <span class="kw">if</span> <span class="vr">num</span> <span class="op">==</span> <span class="nm">9</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"Found 9! Stopping."</span><span class="op">)</span>
+        <span class="kw">break</span>                 <span class="cm"># exits for loop immediately</span>
+
+<span class="fn">print</span><span class="op">(</span><span class="st">"After loop"</span><span class="op">)</span>  <span class="cm"># this DOES run — break exits the loop, not the program</span>
+        </div>
+      </div>
+      <div class="output-box">
+        <div class="output-label">output — notice: 1 and 5 are never checked</div>
+        <div class="out-line">Checking: 3</div>
+        <div class="out-line">Checking: 7</div>
+        <div class="out-line">Checking: 2</div>
+        <div class="out-line">Checking: 9</div>
+        <div class="out-line">Found 9! Stopping.</div>
+        <div class="out-line">After loop</div>
+      </div>
+      <div class="callout red">
+        <span class="callout-icon">🚨</span>
+        <p><strong><code>break</code> only exits the innermost loop</strong> it's in. If you have nested loops, <code>break</code> only breaks the one it's directly inside — not all loops.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTINUE -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon cyan">⏭</div>
+      <div>
+        <div class="concept-title">continue — Skip THIS item, keep going</div>
+        <div class="concept-subtitle">"Skip this one. Move to the next."</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="analogy">
+        <div class="analogy-label">🧠 Analogy</div>
+        <p>Sorting mail. You come across a letter that's for the wrong address. You <strong>skip it</strong> and move to the next letter. You don't stop sorting — you just don't process that one.</p>
+      </div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">continue_example.py</span></div>
+        <div class="code-body">
+<span class="kw">for</span> <span class="vr">num</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">1</span><span class="op">,</span> <span class="nm">9</span><span class="op">):</span>
+    <span class="kw">if</span> <span class="vr">num</span> <span class="op">%</span> <span class="nm">2</span> <span class="op">!=</span> <span class="nm">0</span><span class="op">:</span>    <span class="cm"># if num is ODD</span>
+        <span class="kw">continue</span>           <span class="cm"># jump to next iteration — skip the print below</span>
+    <span class="fn">print</span><span class="op">(</span><span class="st">f"Even: {num}"</span><span class="op">)</span>  <span class="cm"># only reached for EVEN numbers</span>
+        </div>
+      </div>
+      <div class="process-box">
+        <div class="process-title">⚙ What continue does to the program counter</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text"><strong>num=1:</strong> 1%2=1 ≠ 0 → condition True → <code>continue</code> fires → Python jumps to the TOP of the loop (next iteration). The print line is never reached.</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text"><strong>num=2:</strong> 2%2=0 → condition False → <code>continue</code> is NOT executed → falls through to <code>print</code>. "Even: 2" printed.</div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text"><code>continue</code> = "abort the rest of this iteration, jump to the next one." It's like a skip button per item.</div></div>
+        </div>
+      </div>
+      <div class="output-box">
+        <div class="output-label">output — only even numbers appear</div>
+        <div class="out-line">Even: 2</div>
+        <div class="out-line">Even: 4</div>
+        <div class="out-line">Even: 6</div>
+        <div class="out-line">Even: 8</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BREAK vs CONTINUE VISUAL -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon purple">⚖</div>
+      <div>
+        <div class="concept-title">break vs continue — Side by Side</div>
+        <div class="concept-subtitle">The most confused pair in Python</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="wrong-right">
+        <div class="wr-box">
+          <div class="wr-label wrong">⛔ break — Stops the loop</div>
+          <div class="wr-code">
+<span style="font-size:12px; line-height:1.9; font-family:'JetBrains Mono',monospace;">
+<span class="kw">for</span> <span class="vr">i</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">5</span><span class="op">):</span><br>
+&nbsp;&nbsp;<span class="kw">if</span> <span class="vr">i</span> <span class="op">==</span> <span class="nm">3</span><span class="op">:</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">break</span><br>
+&nbsp;&nbsp;<span class="fn">print</span><span class="op">(</span><span class="vr">i</span><span class="op">)</span>
+</span>
+          </div>
+          <div style="background:#0d0f14; padding:10px 14px; border:1px solid var(--border); font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--green);">
+            Output: 0, 1, 2<br><span style="color:var(--dim);"># Loop ends at 3. Never reaches 4.</span>
+          </div>
+        </div>
+        <div class="wr-box">
+          <div class="wr-label right">⏭ continue — Skips one item</div>
+          <div class="wr-code">
+<span style="font-size:12px; line-height:1.9; font-family:'JetBrains Mono',monospace;">
+<span class="kw">for</span> <span class="vr">i</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">5</span><span class="op">):</span><br>
+&nbsp;&nbsp;<span class="kw">if</span> <span class="vr">i</span> <span class="op">==</span> <span class="nm">3</span><span class="op">:</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">continue</span><br>
+&nbsp;&nbsp;<span class="fn">print</span><span class="op">(</span><span class="vr">i</span><span class="op">)</span>
+</span>
+          </div>
+          <div style="background:#0d0f14; padding:10px 14px; border:1px solid var(--border); font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--green);">
+            Output: 0, 1, 2, 4<br><span style="color:var(--dim);"># 3 is skipped. 4 still runs.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PASS -->
+      <div class="divider"></div>
+      <div class="level beg">● pass — The placeholder</div>
+      <div style="color:var(--muted); font-size:13.5px; margin-bottom:14px;"><code style="font-family:'JetBrains Mono',monospace; color:var(--gold);">pass</code> is a legal "do nothing" statement. Python requires an indented block after <code>if</code>, <code>for</code>, <code>while</code> — but sometimes you haven't written the code yet. <code>pass</code> fills the gap.</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">pass_example.py</span></div>
+        <div class="code-body">
+<span class="kw">for</span> <span class="vr">item</span> <span class="kw">in</span> <span class="vr">my_list</span><span class="op">:</span>
+    <span class="kw">if</span> <span class="vr">item</span> <span class="op">==</span> <span class="st">"skip_me"</span><span class="op">:</span>
+        <span class="kw">pass</span>  <span class="cm"># TODO: handle this case later. Does NOTHING now.</span>
+    <span class="kw">else</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="vr">item</span><span class="op">)</span>
+        </div>
+      </div>
+      <div class="callout gold">
+        <span class="callout-icon">💡</span>
+        <p><strong>pass ≠ continue.</strong> <code>pass</code> does nothing and lets code below it run. <code>continue</code> actively skips to the next iteration.</p>
+      </div>
+
+      <!-- FOR-ELSE -->
+      <div class="divider"></div>
+      <div class="level mid">● The for-else clause (underused, powerful)</div>
+      <div style="color:var(--muted); font-size:13.5px; margin-bottom:14px;">The <code>else</code> on a loop runs only if the loop finished <strong>without hitting a break</strong>. Sounds weird — but it's useful for "search and if not found, do this."</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">for_else.py</span></div>
+        <div class="code-body">
+<span class="vr">users</span> <span class="op">=</span> <span class="op">[</span><span class="st">"ali"</span><span class="op">,</span> <span class="st">"zara"</span><span class="op">,</span> <span class="st">"ivan"</span><span class="op">]</span>
+<span class="vr">target</span> <span class="op">=</span> <span class="st">"sam"</span>
+
+<span class="kw">for</span> <span class="vr">user</span> <span class="kw">in</span> <span class="vr">users</span><span class="op">:</span>
+    <span class="kw">if</span> <span class="vr">user</span> <span class="op">==</span> <span class="vr">target</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"Found {target}!"</span><span class="op">)</span>
+        <span class="kw">break</span>
+<span class="kw">else</span><span class="op">:</span>               <span class="cm"># runs ONLY if no break was hit</span>
+    <span class="fn">print</span><span class="op">(</span><span class="st">f"{target} not found in list."</span><span class="op">)</span>
+        </div>
+      </div>
+      <div class="output-box">
+        <div class="output-label">output (sam is not in the list)</div>
+        <div class="out-line">sam not found in list.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION: NESTED -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="section" id="nested">
+  <div class="sec-title"><span>Nested</span> Loops + Conditionals</div>
+  <div class="sec-desc">A loop inside a loop, with conditions at multiple levels. Exponential complexity — must understand the execution order.</div>
+
+  <div class="callout red">
+    <span class="callout-icon">⚠</span>
+    <p><strong>Execution rule:</strong> The inner loop runs to completion <strong>for every single iteration</strong> of the outer loop. If outer loops 3 times and inner loops 4 times, total iterations = 3 × 4 = 12.</p>
+  </div>
+
+  <!-- CASE 1: Basic 2D Grid -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon">📐</div>
+      <div>
+        <div class="concept-title">Case 1 — 2D Grid Pattern</div>
+        <div class="concept-subtitle">Every combination of two sequences</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level beg">● BEGINNER</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">nested_grid.py</span></div>
+        <div class="code-body">
+<span class="kw">for</span> <span class="vr">row</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">1</span><span class="op">,</span> <span class="nm">4</span><span class="op">):</span>      <span class="cm"># outer: 1, 2, 3</span>
+    <span class="kw">for</span> <span class="vr">col</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">1</span><span class="op">,</span> <span class="nm">4</span><span class="op">):</span>   <span class="cm"># inner: 1, 2, 3 (per each row)</span>
+        <span class="kw">if</span> <span class="vr">row</span> <span class="op">==</span> <span class="vr">col</span><span class="op">:</span>
+            <span class="fn">print</span><span class="op">(</span><span class="st">f"[{row},{col}] ← DIAGONAL"</span><span class="op">,</span> <span class="vr">end</span><span class="op">=</span><span class="st">"  "</span><span class="op">)</span>
+        <span class="kw">else</span><span class="op">:</span>
+            <span class="fn">print</span><span class="op">(</span><span class="st">f"[{row},{col}]"</span><span class="op">,</span> <span class="vr">end</span><span class="op">=</span><span class="st">"  "</span><span class="op">)</span>
+    <span class="fn">print</span><span class="op">()</span>  <span class="cm"># newline after each row completes</span>
+        </div>
+      </div>
+      <div class="process-box">
+        <div class="process-title">⚙ Execution Order — Step by Step</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text"><strong>row=1:</strong> Outer loop starts. Inner loop begins: col=1 → row==col (1==1) → "DIAGONAL". col=2 → 1≠2 → normal. col=3 → 1≠3 → normal. Inner loop done. <code>print()</code> adds newline.</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text"><strong>row=2:</strong> Outer advances. Inner resets to 1. col=1 → 2≠1 normal. col=2 → 2==2 → "DIAGONAL". col=3 → normal. Inner done. Newline.</div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text"><strong>row=3:</strong> Same pattern. col=3 is the diagonal.</div></div>
+          <div class="p-step"><div class="p-num">4</div><div class="p-text">Total iterations: 3 × 3 = 9. The if-else runs 9 times. 3 of those 9 hit the diagonal condition.</div></div>
+        </div>
+      </div>
+      <div class="output-box">
+        <div class="output-label">output</div>
+        <div class="out-line">[1,1] ← DIAGONAL  [1,2]  [1,3]</div>
+        <div class="out-line">[2,1]  [2,2] ← DIAGONAL  [2,3]</div>
+        <div class="out-line">[3,1]  [3,2]  [3,3] ← DIAGONAL</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CASE 2: Nested with break -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon cyan">🔍</div>
+      <div>
+        <div class="concept-title">Case 2 — Search a 2D Structure + break</div>
+        <div class="concept-subtitle">Find an item in a list of lists</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level mid">● INTERMEDIATE</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">nested_search.py</span></div>
+        <div class="code-body">
+<span class="vr">matrix</span> <span class="op">=</span> <span class="op">[</span>
+    <span class="op">[</span><span class="nm">1</span><span class="op">,</span>  <span class="nm">5</span><span class="op">,</span>  <span class="nm">9</span><span class="op">],</span>
+    <span class="op">[</span><span class="nm">13</span><span class="op">,</span> <span class="nm">7</span><span class="op">,</span>  <span class="nm">3</span><span class="op">],</span>
+    <span class="op">[</span><span class="nm">6</span><span class="op">,</span>  <span class="nm">42</span><span class="op">,</span> <span class="nm">8</span><span class="op">],</span>
+<span class="op">]</span>
+<span class="vr">target</span> <span class="op">=</span> <span class="nm">42</span>
+<span class="vr">found</span> <span class="op">=</span> <span class="kw">False</span>
+
+<span class="kw">for</span> <span class="vr">row_idx</span><span class="op">,</span> <span class="vr">row</span> <span class="kw">in</span> <span class="fn">enumerate</span><span class="op">(</span><span class="vr">matrix</span><span class="op">):</span>
+    <span class="kw">for</span> <span class="vr">col_idx</span><span class="op">,</span> <span class="vr">val</span> <span class="kw">in</span> <span class="fn">enumerate</span><span class="op">(</span><span class="vr">row</span><span class="op">):</span>
+        <span class="kw">if</span> <span class="vr">val</span> <span class="op">==</span> <span class="vr">target</span><span class="op">:</span>
+            <span class="fn">print</span><span class="op">(</span><span class="st">f"Found {target} at row={row_idx}, col={col_idx}"</span><span class="op">)</span>
+            <span class="vr">found</span> <span class="op">=</span> <span class="kw">True</span>
+            <span class="kw">break</span>       <span class="cm"># breaks INNER loop only</span>
+    <span class="kw">if</span> <span class="vr">found</span><span class="op">:</span>
+        <span class="kw">break</span>           <span class="cm"># now breaks OUTER loop</span>
+        </div>
+      </div>
+      <div class="process-box">
+        <div class="process-title">⚙ The "found flag" pattern — breaking nested loops</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text"><code>break</code> only exits the loop it's directly inside. So when 42 is found, the inner <code>break</code> exits the inner loop.</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text">We then check <code>if found:</code> in the outer loop. Since found=True, we break the outer loop too.</div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text">The <code>found</code> variable acts as a <strong>flag</strong> — a boolean that signals "something happened, propagate the exit upward."</div></div>
+        </div>
+      </div>
+      <div class="output-box">
+        <div class="output-label">output</div>
+        <div class="out-line">Found 42 at row=2, col=1</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multiplication table -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon green">✖</div>
+      <div>
+        <div class="concept-title">Case 3 — Multiplication Table + Condition</div>
+        <div class="concept-subtitle">Classic nested loop with conditional formatting</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level beg">● BEGINNER — Classic exercise</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">mult_table.py</span></div>
+        <div class="code-body">
+<span class="kw">for</span> <span class="vr">i</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">1</span><span class="op">,</span> <span class="nm">4</span><span class="op">):</span>
+    <span class="kw">for</span> <span class="vr">j</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">1</span><span class="op">,</span> <span class="nm">4</span><span class="op">):</span>
+        <span class="vr">result</span> <span class="op">=</span> <span class="vr">i</span> <span class="op">*</span> <span class="vr">j</span>
+        <span class="kw">if</span> <span class="vr">result</span> <span class="op">></span> <span class="nm">5</span><span class="op">:</span>
+            <span class="fn">print</span><span class="op">(</span><span class="st">f"{i}×{j}={result}*"</span><span class="op">,</span> <span class="vr">end</span><span class="op">=</span><span class="st">"  "</span><span class="op">)</span>  <span class="cm"># mark large products</span>
+        <span class="kw">else</span><span class="op">:</span>
+            <span class="fn">print</span><span class="op">(</span><span class="st">f"{i}×{j}={result} "</span><span class="op">,</span> <span class="vr">end</span><span class="op">=</span><span class="st">"  "</span><span class="op">)</span>
+    <span class="fn">print</span><span class="op">()</span>
+        </div>
+      </div>
+      <div class="output-box">
+        <div class="output-label">output (* = product > 5)</div>
+        <div class="out-line">1×1=1   1×2=2   1×3=3</div>
+        <div class="out-line">2×1=2   2×2=4   2×3=6*</div>
+        <div class="out-line">3×1=3   3×2=6*  3×3=9*</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION: ADVANCED -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="section" id="advanced">
+  <div class="sec-title"><span>Advanced</span> Patterns</div>
+  <div class="sec-desc">Pythonic idioms, list comprehensions, walrus operator, and complex loop logic used in real data-science and production code.</div>
+
+  <!-- LIST COMPREHENSION -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon purple">⚡</div>
+      <div>
+        <div class="concept-title">List Comprehension — for + if in one line</div>
+        <div class="concept-subtitle">The most Pythonic way to build lists conditionally</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level adv">● ADVANCED</div>
+
+      <div style="color:var(--muted); font-size:13.5px; margin-bottom:16px;">A list comprehension is a <strong>compressed for+if</strong> that builds a new list. Instead of writing a loop that appends to a list, you express the whole thing in one readable line.</div>
+
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">list_comprehension.py</span></div>
+        <div class="code-body">
+<span class="cm"># --- TRADITIONAL approach ---</span>
+<span class="vr">numbers</span> <span class="op">=</span> <span class="op">[</span><span class="nm">1</span><span class="op">,</span><span class="nm">2</span><span class="op">,</span><span class="nm">3</span><span class="op">,</span><span class="nm">4</span><span class="op">,</span><span class="nm">5</span><span class="op">,</span><span class="nm">6</span><span class="op">,</span><span class="nm">7</span><span class="op">,</span><span class="nm">8</span><span class="op">,</span><span class="nm">9</span><span class="op">,</span><span class="nm">10</span><span class="op">]</span>
+<span class="vr">evens</span> <span class="op">=</span> <span class="op">[]</span>
+<span class="kw">for</span> <span class="vr">n</span> <span class="kw">in</span> <span class="vr">numbers</span><span class="op">:</span>
+    <span class="kw">if</span> <span class="vr">n</span> <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span><span class="op">:</span>
+        <span class="vr">evens</span><span class="op">.</span><span class="fn">append</span><span class="op">(</span><span class="vr">n</span><span class="op">)</span>
+
+<span class="cm"># --- COMPREHENSION (same result, one line) ---</span>
+<span class="vr">evens</span> <span class="op">=</span> <span class="op">[</span><span class="vr">n</span> <span class="kw">for</span> <span class="vr">n</span> <span class="kw">in</span> <span class="vr">numbers</span> <span class="kw">if</span> <span class="vr">n</span> <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span><span class="op">]</span>
+
+<span class="cm"># --- TRANSFORMATION + FILTER ---</span>
+<span class="vr">squared_evens</span> <span class="op">=</span> <span class="op">[</span><span class="vr">n</span><span class="op">**</span><span class="nm">2</span> <span class="kw">for</span> <span class="vr">n</span> <span class="kw">in</span> <span class="vr">numbers</span> <span class="kw">if</span> <span class="vr">n</span> <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span><span class="op">]</span>
+<span class="cm"># [4, 16, 36, 64, 100]</span>
+
+<span class="cm"># --- CONDITIONAL EXPRESSION (ternary) inside comprehension ---</span>
+<span class="vr">labels</span> <span class="op">=</span> <span class="op">[</span><span class="st">"even"</span> <span class="kw">if</span> <span class="vr">n</span> <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span> <span class="kw">else</span> <span class="st">"odd"</span> <span class="kw">for</span> <span class="vr">n</span> <span class="kw">in</span> <span class="vr">numbers</span><span class="op">]</span>
+<span class="cm"># ["odd","even","odd","even",...] — no filter, every n gets a label</span>
+        </div>
+      </div>
+
+      <div class="process-box">
+        <div class="process-title">⚙ Anatomy of [expression  for item in iterable  if condition]</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text"><strong>expression</strong> → What to put in the new list. Can be <code>n</code>, <code>n**2</code>, <code>n*2+1</code>, a function call, etc.</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text"><strong>for item in iterable</strong> → The loop part. Same as a regular for loop.</div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text"><strong>if condition</strong> (optional) → Filter. Only items where this is True get included.</div></div>
+          <div class="p-step"><div class="p-num">4</div><div class="p-text">The <strong>ternary</strong> form is different: <code>"even" if n%2==0 else "odd"</code> — this is the expression (not a filter). Every item appears, just with different values.</div></div>
+        </div>
+      </div>
+
+      <div class="callout cyan">
+        <span class="callout-icon">📊</span>
+        <p><strong>In data science:</strong> Comprehensions are everywhere. <code>[row["score"] for row in dataset if row["passed"]]</code> — extract scores of only students who passed. Faster than a loop + append pattern and cleaner to read.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- WALRUS OPERATOR -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon cyan">🦭</div>
+      <div>
+        <div class="concept-title">Walrus Operator := in Loops</div>
+        <div class="concept-subtitle">Assign and test in one expression (Python 3.8+)</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level adv">● ADVANCED</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">walrus.py</span></div>
+        <div class="code-body">
+<span class="cm"># Without walrus: compute twice</span>
+<span class="kw">while True</span><span class="op">:</span>
+    <span class="vr">data</span> <span class="op">=</span> <span class="fn">get_data</span><span class="op">()</span>
+    <span class="kw">if</span> <span class="vr">data</span> <span class="op">is</span> <span class="kw">None</span><span class="op">:</span>
+        <span class="kw">break</span>
+    <span class="fn">process</span><span class="op">(</span><span class="vr">data</span><span class="op">)</span>
+
+<span class="cm"># With walrus: assign AND test simultaneously</span>
+<span class="kw">while</span> <span class="op">(</span><span class="vr">data</span> <span class="op">:=</span> <span class="fn">get_data</span><span class="op">())</span> <span class="kw">is not None</span><span class="op">:</span>
+    <span class="fn">process</span><span class="op">(</span><span class="vr">data</span><span class="op">)</span>
+
+<span class="cm"># In comprehension with walrus</span>
+<span class="vr">results</span> <span class="op">=</span> <span class="op">[</span><span class="vr">y</span> <span class="kw">for</span> <span class="vr">x</span> <span class="kw">in</span> <span class="vr">data</span> <span class="kw">if</span> <span class="op">(</span><span class="vr">y</span> <span class="op">:=</span> <span class="fn">expensive_compute</span><span class="op">(</span><span class="vr">x</span><span class="op">))</span> <span class="op">></span> <span class="nm">10</span><span class="op">]</span>
+<span class="cm"># compute once, reuse in filter AND expression</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLEX WHILE + MULTI-CONDITION -->
+  <div class="concept-card">
+    <div class="concept-header">
+      <div class="concept-icon green">🤖</div>
+      <div>
+        <div class="concept-title">Complex State Machine (Real Pattern)</div>
+        <div class="concept-subtitle">Multi-condition while + layered if-elif — used in parsers, games, automation</div>
+      </div>
+    </div>
+    <div class="concept-body">
+      <div class="level adv">● ADVANCED</div>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">state_machine.py</span></div>
+        <div class="code-body">
+<span class="vr">inventory</span> <span class="op">=</span> <span class="op">[</span><span class="st">"sword"</span><span class="op">,</span> <span class="st">"potion"</span><span class="op">,</span> <span class="st">"potion"</span><span class="op">,</span> <span class="st">"shield"</span><span class="op">]</span>
+<span class="vr">health</span> <span class="op">=</span> <span class="nm">60</span>
+<span class="vr">max_health</span> <span class="op">=</span> <span class="nm">100</span>
+<span class="vr">idx</span> <span class="op">=</span> <span class="nm">0</span>
+
+<span class="kw">while</span> <span class="vr">idx</span> <span class="op"><</span> <span class="fn">len</span><span class="op">(</span><span class="vr">inventory</span><span class="op">)</span> <span class="kw">and</span> <span class="vr">health</span> <span class="op"><</span> <span class="vr">max_health</span><span class="op">:</span>
+    <span class="vr">item</span> <span class="op">=</span> <span class="vr">inventory</span><span class="op">[</span><span class="vr">idx</span><span class="op">]</span>
+
+    <span class="kw">if</span> <span class="vr">item</span> <span class="op">==</span> <span class="st">"potion"</span> <span class="kw">and</span> <span class="vr">health</span> <span class="op"><</span> <span class="vr">max_health</span><span class="op">:</span>
+        <span class="vr">health</span> <span class="op">=</span> <span class="fn">min</span><span class="op">(</span><span class="vr">health</span> <span class="op">+</span> <span class="nm">30</span><span class="op">,</span> <span class="vr">max_health</span><span class="op">)</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"Used potion → health: {health}"</span><span class="op">)</span>
+    <span class="kw">elif</span> <span class="vr">item</span> <span class="op">==</span> <span class="st">"potion"</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">"Already at max health, skipping potion"</span><span class="op">)</span>
+    <span class="kw">else</span><span class="op">:</span>
+        <span class="fn">print</span><span class="op">(</span><span class="st">f"Item '{item}' doesn't heal — skipping"</span><span class="op">)</span>
+
+    <span class="vr">idx</span> <span class="op">+=</span> <span class="nm">1</span>
+
+<span class="fn">print</span><span class="op">(</span><span class="st">f"Final health: {health}"</span><span class="op">)</span>
+        </div>
+      </div>
+      <div class="process-box">
+        <div class="process-title">⚙ Compound while condition</div>
+        <div class="process-steps">
+          <div class="p-step"><div class="p-num">1</div><div class="p-text">The while checks <strong>two conditions</strong>: has not gone past the list AND health is not full. Either one failing stops the loop.</div></div>
+          <div class="p-step"><div class="p-num">2</div><div class="p-text"><code>min(health + 30, max_health)</code> is a safeguard — prevents health from exceeding 100. No conditional needed — <code>min()</code> handles it mathematically.</div></div>
+          <div class="p-step"><div class="p-num">3</div><div class="p-text">This pattern is common in <strong>game logic, data pipelines, simulation</strong>: loop as long as resources exist AND goal isn't reached.</div></div>
+        </div>
+      </div>
+      <div class="output-box">
+        <div class="output-label">output</div>
+        <div class="out-line">Item 'sword' doesn't heal — skipping</div>
+        <div class="out-line">Used potion → health: 90</div>
+        <div class="out-line">Used potion → health: 100</div>
+        <div class="out-line">Final health: 100</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION: CONFUSIONS -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="section" id="confusions">
+  <div class="sec-title">⚠ Most Common <span>Confusions</span></div>
+  <div class="sec-desc">These are the exact errors and misconceptions that trip up 90% of beginners. Read every single one.</div>
+
+  <!-- CONFUSION 1: = vs == -->
+  <div class="confusion-card">
+    <div class="confusion-header">
+      <span class="icon">💥</span>
+      <div>
+        <div class="confusion-title">Confusion #1 — Using = instead of == in conditions</div>
+      </div>
+    </div>
+    <div class="confusion-body">
+      <p style="color:var(--muted); font-size:13.5px; margin-bottom:14px;">The single most common error. <code>=</code> assigns. <code>==</code> compares. These are completely different operations.</p>
+      <div class="wrong-right">
+        <div class="wr-box">
+          <div class="wr-label wrong">❌ Wrong</div>
+          <div class="wr-code">
+<span style="font-size:12.5px; line-height:1.9; font-family:'JetBrains Mono',monospace;">
+<span class="kw">if</span> <span class="vr">name</span> <span class="op">=</span> <span class="st">"Ali"</span><span class="op">:</span><br>
+&nbsp;&nbsp;<span class="fn">print</span><span class="op">(</span><span class="st">"Found"</span><span class="op">)</span>
+</span>
+          </div>
+          <div style="background:#0d0f14; padding:10px 14px; border:1px solid rgba(255,91,91,0.3); font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--red);">SyntaxError: invalid syntax</div>
+        </div>
+        <div class="wr-box">
+          <div class="wr-label right">✓ Correct</div>
+          <div class="wr-code">
+<span style="font-size:12.5px; line-height:1.9; font-family:'JetBrains Mono',monospace;">
+<span class="kw">if</span> <span class="vr">name</span> <span class="op">==</span> <span class="st">"Ali"</span><span class="op">:</span><br>
+&nbsp;&nbsp;<span class="fn">print</span><span class="op">(</span><span class="st">"Found"</span><span class="op">)</span>
+</span>
+          </div>
+          <div style="background:#0d0f14; padding:10px 14px; border:1px solid rgba(61,255,160,0.2); font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--green);">Works correctly</div>
+        </div>
+      </div>
+      <div class="fix-note">
+        <strong>Memory trick:</strong> "One equals means: give this value. Two equals means: are these equal?" Assignment (=) is a statement. Comparison (==) is a question.
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFUSION 2: Infinite loop -->
+  <div class="confusion-card">
+    <div class="confusion-header">
+      <span class="icon">♾</span>
+      <div><div class="confusion-title">Confusion #2 — Forgetting to update the counter (infinite loop)</div></div>
+    </div>
+    <div class="confusion-body">
+      <p style="color:var(--muted); font-size:13.5px; margin-bottom:14px;">The while loop's condition never becomes False because the variable it depends on never changes.</p>
+      <div class="wrong-right">
+        <div class="wr-box">
+          <div class="wr-label wrong">❌ Wrong — Infinite loop</div>
+          <div class="wr-code">
+<span style="font-size:12.5px; line-height:1.9; font-family:'JetBrains Mono',monospace;">
+<span class="vr">count</span> <span class="op">=</span> <span class="nm">0</span><br>
+<span class="kw">while</span> <span class="vr">count</span> <span class="op"><</span> <span class="nm">5</span><span class="op">:</span><br>
+&nbsp;&nbsp;<span class="fn">print</span><span class="op">(</span><span class="vr">count</span><span class="op">)</span><br>
+&nbsp;&nbsp;<span class="cm"># count never updates!</span>
+</span>
+          </div>
+          <div style="background:#0d0f14; padding:10px 14px; border:1px solid rgba(255,91,91,0.3); font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--red);">Prints 0 forever. CPU maxes out.</div>
+        </div>
+        <div class="wr-box">
+          <div class="wr-label right">✓ Correct</div>
+          <div class="wr-code">
+<span style="font-size:12.5px; line-height:1.9; font-family:'JetBrains Mono',monospace;">
+<span class="vr">count</span> <span class="op">=</span> <span class="nm">0</span><br>
+<span class="kw">while</span> <span class="vr">count</span> <span class="op"><</span> <span class="nm">5</span><span class="op">:</span><br>
+&nbsp;&nbsp;<span class="fn">print</span><span class="op">(</span><span class="vr">count</span><span class="op">)</span><br>
+&nbsp;&nbsp;<span class="vr">count</span> <span class="op">+=</span> <span class="nm">1</span>  <span class="cm"># ← essential</span>
+</span>
+          </div>
+        </div>
+      </div>
+      <div class="fix-note"><strong>Rule:</strong> Every while loop must have something inside that will eventually make the condition False — either an increment, a decrement, a flag flip, or a break.</div>
+    </div>
+  </div>
+
+  <!-- CONFUSION 3: Indentation -->
+  <div class="confusion-card">
+    <div class="confusion-header">
+      <span class="icon">📐</span>
+      <div><div class="confusion-title">Confusion #3 — Indentation determines what's "inside"</div></div>
+    </div>
+    <div class="confusion-body">
+      <p style="color:var(--muted); font-size:13.5px; margin-bottom:14px;">In Python, indentation IS the structure. Misplace a line and it runs at the wrong scope.</p>
+      <div class="wrong-right">
+        <div class="wr-box">
+          <div class="wr-label wrong">❌ Wrong — print is outside the loop</div>
+          <div class="wr-code">
+<span style="font-size:12.5px; line-height:1.9; font-family:'JetBrains Mono',monospace;">
+<span class="kw">for</span> <span class="vr">i</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">3</span><span class="op">):</span><br>
+&nbsp;&nbsp;<span class="kw">if</span> <span class="vr">i</span> <span class="op">></span> <span class="nm">0</span><span class="op">:</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="vr">result</span> <span class="op">=</span> <span class="vr">i</span> <span class="op">*</span> <span class="nm">2</span><br>
+<span class="fn">print</span><span class="op">(</span><span class="vr">result</span><span class="op">)</span>  <span class="cm"># ← only prints ONCE (last value)</span>
+</span>
+          </div>
+        </div>
+        <div class="wr-box">
+          <div class="wr-label right">✓ Print inside loop</div>
+          <div class="wr-code">
+<span style="font-size:12.5px; line-height:1.9; font-family:'JetBrains Mono',monospace;">
+<span class="kw">for</span> <span class="vr">i</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">3</span><span class="op">):</span><br>
+&nbsp;&nbsp;<span class="kw">if</span> <span class="vr">i</span> <span class="op">></span> <span class="nm">0</span><span class="op">:</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="vr">result</span> <span class="op">=</span> <span class="vr">i</span> <span class="op">*</span> <span class="nm">2</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">print</span><span class="op">(</span><span class="vr">result</span><span class="op">)</span>  <span class="cm"># prints each time</span>
+</span>
+          </div>
+        </div>
+      </div>
+      <div class="fix-note"><strong>Mental model:</strong> Every 4-space indent is one level "inside." Anything at the same indent as <code>for</code> runs <em>after</em> the loop finishes, once.</div>
+    </div>
+  </div>
+
+  <!-- CONFUSION 4: off-by-one in range() -->
+  <div class="confusion-card">
+    <div class="confusion-header">
+      <span class="icon">1️⃣</span>
+      <div><div class="confusion-title">Confusion #4 — Off-by-one in range()</div></div>
+    </div>
+    <div class="confusion-body">
+      <p style="color:var(--muted); font-size:13.5px; margin-bottom:14px;"><code>range(n)</code> goes from 0 to n-1 (not n). <code>range(a, b)</code> includes a but <strong>excludes</strong> b.</p>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">range_clarification.py</span></div>
+        <div class="code-body">
+<span class="fn">range</span><span class="op">(</span><span class="nm">5</span><span class="op">)</span>        <span class="cm"># → 0, 1, 2, 3, 4    (NOT 5)</span>
+<span class="fn">range</span><span class="op">(</span><span class="nm">1</span><span class="op">,</span> <span class="nm">6</span><span class="op">)</span>     <span class="cm"># → 1, 2, 3, 4, 5    (NOT 6)</span>
+<span class="fn">range</span><span class="op">(</span><span class="nm">0</span><span class="op">,</span> <span class="nm">10</span><span class="op">,</span> <span class="nm">2</span><span class="op">)</span> <span class="cm"># → 0, 2, 4, 6, 8    (step=2, NOT 10)</span>
+<span class="fn">range</span><span class="op">(</span><span class="nm">10</span><span class="op">,</span> <span class="nm">0</span><span class="op">,</span> <span class="op">-</span><span class="nm">1</span><span class="op">)</span> <span class="cm"># → 10, 9, 8, ..., 1  (reverse, NOT 0)</span>
+
+<span class="cm"># To loop n times starting from 1:</span>
+<span class="kw">for</span> <span class="vr">i</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">1</span><span class="op">,</span> <span class="nm">n</span><span class="op">+</span><span class="nm">1</span><span class="op">):</span>  <span class="cm"># n+1 is the key!</span>
+    <span class="fn">print</span><span class="op">(</span><span class="vr">i</span><span class="op">)</span>
+        </div>
+      </div>
+      <div class="fix-note"><strong>Rule:</strong> range(start, stop) — stop is exclusive. If you want to include the number 10: range(1, <strong>11</strong>). Always think: "stop is the first number NOT included."</div>
+    </div>
+  </div>
+
+  <!-- CONFUSION 5: Modifying list during loop -->
+  <div class="confusion-card">
+    <div class="confusion-header">
+      <span class="icon">⚡</span>
+      <div><div class="confusion-title">Confusion #5 — Modifying a list while iterating it</div></div>
+    </div>
+    <div class="confusion-body">
+      <p style="color:var(--muted); font-size:13.5px; margin-bottom:14px;">Adding or removing items from a list while your for loop is going through it causes skipped items or index errors.</p>
+      <div class="wrong-right">
+        <div class="wr-box">
+          <div class="wr-label wrong">❌ Dangerous — Items get skipped</div>
+          <div class="wr-code">
+<span style="font-size:12.5px; line-height:1.9; font-family:'JetBrains Mono',monospace;">
+<span class="vr">nums</span> <span class="op">=</span> <span class="op">[</span><span class="nm">1</span><span class="op">,</span><span class="nm">2</span><span class="op">,</span><span class="nm">3</span><span class="op">,</span><span class="nm">4</span><span class="op">,</span><span class="nm">5</span><span class="op">]</span><br>
+<span class="kw">for</span> <span class="vr">n</span> <span class="kw">in</span> <span class="vr">nums</span><span class="op">:</span><br>
+&nbsp;&nbsp;<span class="kw">if</span> <span class="vr">n</span> <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span><span class="op">:</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="vr">nums</span><span class="op">.</span><span class="fn">remove</span><span class="op">(</span><span class="vr">n</span><span class="op">)</span>  <span class="cm"># BUG!</span>
+</span>
+          </div>
+        </div>
+        <div class="wr-box">
+          <div class="wr-label right">✓ Safe — Iterate a copy</div>
+          <div class="wr-code">
+<span style="font-size:12.5px; line-height:1.9; font-family:'JetBrains Mono',monospace;">
+<span class="vr">nums</span> <span class="op">=</span> <span class="op">[</span><span class="nm">1</span><span class="op">,</span><span class="nm">2</span><span class="op">,</span><span class="nm">3</span><span class="op">,</span><span class="nm">4</span><span class="op">,</span><span class="nm">5</span><span class="op">]</span><br>
+<span class="vr">nums</span> <span class="op">=</span> <span class="op">[</span><span class="vr">n</span> <span class="kw">for</span> <span class="vr">n</span> <span class="kw">in</span> <span class="vr">nums</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> <span class="vr">n</span> <span class="op">%</span> <span class="nm">2</span> <span class="op">!=</span> <span class="nm">0</span><span class="op">]</span>
+</span>
+          </div>
+        </div>
+      </div>
+      <div class="fix-note"><strong>Rule:</strong> Never modify the list you're currently iterating. Use a comprehension to build a new filtered list, or iterate a copy: <code>for n in nums[:]:</code></div>
+    </div>
+  </div>
+
+  <!-- CONFUSION 6: is vs == -->
+  <div class="confusion-card">
+    <div class="confusion-header">
+      <span class="icon">🆚</span>
+      <div><div class="confusion-title">Confusion #6 — is vs == (identity vs equality)</div></div>
+    </div>
+    <div class="confusion-body">
+      <p style="color:var(--muted); font-size:13.5px; margin-bottom:14px;"><code>==</code> checks if two things have the same VALUE. <code>is</code> checks if they're the SAME OBJECT in memory. These are not the same question.</p>
+      <div class="code-wrap">
+        <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">is_vs_equals.py</span></div>
+        <div class="code-body">
+<span class="vr">a</span> <span class="op">=</span> <span class="op">[</span><span class="nm">1</span><span class="op">,</span> <span class="nm">2</span><span class="op">,</span> <span class="nm">3</span><span class="op">]</span>
+<span class="vr">b</span> <span class="op">=</span> <span class="op">[</span><span class="nm">1</span><span class="op">,</span> <span class="nm">2</span><span class="op">,</span> <span class="nm">3</span><span class="op">]</span>
+
+<span class="fn">print</span><span class="op">(</span><span class="vr">a</span> <span class="op">==</span> <span class="vr">b</span><span class="op">)</span>   <span class="cm"># True  — same VALUES</span>
+<span class="fn">print</span><span class="op">(</span><span class="vr">a</span> <span class="kw">is</span> <span class="vr">b</span><span class="op">)</span>   <span class="cm"># False — different objects in memory</span>
+
+<span class="cm"># is is correct for None:</span>
+<span class="kw">if</span> <span class="vr">value</span> <span class="kw">is None</span><span class="op">:</span>   <span class="cm"># ← correct</span>
+<span class="kw">if</span> <span class="vr">value</span> <span class="op">==</span> <span class="kw">None</span><span class="op">:</span>  <span class="cm"># ← works but not Pythonic</span>
+        </div>
+      </div>
+      <div class="fix-note"><strong>Rule:</strong> Use <code>==</code> to compare values. Use <code>is</code> only for <code>None</code>, <code>True</code>, <code>False</code> (singletons). Never use <code>is</code> to compare strings or numbers.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION: CHEATSHEET -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="section" id="cheatsheet">
+  <div class="sec-title">Quick <span>Cheatsheet</span></div>
+  <div class="sec-desc">Everything at a glance. Bookmark this tab for reference during coding sessions.</div>
+
+  <table class="sum-table">
+    <thead>
+      <tr>
+        <th>Pattern</th>
+        <th>When to Use</th>
+        <th>Example</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>for + if</td>
+        <td>Filter or act on specific items in a known collection</td>
+        <td>Find all scores above 80 in a list</td>
+      </tr>
+      <tr>
+        <td>for + if-elif-else</td>
+        <td>Categorize every item in a collection</td>
+        <td>Grade every student based on score</td>
+      </tr>
+      <tr>
+        <td>for + enumerate + if</td>
+        <td>Need both index AND value in decisions</td>
+        <td>Find positions of matching items</td>
+      </tr>
+      <tr>
+        <td>while + if</td>
+        <td>Repeat based on changing state, act conditionally each tick</td>
+        <td>Count down, skip multiples of 3</td>
+      </tr>
+      <tr>
+        <td>while True + break</td>
+        <td>Loop indefinitely until a specific condition triggers exit</td>
+        <td>Menu systems, game loops, polling</td>
+      </tr>
+      <tr>
+        <td>for + break</td>
+        <td>Search — stop the moment you find what you need</td>
+        <td>Find first negative number</td>
+      </tr>
+      <tr>
+        <td>for + continue</td>
+        <td>Skip unwanted items without stopping the loop</td>
+        <td>Process only even numbers</td>
+      </tr>
+      <tr>
+        <td>for-else</td>
+        <td>Do something if a search loop found nothing</td>
+        <td>"Item not found" message</td>
+      </tr>
+      <tr>
+        <td>Nested for + if</td>
+        <td>Work with 2D structures (matrix, list of lists)</td>
+        <td>Search a grid, build multiplication table</td>
+      </tr>
+      <tr>
+        <td>[x for x in list if cond]</td>
+        <td>Build a new filtered list efficiently</td>
+        <td>Extract passing students' scores</td>
+      </tr>
+      <tr>
+        <td>[f(x) for x in list]</td>
+        <td>Transform every item in a list</td>
+        <td>Square all numbers</td>
+      </tr>
+      <tr>
+        <td>[A if cond else B for x in list]</td>
+        <td>Label/transform every item with two possible outcomes</td>
+        <td>Mark each number as "even" or "odd"</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="divider"></div>
+
+  <!-- SYNTAX QUICK REFERENCE -->
+  <div class="sec-title" style="font-size:20px; margin-top:0;">Syntax <span>Reference</span></div>
+  <div class="code-wrap">
+    <div class="code-header"><div class="code-dots"><div class="code-dot"></div><div class="code-dot"></div><div class="code-dot"></div></div><span class="code-label">all_patterns_reference.py</span></div>
+    <div class="code-body">
+<span class="cm"># ── FOR LOOPS ─────────────────────────────────────────</span>
+<span class="kw">for</span> <span class="vr">item</span> <span class="kw">in</span> <span class="vr">iterable</span><span class="op">:</span>               <span class="cm"># basic</span>
+<span class="kw">for</span> <span class="vr">i</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">n</span><span class="op">):</span>                   <span class="cm"># 0 to n-1</span>
+<span class="kw">for</span> <span class="vr">i</span> <span class="kw">in</span> <span class="fn">range</span><span class="op">(</span><span class="nm">start</span><span class="op">,</span> <span class="nm">stop</span><span class="op">,</span> <span class="nm">step</span><span class="op">):</span>  <span class="cm"># with range args</span>
+<span class="kw">for</span> <span class="vr">idx</span><span class="op">,</span> <span class="vr">val</span> <span class="kw">in</span> <span class="fn">enumerate</span><span class="op">(</span><span class="vr">iterable</span><span class="op">):</span> <span class="cm"># with index</span>
+<span class="kw">for</span> <span class="vr">k</span><span class="op">,</span> <span class="vr">v</span> <span class="kw">in</span> <span class="vr">dict</span><span class="op">.</span><span class="fn">items</span><span class="op">():</span>            <span class="cm"># dict key-value</span>
+<span class="kw">for</span> <span class="vr">a</span><span class="op">,</span> <span class="vr">b</span> <span class="kw">in</span> <span class="fn">zip</span><span class="op">(</span><span class="vr">list1</span><span class="op">,</span> <span class="vr">list2</span><span class="op">):</span>      <span class="cm"># parallel lists</span>
+
+<span class="cm"># ── WHILE LOOPS ───────────────────────────────────────</span>
+<span class="kw">while</span> <span class="vr">condition</span><span class="op">:</span>                     <span class="cm"># basic</span>
+<span class="kw">while True</span><span class="op">:</span>                           <span class="cm"># infinite → needs break</span>
+<span class="kw">while</span> <span class="vr">cond1</span> <span class="kw">and</span> <span class="vr">cond2</span><span class="op">:</span>              <span class="cm"># compound condition</span>
+
+<span class="cm"># ── CONDITIONALS ──────────────────────────────────────</span>
+<span class="kw">if</span> <span class="vr">condition</span><span class="op">:</span>                        <span class="cm"># basic</span>
+<span class="kw">if</span> <span class="vr">a</span> <span class="kw">and</span> <span class="vr">b</span><span class="op">:</span>                          <span class="cm"># both must be true</span>
+<span class="kw">if</span> <span class="vr">a</span> <span class="kw">or</span> <span class="vr">b</span><span class="op">:</span>                           <span class="cm"># either must be true</span>
+<span class="kw">if not</span> <span class="vr">a</span><span class="op">:</span>                            <span class="cm"># reverse the truth</span>
+<span class="kw">if</span> <span class="vr">x</span> <span class="kw">in</span> <span class="vr">collection</span><span class="op">:</span>                 <span class="cm"># membership test</span>
+<span class="kw">if</span> <span class="vr">x</span> <span class="kw">is None</span><span class="op">:</span>                        <span class="cm"># None check</span>
+<span class="vr">result</span> <span class="op">=</span> <span class="vr">a</span> <span class="kw">if</span> <span class="vr">condition</span> <span class="kw">else</span> <span class="vr">b</span>       <span class="cm"># ternary expression</span>
+
+<span class="cm"># ── CONTROL FLOW ──────────────────────────────────────</span>
+<span class="kw">break</span>                                <span class="cm"># exit innermost loop</span>
+<span class="kw">continue</span>                             <span class="cm"># skip to next iteration</span>
+<span class="kw">pass</span>                                 <span class="cm"># do nothing (placeholder)</span>
+<span class="kw">for</span> <span class="vr">x</span> <span class="kw">in</span> <span class="vr">it</span><span class="op">:</span> ... <span class="kw">else</span><span class="op">:</span> ...          <span class="cm"># else runs if no break</span>
+
+<span class="cm"># ── LIST COMPREHENSIONS ───────────────────────────────</span>
+<span class="op">[</span><span class="vr">expr</span> <span class="kw">for</span> <span class="vr">x</span> <span class="kw">in</span> <span class="vr">it</span><span class="op">]</span>                  <span class="cm"># transform all</span>
+<span class="op">[</span><span class="vr">expr</span> <span class="kw">for</span> <span class="vr">x</span> <span class="kw">in</span> <span class="vr">it</span> <span class="kw">if</span> <span class="vr">cond</span><span class="op">]</span>         <span class="cm"># filter + transform</span>
+<span class="op">[</span><span class="vr">a</span> <span class="kw">if</span> <span class="vr">cond</span> <span class="kw">else</span> <span class="vr">b</span> <span class="kw">for</span> <span class="vr">x</span> <span class="kw">in</span> <span class="vr">it</span><span class="op">]</span>    <span class="cm"># conditional value</span>
+<span class="op">[</span><span class="vr">x</span> <span class="kw">for</span> <span class="vr">row</span> <span class="kw">in</span> <span class="vr">matrix</span> <span class="kw">for</span> <span class="vr">x</span> <span class="kw">in</span> <span class="vr">row</span><span class="op">]</span> <span class="cm"># flatten 2D to 1D</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- OPERATORS REFERENCE -->
+  <div class="sec-title" style="font-size:20px; margin-top:0;">Comparison <span>Operators</span></div>
+  <table class="sum-table">
+    <thead>
+      <tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>==</td><td>Equal to</td><td>5 == 5</td><td>True</td></tr>
+      <tr><td>!=</td><td>Not equal to</td><td>5 != 3</td><td>True</td></tr>
+      <tr><td>&gt;</td><td>Greater than</td><td>7 > 3</td><td>True</td></tr>
+      <tr><td>&lt;</td><td>Less than</td><td>2 < 9</td><td>True</td></tr>
+      <tr><td>&gt;=</td><td>Greater than or equal</td><td>5 >= 5</td><td>True</td></tr>
+      <tr><td>&lt;=</td><td>Less than or equal</td><td>3 <= 7</td><td>True</td></tr>
+      <tr><td>in</td><td>Is member of</td><td>"a" in "abc"</td><td>True</td></tr>
+      <tr><td>not in</td><td>Is NOT member of</td><td>5 not in [1,2,3]</td><td>True</td></tr>
+      <tr><td>is</td><td>Is the same object</td><td>x is None</td><td>depends</td></tr>
+      <tr><td>is not</td><td>Is NOT the same object</td><td>x is not None</td><td>depends</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div> <!-- end .content -->
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

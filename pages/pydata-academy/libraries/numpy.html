@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>NumPy — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <div class="flex items-center gap-2 mb-2 flex-wrap">
+          <span class="pill tier-tier-1">Tier 1 — Core</span>
+          <span class="pill pill-deep">Depth: Deep</span>
+          <span class="pill pill-muted">⏱ Learn 2–3 weeks · Confidence 6–8 weeks</span>
+          <span class="pill pill-muted">Direct + supporting engine</span>
+        </div>
+        <h1 class="section-title">NumPy — the numerical engine of Python</h1>
+        <p class="section-sub">Arrays, vectorization, broadcasting, and linear algebra. Every other library in this course returns NumPy arrays under the hood.</p>
+
+        <!-- Tabs -->
+        <div class="tabbar mt-4">
+          <div class="tabbtn active" data-tab="overview">Overview</div>
+          <div class="tabbtn" data-tab="lessons">Lessons</div>
+          <div class="tabbtn" data-tab="map">Concept map</div>
+          <div class="tabbtn" data-tab="practice">Practice</div>
+          <div class="tabbtn" data-tab="guide">Deep / Mid / Pass guide</div>
+        </div>
+
+        <!-- Overview -->
+        <section data-pane="overview">
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <h3>What problem does NumPy solve?</h3>
+              <p class="text-sm mt-2">Python lists are flexible but slow and memory-hungry. NumPy provides the <code>ndarray</code>: a contiguous, typed, n-dimensional array — and a library of <i>vectorized</i> operations on it. The result is C-speed math written in Python.</p>
+            </div>
+            <div class="card">
+              <h3>Where it sits</h3>
+              <p class="text-sm mt-2">Numerical core. pandas, SciPy, scikit-learn, Matplotlib, statsmodels, PyTorch — all of them either return NumPy arrays or interoperate with them. Mastering NumPy makes every other library make sense.</p>
+            </div>
+          </div>
+          <div class="lesson-block mt-3"><b>Big idea.</b> Stop thinking row-by-row. Think in <i>arrays</i> — operations apply to whole arrays at once, with shapes that align via broadcasting.</div>
+          <div class="grid-cards mt-3">
+            <div class="card"><b>Direct use</b><p class="text-sm mt-1" style="color:var(--muted)">Math, simulations, image arrays, custom feature engineering, performance hot spots.</p></div>
+            <div class="card"><b>Supporting engine</b><p class="text-sm mt-1" style="color:var(--muted)">Pandas Series ≈ NumPy array + index. sklearn fit/predict accepts arrays. Matplotlib plots arrays.</p></div>
+            <div class="card"><b>When NOT to use</b><p class="text-sm mt-1" style="color:var(--muted)">Heterogeneous tabular data → use pandas. Symbolic math → use SymPy. GPU tensors → use PyTorch.</p></div>
+          </div>
+        </section>
+
+        <!-- Lessons -->
+        <section data-pane="lessons" hidden>
+
+          <article class="card mt-3">
+            <h3>1. The ndarray: shape, dtype, dimensions</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~40 min</span>
+            <div class="lesson-block mt-2"><b>Big idea.</b> An <code>ndarray</code> is a fixed-size block of memory plus three pieces of metadata: <b>shape</b>, <b>dtype</b>, and <b>strides</b>. Almost every confusing NumPy bug is a shape or dtype mismatch.</div>
+            <pre><code class="language-python">import numpy as np
+
+a = np.array([[1, 2, 3], [4, 5, 6]])      # 2D, shape (2, 3)
+a.shape       # (2, 3)
+a.ndim        # 2
+a.dtype       # int64 (platform-dependent)
+a.size        # 6
+a.itemsize    # 8 bytes per element
+
+# Create with a specific dtype
+b = np.zeros((3, 4), dtype=np.float32)
+c = np.arange(12).reshape(3, 4)
+d = np.linspace(0, 1, 5)                  # 5 evenly-spaced values</code></pre>
+            <div class="grid-2 mt-3">
+              <div class="np-grid" style="grid-template-columns: repeat(3, 36px);">
+                <div class="np-cell">1</div><div class="np-cell">2</div><div class="np-cell">3</div>
+                <div class="np-cell">4</div><div class="np-cell">5</div><div class="np-cell">6</div>
+              </div>
+              <div class="text-sm" style="color:var(--muted)">
+                <p><b>Shape (2, 3)</b> = 2 rows × 3 columns.</p>
+                <p>Row-major in memory: <code>1, 2, 3, 4, 5, 6</code>.</p>
+                <p>Strides tell NumPy how many bytes to step to move to the next row vs next column.</p>
+              </div>
+            </div>
+            <div class="lesson-block bad mt-3"><b>Common mistake.</b> Mixing dtypes (e.g., adding a float to an int64 array silently upcasts and copies memory). Always check <code>arr.dtype</code> when operations are slow or unexpectedly imprecise.</div>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> Pick the smallest dtype that fits. Use <code>float32</code> for ML features, <code>uint8</code> for images, <code>int32</code> for counts.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>2. Indexing &amp; slicing</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~50 min</span>
+            <pre><code class="language-python">a = np.arange(12).reshape(3, 4)
+# array([[ 0,  1,  2,  3],
+#        [ 4,  5,  6,  7],
+#        [ 8,  9, 10, 11]])
+
+a[1, 2]         # 6 — single element
+a[1]            # row 1: [4, 5, 6, 7]
+a[:, 2]         # column 2: [2, 6, 10]
+a[0:2, 1:3]     # top-right 2x2 block
+
+# Boolean indexing
+mask = a &gt; 5
+a[mask]         # [ 6  7  8  9 10 11]
+
+# Fancy indexing
+rows = np.array([0, 2])
+cols = np.array([1, 3])
+a[rows, cols]   # [1, 11]   — element-wise pairs</code></pre>
+            <div class="lesson-block warn mt-2"><b>Slice vs copy.</b> Basic slicing returns a <i>view</i> (shares memory). Boolean and fancy indexing return a <i>copy</i>. If you mutate a view, the original changes too.</div>
+            <pre><code class="language-python">b = a[0:2, 0:2]
+b[0, 0] = 999
+a[0, 0]    # 999 — surprise! Use a.copy() if you don't want this.</code></pre>
+          </article>
+
+          <article class="card mt-3">
+            <h3>3. Broadcasting — the core mental model</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~60 min</span>
+            <div class="lesson-block mt-2"><b>Big idea.</b> When shapes differ, NumPy <i>virtually stretches</i> dimensions of size 1 to match. No memory is copied. This is what makes NumPy code both short and fast.</div>
+            <pre><code class="language-python">a = np.arange(12).reshape(3, 4)   # shape (3, 4)
+row = np.array([1, 2, 3, 4])      # shape (4,)
+col = np.array([[10], [20], [30]])# shape (3, 1)
+
+a + row    # row broadcast to (3, 4)
+a + col    # col broadcast to (3, 4)
+a * 2      # scalar broadcast everywhere
+
+# Two arrays broadcast if, aligned from the right,
+# every dimension is either equal or one of them is 1.</code></pre>
+            <div class="grid-2 mt-3">
+              <div class="np-grid" style="grid-template-columns: repeat(4, 36px);">
+                <div class="np-cell">0</div><div class="np-cell">1</div><div class="np-cell">2</div><div class="np-cell">3</div>
+                <div class="np-cell">4</div><div class="np-cell">5</div><div class="np-cell">6</div><div class="np-cell">7</div>
+                <div class="np-cell">8</div><div class="np-cell">9</div><div class="np-cell">10</div><div class="np-cell">11</div>
+              </div>
+              <div class="np-grid" style="grid-template-columns: repeat(4, 36px);">
+                <div class="np-cell hl">1</div><div class="np-cell hl">2</div><div class="np-cell hl">3</div><div class="np-cell hl">4</div>
+                <div class="np-cell hl">1</div><div class="np-cell hl">2</div><div class="np-cell hl">3</div><div class="np-cell hl">4</div>
+                <div class="np-cell hl">1</div><div class="np-cell hl">2</div><div class="np-cell hl">3</div><div class="np-cell hl">4</div>
+              </div>
+            </div>
+            <div class="text-xs mt-1" style="color:var(--muted)">Left: <code>a (3,4)</code>. Right: <code>row (4,)</code> stretched along axis 0 to <code>(3,4)</code> for the addition.</div>
+            <div class="lesson-block bad mt-3"><b>Common mistake.</b> Reshaping to "make it work" without thinking. If you wrote <code>arr.reshape(-1, 1)</code> just to get something to broadcast, draw the shapes first.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>4. Vectorization &amp; aggregations</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~45 min</span>
+            <pre><code class="language-python">x = np.linspace(0, 2*np.pi, 1_000_000)
+y = np.sin(x) + 0.1 * np.random.randn(x.size)
+
+y.mean(), y.std(), y.min(), y.max()
+y.sum(axis=0)             # axis-aware
+np.percentile(y, [25, 50, 75])
+
+# Vectorized: ~100x faster than a Python loop
+# Equivalent loop you should NEVER write:
+# out = [math.sin(v) for v in x]</code></pre>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> Any <code>for</code> loop over array elements is suspect. Search for a NumPy or pandas equivalent before writing the loop.</div>
+            <div class="lesson-block warn mt-2"><b>Axis intuition.</b> <code>axis=0</code> means "collapse rows" (per-column result). <code>axis=1</code> means "collapse columns" (per-row result). Memorize this — interview classic.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>5. Random numbers (the modern way)</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~25 min</span>
+            <pre><code class="language-python"># Use a Generator, not the legacy global functions
+rng = np.random.default_rng(seed=42)
+
+rng.normal(loc=0, scale=1, size=(1000,))
+rng.integers(low=0, high=10, size=(5, 5))
+rng.choice(["A", "B", "C"], size=20, p=[0.5, 0.3, 0.2])
+rng.shuffle(arr)            # in-place</code></pre>
+            <div class="lesson-block bad mt-2"><b>Common mistake.</b> Using <code>np.random.seed(0)</code> and the legacy <code>np.random.rand</code> functions. They share global state and are deprecated for new code. Use <code>default_rng</code>.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>6. Linear algebra basics</h3>
+            <span class="pill pill-mid">Mid → Deep</span> <span class="pill pill-muted">~40 min</span>
+            <pre><code class="language-python">A = rng.normal(size=(3, 3))
+b = rng.normal(size=3)
+
+A @ b                      # matrix-vector product (preferred)
+A.T                        # transpose
+np.linalg.inv(A)           # inverse (rarely needed directly)
+np.linalg.solve(A, b)      # solves Ax = b — prefer this over inv
+np.linalg.eig(A)           # eigenvalues / eigenvectors
+U, S, Vt = np.linalg.svd(A)</code></pre>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> Almost never compute an inverse to solve a linear system. Use <code>np.linalg.solve</code> — it's faster and numerically more stable.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>7. Performance mindset</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~30 min</span>
+            <ul class="list-disc pl-5 text-sm space-y-1 mt-2">
+              <li>Vectorize before optimizing further.</li>
+              <li>Avoid Python loops over arrays. If you must loop, loop over <i>chunks</i>, not elements.</li>
+              <li>Prefer <code>out=</code> arguments and in-place ops (<code>+=</code>) for large arrays.</li>
+              <li>Watch dtype upcasts (<code>int</code> + <code>float</code> → <code>float</code> copy).</li>
+              <li>Use <code>np.einsum</code> for complex tensor contractions; <code>numexpr</code> or Numba for the rare case vectorization is awkward.</li>
+            </ul>
+          </article>
+
+        </section>
+
+        <!-- Concept map -->
+        <section data-pane="map" hidden>
+          <div class="card mt-3">
+            <h3>NumPy concept map</h3>
+            <div class="concept-diagram mt-2">
+              <div class="concept-row"><span class="concept-node">ndarray</span><span class="concept-arrow">↘</span><span class="concept-node">shape</span><span class="concept-node">dtype</span><span class="concept-node">strides</span></div>
+              <div class="concept-row"><span class="concept-node">creation</span><span class="concept-arrow">→</span><span class="concept-node">array</span><span class="concept-node">zeros/ones</span><span class="concept-node">arange/linspace</span><span class="concept-node">random</span></div>
+              <div class="concept-row"><span class="concept-node">access</span><span class="concept-arrow">→</span><span class="concept-node">slicing (view)</span><span class="concept-node">boolean (copy)</span><span class="concept-node">fancy (copy)</span></div>
+              <div class="concept-row"><span class="concept-node">ops</span><span class="concept-arrow">→</span><span class="concept-node">elementwise</span><span class="concept-node">aggregations + axis</span><span class="concept-node">broadcasting</span></div>
+              <div class="concept-row"><span class="concept-node">linalg</span><span class="concept-arrow">→</span><span class="concept-node">@</span><span class="concept-node">solve</span><span class="concept-node">eig/svd</span></div>
+              <div class="concept-row"><span class="concept-node">interop</span><span class="concept-arrow">→</span><span class="concept-node">pandas</span><span class="concept-node">sklearn</span><span class="concept-node">matplotlib</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Practice -->
+        <section data-pane="practice" hidden>
+          <div class="card mt-3">
+            <h3>Drills (do all 12)</h3>
+            <ol class="list-decimal pl-5 text-sm mt-2 space-y-1">
+              <li>Create a (4, 5) array of integers 1..20 in row-major order.</li>
+              <li>Reverse every row of an array without a Python loop.</li>
+              <li>Replace all even values in an array with -1 using boolean indexing.</li>
+              <li>Compute the per-column mean and z-score of a (1000, 10) random matrix.</li>
+              <li>Given <code>a (3, 4)</code> and <code>b (4,)</code>, add <code>b</code> to each row of <code>a</code>. Then to each column.</li>
+              <li>Compute the pairwise Euclidean distances between rows of a (50, 3) array, vectorized.</li>
+              <li>Implement min-max scaling per column using broadcasting.</li>
+              <li>Solve <code>Ax = b</code> for a 100×100 well-conditioned system using <code>np.linalg.solve</code>.</li>
+              <li>Compute a moving average with window 5 using <code>np.convolve</code> (or strides).</li>
+              <li>Generate 100,000 samples from N(μ=2, σ=0.5) with a seeded <code>Generator</code>; plot a histogram (later, with Matplotlib).</li>
+              <li>Stack three (10,) arrays into a (10, 3) matrix, then a (3, 10) matrix.</li>
+              <li>Identify a bug: why does <code>arr[arr &gt; 0] = 0</code> work but <code>arr[arr &gt; 0][:] = 0</code> not?</li>
+            </ol>
+          </div>
+          <div class="card mt-3">
+            <h3>Mini-projects</h3>
+            <ul class="list-disc pl-5 text-sm space-y-1">
+              <li><b>Image as array.</b> Load a grayscale image with <code>imageio.imread</code>, invert it, then flip vertically — all with array ops.</li>
+              <li><b>Monte Carlo π.</b> Estimate π by sampling points in the unit square and counting how many fall inside the unit circle. No loops.</li>
+              <li><b>Normalize a feature matrix.</b> Z-score per column, mean-impute NaNs, then check that <code>X.mean(axis=0)</code> is ~0.</li>
+              <li><b>Mini linear regression.</b> Solve OLS via the normal equations: <code>β = (XᵀX)⁻¹ Xᵀy</code> — but use <code>np.linalg.lstsq</code>.</li>
+            </ul>
+          </div>
+          <details class="collapsible mt-3">
+            <summary>Interview classics</summary>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>What's the difference between a view and a copy?</li>
+              <li>Why is <code>np.dot</code> faster than a Python loop, in one sentence?</li>
+              <li>Two arrays of shapes (3, 1, 4) and (5, 4) — does broadcasting work? What's the result shape?</li>
+              <li>You profile a loop and find it spends 80% in <code>numpy.array()</code>. What's likely happening?</li>
+            </ul>
+          </details>
+        </section>
+
+        <!-- Guide -->
+        <section data-pane="guide" hidden>
+          <div class="grid-cards mt-3">
+            <div class="card"><span class="pill pill-pass">Pass</span>
+              <p class="text-sm mt-2">You can read NumPy in someone else's code. You know <code>shape</code>, <code>dtype</code>, basic slicing, and <code>mean/sum</code>.</p>
+              <p class="text-xs mt-2" style="color:var(--muted)">Time: ~3–5 days.</p>
+            </div>
+            <div class="card"><span class="pill pill-mid">Mid</span>
+              <p class="text-sm mt-2">You broadcast confidently, use <code>axis</code>, vectorize loops, seed RNGs correctly, and know basic linalg.</p>
+              <p class="text-xs mt-2" style="color:var(--muted)">Time: ~2 weeks.</p>
+            </div>
+            <div class="card"><span class="pill pill-deep">Deep</span>
+              <p class="text-sm mt-2">Views vs copies, strides, dtype tradeoffs, <code>einsum</code>, memory layout, and writing C-speed code without leaving Python. Can teach broadcasting on a whiteboard.</p>
+              <p class="text-xs mt-2" style="color:var(--muted)">Time: ~6–8 weeks of regular use.</p>
+            </div>
+          </div>
+        </section>
+
+        <div class="h-rule"></div>
+        <div class="card flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h3>Mark complete</h3>
+            <p class="text-sm" style="color:var(--muted)">Move on once you can vectorize a row-loop without thinking and explain broadcasting from memory.</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="px-3 py-1.5 rounded-lg text-white font-semibold" style="background:var(--accent)"
+                    onclick="PDA.toggleDone('numpy')">Toggle done ✓</button>
+            <a class="px-3 py-1.5 rounded-lg border" style="border-color:var(--border)" href="pandas.html">Next: pandas →</a>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "numpy", crumbs: [
+      {label:"Home", href:"../index.html"},
+      {label:"Libraries"},
+      {label:"NumPy"}]});
+
+    // Tabs
+    document.querySelectorAll(".tabbtn").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.tab;
+      document.querySelectorAll(".tabbtn").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-pane]").forEach(p => p.hidden = (p.dataset.pane !== k));
+    }));
+  </script>
+</body>
+</html>

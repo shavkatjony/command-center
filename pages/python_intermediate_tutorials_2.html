@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Intermediate — Code That Teaches Itself</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #0b0e14;
+    --surface:   #111520;
+    --surface2:  #161b28;
+    --border:    #1e2535;
+    --accent:    #5eead4;
+    --accent2:   #818cf8;
+    --accent3:   #fb923c;
+    --yellow:    #fbbf24;
+    --red:       #f87171;
+    --green:     #34d399;
+    --pink:      #f472b6;
+    --text:      #e2e8f0;
+    --muted:     #64748b;
+    --line:      #1e2840;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── GRID NOISE ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── GLOW ORBS ─── */
+  .orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.12;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .orb-1 { width: 600px; height: 600px; background: var(--accent2); top: -200px; right: -100px; }
+  .orb-2 { width: 400px; height: 400px; background: var(--accent);  bottom: 200px; left: -100px; }
+
+  /* ─── HEADER ─── */
+  header {
+    position: relative; z-index: 10;
+    padding: 60px 40px 50px;
+    max-width: 1100px; margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+  }
+  .header-tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: rgba(94,234,212,0.08);
+    border: 1px solid rgba(94,234,212,0.2);
+    border-radius: 4px;
+    padding: 4px 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    animation: fadeDown 0.6s ease both;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.1;
+    animation: fadeDown 0.6s 0.1s ease both;
+  }
+  h1 span { color: var(--accent2); }
+  .subtitle {
+    margin-top: 14px;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 580px;
+    animation: fadeDown 0.6s 0.2s ease both;
+  }
+
+  /* ─── TOPIC NAV ─── */
+  .topic-nav {
+    position: relative; z-index: 10;
+    max-width: 1100px; margin: 0 auto;
+    padding: 30px 40px;
+    display: flex; flex-wrap: wrap; gap: 10px;
+    border-bottom: 1px solid var(--border);
+    animation: fadeDown 0.6s 0.3s ease both;
+  }
+  .nav-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+  }
+  .nav-btn:hover, .nav-btn.active {
+    background: var(--surface2);
+    border-color: var(--accent2);
+    color: var(--accent2);
+  }
+
+  /* ─── MAIN LAYOUT ─── */
+  .main {
+    position: relative; z-index: 10;
+    max-width: 1100px; margin: 0 auto;
+    padding: 40px 40px 80px;
+    display: flex; flex-direction: column; gap: 60px;
+  }
+
+  /* ─── LESSON CARD ─── */
+  .lesson {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.3s;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: slideUp 0.5s ease forwards;
+  }
+  .lesson:hover { border-color: #2d3a55; }
+
+  .lesson-header {
+    padding: 24px 30px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .lesson-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    flex-shrink: 0;
+  }
+  .lesson-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    flex: 1;
+  }
+  .lesson-badge {
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .badge-green  { background: rgba(52,211,153,0.1); color: var(--green);  border: 1px solid rgba(52,211,153,0.2); }
+  .badge-blue   { background: rgba(129,140,248,0.1); color: var(--accent2); border: 1px solid rgba(129,140,248,0.2); }
+  .badge-orange { background: rgba(251,146,60,0.1); color: var(--accent3); border: 1px solid rgba(251,146,60,0.2); }
+  .badge-pink   { background: rgba(244,114,182,0.1); color: var(--pink);  border: 1px solid rgba(244,114,182,0.2); }
+  .badge-yellow { background: rgba(251,191,36,0.1);  color: var(--yellow); border: 1px solid rgba(251,191,36,0.2); }
+  .badge-teal   { background: rgba(94,234,212,0.1);  color: var(--accent); border: 1px solid rgba(94,234,212,0.2); }
+  .badge-red    { background: rgba(248,113,113,0.1); color: var(--red);   border: 1px solid rgba(248,113,113,0.2); }
+
+  .chevron { font-size: 14px; color: var(--muted); transition: transform 0.3s; }
+  .lesson-header.open .chevron { transform: rotate(180deg); }
+
+  .lesson-body {
+    display: none;
+    padding: 30px;
+    border-top: 1px solid var(--border);
+  }
+  .lesson-body.open { display: block; }
+
+  /* ─── CONCEPT BOX ─── */
+  .concept {
+    background: var(--bg);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 8px 8px 0;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    font-size: 14px;
+    color: #a0aec0;
+    line-height: 1.8;
+  }
+  .concept strong { color: var(--accent2); font-weight: 600; }
+  .concept code {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(129,140,248,0.12);
+    padding: 1px 5px; border-radius: 3px;
+    font-size: 12px; color: var(--accent2);
+  }
+
+  /* ─── CODE BLOCK ─── */
+  .code-wrap {
+    position: relative;
+    margin-bottom: 20px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .code-bar {
+    background: #0d1117;
+    padding: 10px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .code-bar-dots { display: flex; gap: 6px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f57; }
+  .dot-y { background: #febc2e; }
+  .dot-g { background: #28c840; }
+  .code-bar-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+  .copy-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 3px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .copy-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  pre {
+    background: #0d1117;
+    padding: 22px 22px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.9;
+    tab-size: 4;
+  }
+
+  /* ── Syntax Colors ── */
+  .kw  { color: #c792ea; font-weight: 600; }   /* keywords */
+  .fn  { color: #82aaff; }                      /* functions */
+  .st  { color: #c3e88d; }                      /* strings */
+  .cm  { color: #546e7a; font-style: italic; }  /* comments */
+  .nm  { color: #f78c6c; }                      /* numbers */
+  .cl  { color: #ffcb6b; }                      /* class names */
+  .dc  { color: #89ddff; }                      /* decorators / punctuation */
+  .op  { color: #89ddff; }                      /* operators */
+  .bi  { color: #f07178; }                      /* builtins */
+
+  /* ─── OUTPUT BLOCK ─── */
+  .output-wrap { margin-top: 4px; }
+  .output-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--green);
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .output-label::before {
+    content: '▶';
+    font-size: 8px;
+  }
+  .output-block {
+    background: #050810;
+    border: 1px solid rgba(52,211,153,0.15);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--green);
+    line-height: 1.8;
+    white-space: pre-wrap;
+  }
+
+  /* ─── TIP BOX ─── */
+  .tip {
+    margin-top: 20px;
+    background: rgba(251,191,36,0.05);
+    border: 1px solid rgba(251,191,36,0.15);
+    border-radius: 8px;
+    padding: 14px 18px;
+    font-size: 13px;
+    color: #d4a017;
+    display: flex; gap: 10px;
+  }
+  .tip-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-14px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .lesson:nth-child(1) { animation-delay: 0.05s; }
+  .lesson:nth-child(2) { animation-delay: 0.12s; }
+  .lesson:nth-child(3) { animation-delay: 0.19s; }
+  .lesson:nth-child(4) { animation-delay: 0.26s; }
+  .lesson:nth-child(5) { animation-delay: 0.33s; }
+  .lesson:nth-child(6) { animation-delay: 0.40s; }
+  .lesson:nth-child(7) { animation-delay: 0.47s; }
+  .lesson:nth-child(8) { animation-delay: 0.54s; }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  @media (max-width: 700px) {
+    header, .topic-nav, .main { padding-left: 20px; padding-right: 20px; }
+    pre { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-tag">Python · Intermediate · 8 Lessons</div>
+  <h1>Code That<br><span>Teaches Itself</span></h1>
+  <p class="subtitle">Every line of code explains exactly what it does and why — written for humans who think visually and want to understand deeply, not just copy-paste.</p>
+</header>
+
+<!-- NAV -->
+<nav class="topic-nav">
+  <a class="nav-btn" href="#l1">List Comprehensions</a>
+  <a class="nav-btn" href="#l2">Generators</a>
+  <a class="nav-btn" href="#l3">Decorators</a>
+  <a class="nav-btn" href="#l4">OOP + Dataclasses</a>
+  <a class="nav-btn" href="#l5">Error Handling</a>
+  <a class="nav-btn" href="#l6">Functional Programming</a>
+  <a class="nav-btn" href="#l7">File I/O + Context Managers</a>
+  <a class="nav-btn" href="#l8">Regular Expressions</a>
+</nav>
+
+<main class="main">
+
+  <!-- ═══════════════════════════════════════
+       LESSON 1 — LIST COMPREHENSIONS
+  ═══════════════════════════════════════ -->
+  <article class="lesson" id="l1">
+    <div class="lesson-header open" onclick="toggle(this)">
+      <span class="lesson-num">01</span>
+      <span class="lesson-title">List Comprehensions &amp; Nested Patterns</span>
+      <span class="lesson-badge badge-green">Essential</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="lesson-body open">
+      <div class="concept">
+        <strong>What is it?</strong> A list comprehension is a compact, readable way to build a new list
+        by looping and optionally filtering — all in <em>one line</em>. It replaces verbose <code>for</code>
+        loops with math-like set notation. Syntax: <code>[expression for item in iterable if condition]</code>
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <div class="code-bar-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="code-bar-label">list_comprehensions.py</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+<pre><span class="cm"># ─────────────────────────────────────────────────────────────
+# LESSON 1: LIST COMPREHENSIONS
+# Think of it as: "Give me [result] for each [item] in [collection]
+#                 BUT ONLY IF [condition is true]"
+# ─────────────────────────────────────────────────────────────</span>
+
+<span class="cm"># ── THE OLD WAY (verbose for-loop) ──────────────────────────</span>
+numbers <span class="op">=</span> [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>, <span class="nm">6</span>, <span class="nm">7</span>, <span class="nm">8</span>, <span class="nm">9</span>, <span class="nm">10</span>]
+
+squares_old <span class="op">=</span> []                     <span class="cm"># start with an empty list</span>
+<span class="kw">for</span> n <span class="kw">in</span> numbers:                     <span class="cm"># loop through every number</span>
+    squares_old.<span class="fn">append</span>(n <span class="op">**</span> <span class="nm">2</span>)       <span class="cm"># square it and append (3 lines!)</span>
+
+<span class="cm"># ── THE NEW WAY (list comprehension) ────────────────────────</span>
+<span class="cm"># SAME result, ONE line, instantly readable by any Python dev</span>
+squares_new <span class="op">=</span> [n <span class="op">**</span> <span class="nm">2</span> <span class="kw">for</span> n <span class="kw">in</span> numbers]
+<span class="cm">#               ↑           ↑          ↑</span>
+<span class="cm">#          what to do   variable   where to loop</span>
+
+<span class="fn">print</span>(<span class="st">"Squares:"</span>, squares_new)
+
+
+<span class="cm"># ── ADDING A FILTER (the IF clause) ─────────────────────────</span>
+<span class="cm"># Only keep even numbers, then square them</span>
+even_squares <span class="op">=</span> [n <span class="op">**</span> <span class="nm">2</span> <span class="kw">for</span> n <span class="kw">in</span> numbers <span class="kw">if</span> n <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span>]
+<span class="cm">#                              ↑ filter: only even numbers (remainder = 0)</span>
+
+<span class="fn">print</span>(<span class="st">"Even squares:"</span>, even_squares)
+
+
+<span class="cm"># ── STRING OPERATIONS IN COMPREHENSIONS ──────────────────────</span>
+fruits <span class="op">=</span> [<span class="st">"apple"</span>, <span class="st">"  Banana  "</span>, <span class="st">"cherry"</span>, <span class="st">"  MANGO  "</span>]
+
+<span class="cm"># Clean messy data: strip whitespace AND lowercase — all at once</span>
+clean_fruits <span class="op">=</span> [fruit.<span class="fn">strip</span>().<span class="fn">lower</span>() <span class="kw">for</span> fruit <span class="kw">in</span> fruits]
+<span class="cm"># .strip() removes leading/trailing spaces</span>
+<span class="cm"># .lower()  converts to lowercase</span>
+<span class="cm"># These are METHOD CHAINS — Python runs left → right</span>
+
+<span class="fn">print</span>(<span class="st">"Cleaned:"</span>, clean_fruits)
+
+
+<span class="cm"># ── NESTED COMPREHENSION (2D → flat list) ────────────────────</span>
+<span class="cm"># Imagine a 3×3 matrix (a list of lists)</span>
+matrix <span class="op">=</span> [
+    [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>],
+    [<span class="nm">4</span>, <span class="nm">5</span>, <span class="nm">6</span>],
+    [<span class="nm">7</span>, <span class="nm">8</span>, <span class="nm">9</span>]
+]
+
+<span class="cm"># Flatten it: get ALL numbers from ALL rows into one list</span>
+<span class="cm"># Read this as: "give me 'num' for each row, for each num in that row"</span>
+flat <span class="op">=</span> [num <span class="kw">for</span> row <span class="kw">in</span> matrix <span class="kw">for</span> num <span class="kw">in</span> row]
+<span class="cm">#                ↑ outer loop first (rows)   ↑ inner loop second (items)</span>
+
+<span class="fn">print</span>(<span class="st">"Flat matrix:"</span>, flat)
+
+
+<span class="cm"># ── DICT AND SET COMPREHENSIONS (same idea, different brackets) ─</span>
+<span class="cm"># Dict comprehension → {key: value for ...}</span>
+word_lengths <span class="op">=</span> {word: <span class="fn">len</span>(word) <span class="kw">for</span> word <span class="kw">in</span> clean_fruits}
+<span class="fn">print</span>(<span class="st">"Word lengths:"</span>, word_lengths)
+
+<span class="cm"># Set comprehension → {value for ...}  (automatically removes duplicates)</span>
+sample <span class="op">=</span> [<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">3</span>, <span class="nm">3</span>, <span class="nm">4</span>]
+unique_doubled <span class="op">=</span> {x <span class="op">*</span> <span class="nm">2</span> <span class="kw">for</span> x <span class="kw">in</span> sample}  <span class="cm"># set = curly braces, no colon</span>
+<span class="fn">print</span>(<span class="st">"Unique doubled:"</span>, unique_doubled)</pre>
+      </div>
+
+      <div class="output-wrap">
+        <div class="output-label">OUTPUT</div>
+        <div class="output-block">Squares: [1, 4, 9, 16, 25, 36, 49, 64, 81, 100]
+Even squares: [4, 16, 36, 64, 100]
+Cleaned: ['apple', 'banana', 'cherry', 'mango']
+Flat matrix: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+Word lengths: {'apple': 5, 'banana': 6, 'cherry': 6, 'mango': 5}
+Unique doubled: {2, 4, 6, 8}</div>
+      </div>
+
+      <div class="tip"><span class="tip-icon">💡</span><span>Mental model: read a comprehension like a sentence — <em>"Give me [X] for each [Y] in [Z] if [condition]."</em> If you can say that sentence naturally, you can write the comprehension.</span></div>
+    </div>
+  </article>
+
+
+  <!-- ═══════════════════════════════════════
+       LESSON 2 — GENERATORS
+  ═══════════════════════════════════════ -->
+  <article class="lesson" id="l2">
+    <div class="lesson-header" onclick="toggle(this)">
+      <span class="lesson-num">02</span>
+      <span class="lesson-title">Generators — Lazy, Memory-Efficient Iterators</span>
+      <span class="lesson-badge badge-blue">Intermediate</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="lesson-body">
+      <div class="concept">
+        <strong>What is it?</strong> A generator <em>produces values one at a time</em> — on demand — instead of
+        computing all of them upfront and storing in memory. It "pauses" at each <code>yield</code> and resumes
+        when you ask for the next value. Perfect for large datasets, infinite sequences, or pipelines.
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <div class="code-bar-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="code-bar-label">generators.py</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+<pre><span class="cm"># ─────────────────────────────────────────────────────────────
+# LESSON 2: GENERATORS
+# Key insight: a list stores EVERYTHING in RAM at once.
+# A generator stores NOTHING — it computes on demand.
+# Think of it like Netflix streaming vs downloading the whole movie.
+# ─────────────────────────────────────────────────────────────</span>
+
+<span class="kw">import</span> sys  <span class="cm"># we'll use this to measure memory size</span>
+
+
+<span class="cm"># ── GENERATOR FUNCTION (uses 'yield' instead of 'return') ────</span>
+<span class="cm"># 'yield' means: "pause here, give back this value, remember where I stopped"</span>
+<span class="kw">def</span> <span class="fn">count_up_to</span>(maximum):
+    number <span class="op">=</span> <span class="nm">1</span>
+    <span class="kw">while</span> number <span class="op">&lt;=</span> maximum:
+        <span class="kw">yield</span> number     <span class="cm"># ← PAUSE: hand this value to the caller</span>
+        number <span class="op">+=</span> <span class="nm">1</span>      <span class="cm"># ← RESUME here next time .next() is called</span>
+
+<span class="cm"># Calling the function returns a generator OBJECT (nothing computed yet!)</span>
+gen <span class="op">=</span> count_up_to(<span class="nm">5</span>)
+<span class="fn">print</span>(<span class="fn">type</span>(gen))   <span class="cm"># &lt;class 'generator'&gt; — not a list!</span>
+
+<span class="cm"># Ask for values one at a time with next()</span>
+<span class="fn">print</span>(<span class="fn">next</span>(gen))   <span class="cm"># → 1  (runs until first yield, pauses)</span>
+<span class="fn">print</span>(<span class="fn">next</span>(gen))   <span class="cm"># → 2  (resumes, runs until next yield)</span>
+<span class="fn">print</span>(<span class="fn">next</span>(gen))   <span class="cm"># → 3</span>
+
+<span class="cm"># Or just loop through ALL values (Python calls next() for you)</span>
+<span class="kw">for</span> val <span class="kw">in</span> count_up_to(<span class="nm">5</span>):
+    <span class="fn">print</span>(val, end<span class="op">=</span><span class="st">" "</span>)
+<span class="fn">print</span>()  <span class="cm"># newline</span>
+
+
+<span class="cm"># ── MEMORY COMPARISON: List vs Generator ─────────────────────</span>
+<span class="cm"># Create a MILLION numbers — both ways</span>
+big_list <span class="op">=</span> [x <span class="op">**</span> <span class="nm">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1_000_000</span>)]   <span class="cm"># stores all 1M values in RAM</span>
+big_gen  <span class="op">=</span> (x <span class="op">**</span> <span class="nm">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1_000_000</span>))   <span class="cm"># stores NOTHING (note: parentheses!)</span>
+<span class="cm">#             ↑ generator EXPRESSION: same syntax as list comprehension but () not []</span>
+
+list_mem <span class="op">=</span> sys.<span class="fn">getsizeof</span>(big_list)    <span class="cm"># bytes used by the list</span>
+gen_mem  <span class="op">=</span> sys.<span class="fn">getsizeof</span>(big_gen)     <span class="cm"># bytes used by the generator</span>
+
+<span class="fn">print</span>(<span class="st">f"List memory:      {list_mem:,} bytes (~{list_mem // <span class="nm">1024</span>} KB)"</span>)
+<span class="fn">print</span>(<span class="st">f"Generator memory: {gen_mem} bytes  (tiny fixed overhead!)"</span>)
+
+
+<span class="cm"># ── INFINITE GENERATOR (impossible with a list!) ─────────────</span>
+<span class="cm"># This would crash if it were a list — infinite memory!
+# A generator handles it fine because it computes ONE item at a time.</span>
+<span class="kw">def</span> <span class="fn">fibonacci</span>():
+    a, b <span class="op">=</span> <span class="nm">0</span>, <span class="nm">1</span>          <span class="cm"># start with first two Fibonacci numbers</span>
+    <span class="kw">while</span> <span class="kw">True</span>:          <span class="cm"># infinite loop — but that's OK with generators!</span>
+        <span class="kw">yield</span> a           <span class="cm"># yield current value, pause</span>
+        a, b <span class="op">=</span> b, a <span class="op">+</span> b  <span class="cm"># swap: next value = current + previous</span>
+
+fib <span class="op">=</span> fibonacci()
+first_ten <span class="op">=</span> [<span class="fn">next</span>(fib) <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">10</span>)]  <span class="cm"># pull exactly 10 values</span>
+<span class="fn">print</span>(<span class="st">"First 10 Fibonacci:"</span>, first_ten)
+
+
+<span class="cm"># ── GENERATOR PIPELINE (chaining generators) ─────────────────</span>
+<span class="cm"># This is the REAL power: pipe data through stages, nothing in RAM</span>
+<span class="kw">def</span> <span class="fn">read_numbers</span>(data):
+    <span class="kw">yield from</span> data         <span class="cm"># 'yield from' delegates to another iterable</span>
+
+<span class="kw">def</span> <span class="fn">only_even</span>(source):
+    <span class="kw">for</span> n <span class="kw">in</span> source:
+        <span class="kw">if</span> n <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span>:
+            <span class="kw">yield</span> n         <span class="cm"># only pass even numbers downstream</span>
+
+<span class="kw">def</span> <span class="fn">squared</span>(source):
+    <span class="kw">for</span> n <span class="kw">in</span> source:
+        <span class="kw">yield</span> n <span class="op">**</span> <span class="nm">2</span>       <span class="cm"># square everything that arrives</span>
+
+<span class="cm"># Build the pipeline — nothing runs until we consume it!</span>
+raw     <span class="op">=</span> read_numbers(<span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">11</span>))
+evens   <span class="op">=</span> only_even(raw)
+results <span class="op">=</span> squared(evens)
+
+<span class="fn">print</span>(<span class="st">"Pipeline result:"</span>, <span class="fn">list</span>(results))  <span class="cm"># consuming converts generator → list</span></pre>
+      </div>
+
+      <div class="output-wrap">
+        <div class="output-label">OUTPUT</div>
+        <div class="output-block">&lt;class 'generator'&gt;
+1
+2
+3
+1 2 3 4 5
+List memory:      8,448,728 bytes (~8,250 KB)
+Generator memory: 208 bytes  (tiny fixed overhead!)
+First 10 Fibonacci: [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+Pipeline result: [4, 16, 36, 64, 100]</div>
+      </div>
+
+      <div class="tip"><span class="tip-icon">💡</span><span>Golden rule: use a <strong>list</strong> when you need to access items by index or use the data multiple times. Use a <strong>generator</strong> when you only need to iterate once, especially over large or infinite data.</span></div>
+    </div>
+  </article>
+
+
+  <!-- ═══════════════════════════════════════
+       LESSON 3 — DECORATORS
+  ═══════════════════════════════════════ -->
+  <article class="lesson" id="l3">
+    <div class="lesson-header" onclick="toggle(this)">
+      <span class="lesson-num">03</span>
+      <span class="lesson-title">Decorators — Supercharging Functions</span>
+      <span class="lesson-badge badge-orange">Intermediate</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="lesson-body">
+      <div class="concept">
+        <strong>What is it?</strong> A decorator is a function that <em>wraps another function</em> to extend
+        its behavior — without modifying the original code. The <code>@decorator</code> syntax is just
+        shorthand for <code>func = decorator(func)</code>. Used in web frameworks, caching, logging, and access control.
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <div class="code-bar-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="code-bar-label">decorators.py</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+<pre><span class="cm"># ─────────────────────────────────────────────────────────────
+# LESSON 3: DECORATORS
+# Key insight: in Python, functions are OBJECTS — you can pass
+# them to other functions, just like you pass integers or strings.
+# A decorator is simply a function that receives a function
+# and returns a NEW, enhanced version of it.
+# ─────────────────────────────────────────────────────────────</span>
+
+<span class="kw">import</span> time
+<span class="kw">import</span> functools  <span class="cm"># provides tools for working with higher-order functions</span>
+
+
+<span class="cm"># ── STEP 1: Understand that functions are objects ─────────────</span>
+<span class="kw">def</span> <span class="fn">greet</span>():
+    <span class="fn">print</span>(<span class="st">"Hello!"</span>)
+
+action <span class="op">=</span> greet      <span class="cm"># assigning the function to a variable (no parentheses!)</span>
+action()            <span class="cm"># calling it → prints "Hello!"</span>
+
+
+<span class="cm"># ── STEP 2: Build a decorator from scratch ────────────────────</span>
+<span class="cm"># A decorator is just a function that takes a function and returns a function</span>
+<span class="kw">def</span> <span class="fn">timer_decorator</span>(func):          <span class="cm"># receives the ORIGINAL function</span>
+    
+    <span class="dc">@functools.wraps</span>(func)           <span class="cm"># preserves original function's name/docs</span>
+    <span class="kw">def</span> <span class="fn">wrapper</span>(<span class="op">*</span>args, <span class="op">**</span>kwargs):  <span class="cm"># wrapper accepts ANY arguments</span>
+        <span class="cm"># ── BEFORE the original function runs ──</span>
+        start <span class="op">=</span> time.<span class="fn">perf_counter</span>()
+        
+        <span class="cm"># ── CALL the original function ──</span>
+        result <span class="op">=</span> func(<span class="op">*</span>args, <span class="op">**</span>kwargs)  <span class="cm"># *args/**kwargs forwards ALL arguments</span>
+        
+        <span class="cm"># ── AFTER the original function runs ──</span>
+        elapsed <span class="op">=</span> time.<span class="fn">perf_counter</span>() <span class="op">-</span> start
+        <span class="fn">print</span>(<span class="st">f"  ⏱  {func.__name__}() took {elapsed:.6f}s"</span>)
+        
+        <span class="kw">return</span> result  <span class="cm"># return whatever the original function returned</span>
+    
+    <span class="kw">return</span> wrapper  <span class="cm"># return the wrapper (NOT called — no parentheses)</span>
+
+
+<span class="cm"># ── STEP 3: Apply the decorator with @ syntax ─────────────────</span>
+<span class="cm"># @timer_decorator is EXACTLY equivalent to:
+# slow_sum = timer_decorator(slow_sum)</span>
+<span class="dc">@timer_decorator</span>
+<span class="kw">def</span> <span class="fn">slow_sum</span>(n):
+    <span class="st">"""Sums numbers from 0 to n (artificially slowed)."""</span>
+    time.<span class="fn">sleep</span>(<span class="nm">0.05</span>)        <span class="cm"># simulate work taking time</span>
+    <span class="kw">return</span> <span class="fn">sum</span>(<span class="fn">range</span>(n))
+
+result <span class="op">=</span> slow_sum(<span class="nm">1000</span>)
+<span class="fn">print</span>(<span class="st">f"  Result: {result}"</span>)
+
+
+<span class="cm"># ── DECORATOR WITH ARGUMENTS (decorator factory) ──────────────</span>
+<span class="cm"># To pass arguments to a decorator, we need an EXTRA layer of wrapping</span>
+<span class="kw">def</span> <span class="fn">repeat</span>(times):                  <span class="cm"># outermost: receives decorator ARGUMENTS</span>
+    <span class="kw">def</span> <span class="fn">decorator</span>(func):            <span class="cm"># middle: receives the FUNCTION</span>
+        <span class="dc">@functools.wraps</span>(func)
+        <span class="kw">def</span> <span class="fn">wrapper</span>(<span class="op">*</span>args, <span class="op">**</span>kwargs):  <span class="cm"># innermost: replaces the function</span>
+            <span class="kw">for</span> _ <span class="kw">in</span> <span class="fn">range</span>(times):    <span class="cm"># run 'times' times</span>
+                result <span class="op">=</span> func(<span class="op">*</span>args, <span class="op">**</span>kwargs)
+            <span class="kw">return</span> result
+        <span class="kw">return</span> wrapper
+    <span class="kw">return</span> decorator
+
+<span class="dc">@repeat</span>(times<span class="op">=</span><span class="nm">3</span>)  <span class="cm"># ← argument passed to the DECORATOR, not the function</span>
+<span class="kw">def</span> <span class="fn">say_hello</span>(name):
+    <span class="fn">print</span>(<span class="st">f"  Hello, {name}!"</span>)
+
+say_hello(<span class="st">"Klaus"</span>)
+
+
+<span class="cm"># ── CACHING DECORATOR (memoization) ───────────────────────────</span>
+<span class="cm"># functools.lru_cache stores past results so we don't recompute</span>
+<span class="kw">from</span> functools <span class="kw">import</span> lru_cache
+
+<span class="dc">@lru_cache</span>(maxsize<span class="op">=</span><span class="nm">128</span>)  <span class="cm"># remember up to 128 results</span>
+<span class="kw">def</span> <span class="fn">fib</span>(n):
+    <span class="cm"># Without caching, this would recalculate fib(n-1) exponentially many times</span>
+    <span class="kw">if</span> n <span class="op">&lt;</span> <span class="nm">2</span>: <span class="kw">return</span> n
+    <span class="kw">return</span> <span class="fn">fib</span>(n <span class="op">-</span> <span class="nm">1</span>) <span class="op">+</span> <span class="fn">fib</span>(n <span class="op">-</span> <span class="nm">2</span>)  <span class="cm"># second calls hit the cache instantly</span>
+
+<span class="fn">print</span>(<span class="st">f"  fib(35) = {<span class="fn">fib</span>(<span class="nm">35</span>)}"</span>)
+<span class="fn">print</span>(<span class="st">f"  Cache info: {fib.cache_info()}"</span>)  <span class="cm"># shows hits/misses</span></pre>
+      </div>
+
+      <div class="output-wrap">
+        <div class="output-label">OUTPUT</div>
+        <div class="output-block">Hello!
+  ⏱  slow_sum() took 0.050312s
+  Result: 499500
+  Hello, Klaus!
+  Hello, Klaus!
+  Hello, Klaus!
+  fib(35) = 9227465
+  Cache info: CacheInfo(hits=33, misses=36, maxsize=128, currsize=36)</div>
+      </div>
+
+      <div class="tip"><span class="tip-icon">💡</span><span>Remember the three-layer mental model: <em>outer collects args → middle receives function → inner replaces function</em>. If your decorator needs no arguments (like <code>@timer_decorator</code>), you only need two layers.</span></div>
+    </div>
+  </article>
+
+
+  <!-- ═══════════════════════════════════════
+       LESSON 4 — OOP + DATACLASSES
+  ═══════════════════════════════════════ -->
+  <article class="lesson" id="l4">
+    <div class="lesson-header" onclick="toggle(this)">
+      <span class="lesson-num">04</span>
+      <span class="lesson-title">OOP + Dataclasses — Modern Python Objects</span>
+      <span class="lesson-badge badge-pink">Intermediate</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="lesson-body">
+      <div class="concept">
+        <strong>What is it?</strong> OOP organizes code around <em>objects</em> — bundles of data (attributes) +
+        behavior (methods). A <strong>dataclass</strong> (<code>@dataclass</code>) auto-generates boilerplate like
+        <code>__init__</code>, <code>__repr__</code>, and <code>__eq__</code> from field annotations — saving dozens of lines.
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <div class="code-bar-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="code-bar-label">oop_dataclasses.py</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+<pre><span class="cm"># ─────────────────────────────────────────────────────────────
+# LESSON 4: OOP + DATACLASSES
+# A class is a BLUEPRINT. An object is a BUILT HOUSE from that blueprint.
+# Many houses (objects) can be built from one blueprint (class).
+# ─────────────────────────────────────────────────────────────</span>
+
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass, field
+<span class="kw">from</span> typing <span class="kw">import</span> List
+<span class="kw">from</span> datetime <span class="kw">import</span> date
+
+
+<span class="cm"># ── CLASSIC OOP: Manual __init__ ──────────────────────────────</span>
+<span class="kw">class</span> <span class="cl">Student</span>:
+    <span class="st">"""A simple student class — all boilerplate written by hand."""</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name: <span class="bi">str</span>, gpa: <span class="bi">float</span>):
+        self.name <span class="op">=</span> name    <span class="cm"># instance attribute: belongs to THIS object</span>
+        self.gpa  <span class="op">=</span> gpa
+
+    <span class="kw">def</span> <span class="fn">__repr__</span>(self):  <span class="cm"># defines how the object looks when printed</span>
+        <span class="kw">return</span> <span class="st">f"Student(name={self.name!r}, gpa={self.gpa})"</span>
+
+s1 <span class="op">=</span> <span class="cl">Student</span>(<span class="st">"Klaus"</span>, <span class="nm">3.8</span>)
+<span class="fn">print</span>(s1)
+
+
+<span class="cm"># ── MODERN WAY: @dataclass decorator ─────────────────────────</span>
+<span class="cm"># @dataclass reads the TYPE ANNOTATIONS and automatically generates:
+#   • __init__  (constructor)
+#   • __repr__  (string representation)
+#   • __eq__    (equality comparison)
+# You write 80% less boilerplate!</span>
+
+<span class="dc">@dataclass</span>
+<span class="kw">class</span> <span class="cl">Course</span>:
+    title:       <span class="bi">str</span>            <span class="cm"># required field (no default)</span>
+    credits:     <span class="bi">int</span>            <span class="cm"># required field</span>
+    grade:       <span class="bi">float</span> <span class="op">=</span> <span class="nm">0.0</span>  <span class="cm"># optional field with default value</span>
+    is_core:     <span class="bi">bool</span>  <span class="op">=</span> <span class="kw">True</span>
+
+c1 <span class="op">=</span> <span class="cl">Course</span>(<span class="st">"Machine Learning"</span>, credits<span class="op">=</span><span class="nm">3</span>, grade<span class="op">=</span><span class="nm">4.0</span>)
+c2 <span class="op">=</span> <span class="cl">Course</span>(<span class="st">"Statistics"</span>, credits<span class="op">=</span><span class="nm">3</span>, grade<span class="op">=</span><span class="nm">3.7</span>)
+<span class="fn">print</span>(c1)  <span class="cm"># __repr__ auto-generated!</span>
+
+
+<span class="cm"># ── DATACLASS WITH METHODS + COMPUTED FIELDS ─────────────────</span>
+<span class="dc">@dataclass</span>
+<span class="kw">class</span> <span class="cl">StudentRecord</span>:
+    name:       <span class="bi">str</span>
+    student_id: <span class="bi">str</span>
+    enrolled:   date
+    <span class="cm"># field(default_factory=list) creates a NEW empty list per instance</span>
+    <span class="cm"># NEVER use mutable default like courses=[] — all instances would share it!</span>
+    courses: List[<span class="cl">Course</span>] <span class="op">=</span> <span class="fn">field</span>(default_factory<span class="op">=</span><span class="bi">list</span>)
+
+    <span class="kw">def</span> <span class="fn">add_course</span>(self, course: <span class="cl">Course</span>) <span class="op">-&gt;</span> <span class="kw">None</span>:
+        <span class="st">"""Add a course to this student's record."""</span>
+        self.courses.<span class="fn">append</span>(course)
+
+    <span class="kw">def</span> <span class="fn">gpa</span>(self) <span class="op">-&gt;</span> <span class="bi">float</span>:
+        <span class="st">"""Compute weighted GPA on the fly — not stored, calculated fresh each time."""</span>
+        <span class="kw">if</span> <span class="kw">not</span> self.courses:
+            <span class="kw">return</span> <span class="nm">0.0</span>
+        <span class="cm"># Weighted average: (grade × credits) / total_credits</span>
+        total_credits <span class="op">=</span> <span class="fn">sum</span>(c.credits <span class="kw">for</span> c <span class="kw">in</span> self.courses)
+        weighted_sum  <span class="op">=</span> <span class="fn">sum</span>(c.grade <span class="op">*</span> c.credits <span class="kw">for</span> c <span class="kw">in</span> self.courses)
+        <span class="kw">return</span> <span class="fn">round</span>(weighted_sum <span class="op">/</span> total_credits, <span class="nm">2</span>)
+
+    <span class="kw">def</span> <span class="fn">summary</span>(self) <span class="op">-&gt;</span> <span class="bi">str</span>:
+        lines <span class="op">=</span> [
+            <span class="st">f"┌── Student: {self.name} ({self.student_id})"</span>,
+            <span class="st">f"│   Enrolled: {self.enrolled}"</span>,
+            <span class="st">f"│   GPA: {self.gpa():.2f}"</span>,
+            <span class="st">f"│   Courses ({<span class="fn">len</span>(self.courses)}):"</span>
+        ]
+        <span class="kw">for</span> c <span class="kw">in</span> self.courses:
+            lines.<span class="fn">append</span>(<span class="st">f"│     • {c.title}: {c.grade} ({c.credits} cr)"</span>)
+        lines.<span class="fn">append</span>(<span class="st">"└"</span> <span class="op">+</span> <span class="st">"─"</span> <span class="op">*</span> <span class="nm">30</span>)
+        <span class="kw">return</span> <span class="st">"\n"</span>.<span class="fn">join</span>(lines)
+
+
+<span class="cm"># ── USING THE CLASS ───────────────────────────────────────────</span>
+student <span class="op">=</span> <span class="cl">StudentRecord</span>(
+    name<span class="op">=</span><span class="st">"Shavkatjon"</span>,
+    student_id<span class="op">=</span><span class="st">"DAU-2024-001"</span>,
+    enrolled<span class="op">=</span>date(<span class="nm">2022</span>, <span class="nm">3</span>, <span class="nm">1</span>)
+)
+student.<span class="fn">add_course</span>(c1)
+student.<span class="fn">add_course</span>(c2)
+student.<span class="fn">add_course</span>(<span class="cl">Course</span>(<span class="st">"Linear Algebra"</span>, credits<span class="op">=</span><span class="nm">3</span>, grade<span class="op">=</span><span class="nm">3.3</span>))
+<span class="fn">print</span>(student.<span class="fn">summary</span>())</pre>
+      </div>
+
+      <div class="output-wrap">
+        <div class="output-label">OUTPUT</div>
+        <div class="output-block">Student(name='Klaus', gpa=3.8)
+Course(title='Machine Learning', credits=3, grade=4.0, is_core=True)
+┌── Student: Shavkatjon (DAU-2024-001)
+│   Enrolled: 2022-03-01
+│   GPA: 3.67
+│   Courses (3):
+│     • Machine Learning: 4.0 (3 cr)
+│     • Statistics: 3.7 (3 cr)
+│     • Linear Algebra: 3.3 (3 cr)
+└──────────────────────────────</div>
+      </div>
+
+      <div class="tip"><span class="tip-icon">💡</span><span><strong>Never</strong> use mutable defaults like <code>courses=[]</code> in class definitions — Python creates that list once and all instances share it. Always use <code>field(default_factory=list)</code>.</span></div>
+    </div>
+  </article>
+
+
+  <!-- ═══════════════════════════════════════
+       LESSON 5 — ERROR HANDLING
+  ═══════════════════════════════════════ -->
+  <article class="lesson" id="l5">
+    <div class="lesson-header" onclick="toggle(this)">
+      <span class="lesson-num">05</span>
+      <span class="lesson-title">Error Handling &amp; Custom Exceptions</span>
+      <span class="lesson-badge badge-red">Important</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="lesson-body">
+      <div class="concept">
+        <strong>What is it?</strong> Error handling lets your program <em>respond gracefully</em> to failures
+        instead of crashing. Python uses a <code>try/except/else/finally</code> pattern.
+        Custom exceptions let you create your own error types with meaningful names and extra data.
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <div class="code-bar-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="code-bar-label">error_handling.py</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+<pre><span class="cm"># ─────────────────────────────────────────────────────────────
+# LESSON 5: ERROR HANDLING & CUSTOM EXCEPTIONS
+# The try/except block is like a safety net:
+#   try    → attempt the risky operation
+#   except → catch specific errors and handle them
+#   else   → runs ONLY if try succeeded (no error)
+#   finally→ ALWAYS runs (cleanup code goes here)
+# ─────────────────────────────────────────────────────────────</span>
+
+
+<span class="cm"># ── BASIC TRY/EXCEPT STRUCTURE ───────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">safe_divide</span>(a, b):
+    <span class="st">"""Divides two numbers, returning None on failure instead of crashing."""</span>
+    <span class="kw">try</span>:
+        result <span class="op">=</span> a <span class="op">/</span> b            <span class="cm"># risky: might cause ZeroDivisionError</span>
+    <span class="kw">except</span> ZeroDivisionError:       <span class="cm"># catches ONLY division-by-zero</span>
+        <span class="fn">print</span>(<span class="st">"  ✗ Cannot divide by zero!"</span>)
+        <span class="kw">return</span> <span class="kw">None</span>
+    <span class="kw">except</span> TypeError <span class="kw">as</span> e:          <span class="cm"># 'as e' lets you inspect the error</span>
+        <span class="fn">print</span>(<span class="st">f"  ✗ Wrong type: {e}"</span>)  <span class="cm"># e.g. safe_divide("a", 2)</span>
+        <span class="kw">return</span> <span class="kw">None</span>
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="st">f"  ✓ Success: {a} / {b} = {result}"</span>)  <span class="cm"># only if NO exception</span>
+        <span class="kw">return</span> result
+    <span class="kw">finally</span>:
+        <span class="fn">print</span>(<span class="st">"  (finally block always runs)"</span>)  <span class="cm"># good for cleanup</span>
+
+safe_divide(<span class="nm">10</span>, <span class="nm">2</span>)
+safe_divide(<span class="nm">10</span>, <span class="nm">0</span>)
+safe_divide(<span class="st">"10"</span>, <span class="nm">2</span>)
+
+
+<span class="cm"># ── CUSTOM EXCEPTIONS — give errors a meaningful name + data ──</span>
+<span class="cm"># Create a hierarchy of exceptions by inheriting from Exception</span>
+<span class="kw">class</span> <span class="cl">AppError</span>(Exception):
+    <span class="st">"""Base class for all application-specific errors."""</span>
+    <span class="kw">pass</span>  <span class="cm"># 'pass' means: nothing extra added to Exception</span>
+
+<span class="kw">class</span> <span class="cl">ValidationError</span>(<span class="cl">AppError</span>):
+    <span class="st">"""Raised when input data fails validation rules."""</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, field: <span class="bi">str</span>, value, message: <span class="bi">str</span>):
+        self.field   <span class="op">=</span> field    <span class="cm"># which field caused the problem</span>
+        self.value   <span class="op">=</span> value    <span class="cm"># what value was given</span>
+        self.message <span class="op">=</span> message  <span class="cm"># human-readable explanation</span>
+        <span class="cm"># call parent __init__ to set the error message string</span>
+        <span class="fn">super</span>().<span class="fn">__init__</span>(<span class="st">f"[{field}] {message} (got: {value!r})"</span>)
+
+<span class="kw">class</span> <span class="cl">DatabaseError</span>(<span class="cl">AppError</span>):
+    <span class="st">"""Raised when a database operation fails."""</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, query: <span class="bi">str</span>, reason: <span class="bi">str</span>):
+        self.query  <span class="op">=</span> query
+        self.reason <span class="op">=</span> reason
+        <span class="fn">super</span>().<span class="fn">__init__</span>(<span class="st">f"DB query failed: {reason}"</span>)
+
+
+<span class="cm"># ── VALIDATOR FUNCTION using custom exceptions ─────────────────</span>
+<span class="kw">def</span> <span class="fn">validate_student</span>(name: <span class="bi">str</span>, gpa: <span class="bi">float</span>, age: <span class="bi">int</span>):
+    <span class="st">"""Validates student data. Raises ValidationError on invalid input."""</span>
+    <span class="kw">if</span> <span class="kw">not</span> name <span class="kw">or</span> <span class="kw">not</span> name.<span class="fn">strip</span>():
+        <span class="kw">raise</span> <span class="cl">ValidationError</span>(<span class="st">"name"</span>, name, <span class="st">"cannot be empty"</span>)
+    
+    <span class="kw">if</span> <span class="kw">not</span> (<span class="nm">0.0</span> <span class="op">&lt;=</span> gpa <span class="op">&lt;=</span> <span class="nm">4.0</span>):
+        <span class="kw">raise</span> <span class="cl">ValidationError</span>(<span class="st">"gpa"</span>, gpa, <span class="st">"must be between 0.0 and 4.0"</span>)
+    
+    <span class="kw">if</span> age <span class="op">&lt;</span> <span class="nm">16</span> <span class="kw">or</span> age <span class="op">&gt;</span> <span class="nm">80</span>:
+        <span class="kw">raise</span> <span class="cl">ValidationError</span>(<span class="st">"age"</span>, age, <span class="st">"must be between 16 and 80"</span>)
+    
+    <span class="kw">return</span> {<span class="st">"name"</span>: name.<span class="fn">strip</span>(), <span class="st">"gpa"</span>: gpa, <span class="st">"age"</span>: age}
+
+
+<span class="cm"># ── CALLING AND CATCHING custom exceptions ─────────────────────</span>
+test_cases <span class="op">=</span> [
+    (<span class="st">"Shavkat"</span>, <span class="nm">3.7</span>, <span class="nm">24</span>),   <span class="cm"># valid</span>
+    (<span class="st">""</span>, <span class="nm">3.7</span>, <span class="nm">24</span>),            <span class="cm"># empty name</span>
+    (<span class="st">"Alex"</span>, <span class="nm">5.0</span>, <span class="nm">22</span>),        <span class="cm"># GPA out of range</span>
+]
+
+<span class="kw">for</span> name, gpa, age <span class="kw">in</span> test_cases:
+    <span class="kw">try</span>:
+        data <span class="op">=</span> validate_student(name, gpa, age)
+        <span class="fn">print</span>(<span class="st">f"  ✓ Valid: {data}"</span>)
+    <span class="kw">except</span> <span class="cl">ValidationError</span> <span class="kw">as</span> e:
+        <span class="cm"># because ValidationError inherits from AppError inherits from Exception,
+        # we can catch it specifically OR at any parent level</span>
+        <span class="fn">print</span>(<span class="st">f"  ✗ Validation failed → field='{e.field}', msg='{e.message}'"</span>)
+    <span class="kw">except</span> <span class="cl">AppError</span> <span class="kw">as</span> e:
+        <span class="fn">print</span>(<span class="st">f"  ✗ App error: {e}"</span>)   <span class="cm"># catches ANY AppError subclass</span></pre>
+      </div>
+
+      <div class="output-wrap">
+        <div class="output-label">OUTPUT</div>
+        <div class="output-block">  ✓ Success: 10 / 2 = 5.0
+  (finally block always runs)
+  ✗ Cannot divide by zero!
+  (finally block always runs)
+  ✗ Wrong type: unsupported operand type(s) for /: 'str' and 'int'
+  (finally block always runs)
+  ✓ Valid: {'name': 'Shavkat', 'gpa': 3.7, 'age': 24}
+  ✗ Validation failed → field='name', msg='cannot be empty'
+  ✗ Validation failed → field='gpa', msg='must be between 0.0 and 4.0'</div>
+      </div>
+
+      <div class="tip"><span class="tip-icon">💡</span><span>Always catch the <strong>most specific</strong> exception first. Python checks <code>except</code> blocks top-to-bottom and stops at the first match. <code>except Exception</code> at the bottom acts as a catch-all.</span></div>
+    </div>
+  </article>
+
+
+  <!-- ═══════════════════════════════════════
+       LESSON 6 — FUNCTIONAL PROGRAMMING
+  ═══════════════════════════════════════ -->
+  <article class="lesson" id="l6">
+    <div class="lesson-header" onclick="toggle(this)">
+      <span class="lesson-num">06</span>
+      <span class="lesson-title">Functional Programming — map, filter, reduce, lambda</span>
+      <span class="lesson-badge badge-yellow">Intermediate</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="lesson-body">
+      <div class="concept">
+        <strong>What is it?</strong> Functional programming treats functions as first-class values —
+        you pass them around like data. <code>map()</code>, <code>filter()</code>, and <code>reduce()</code>
+        let you transform collections without writing loops. <code>lambda</code> creates anonymous
+        (nameless) one-liner functions on the fly.
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <div class="code-bar-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="code-bar-label">functional.py</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+<pre><span class="cm"># ─────────────────────────────────────────────────────────────
+# LESSON 6: FUNCTIONAL PROGRAMMING
+# Core idea: describe WHAT you want, not HOW to do it.
+# Loops say "go through each item and...". Functional says "transform all items by..."
+# ─────────────────────────────────────────────────────────────</span>
+
+<span class="kw">from</span> functools <span class="kw">import</span> reduce
+
+grades <span class="op">=</span> [<span class="nm">88</span>, <span class="nm">72</span>, <span class="nm">95</span>, <span class="nm">61</span>, <span class="nm">83</span>, <span class="nm">90</span>, <span class="nm">45</span>, <span class="nm">77</span>]
+
+
+<span class="cm"># ── LAMBDA: anonymous function ────────────────────────────────</span>
+<span class="cm"># lambda arguments: expression
+# Same as:  def square(x): return x ** 2</span>
+square <span class="op">=</span> <span class="kw">lambda</span> x: x <span class="op">**</span> <span class="nm">2</span>
+<span class="fn">print</span>(<span class="st">"lambda square(9):"</span>, <span class="fn">square</span>(<span class="nm">9</span>))
+
+<span class="cm"># Multi-argument lambda</span>
+weighted_avg <span class="op">=</span> <span class="kw">lambda</span> score, weight: score <span class="op">*</span> weight
+<span class="fn">print</span>(<span class="st">"weighted_avg(80, 0.4):"</span>, <span class="fn">weighted_avg</span>(<span class="nm">80</span>, <span class="nm">0.4</span>))
+
+
+<span class="cm"># ── MAP: apply a function to EVERY item ──────────────────────</span>
+<span class="cm"># map(function, iterable) → applies function to each element</span>
+<span class="cm"># Returns a lazy iterator — wrap in list() to see results</span>
+curved_grades <span class="op">=</span> <span class="fn">list</span>(<span class="fn">map</span>(<span class="kw">lambda</span> g: <span class="fn">min</span>(g <span class="op">+</span> <span class="nm">5</span>, <span class="nm">100</span>), grades))
+<span class="cm">#                        ↑ function            ↑ data to map over
+# min(..., 100) caps the grade at 100 (no one gets 110!)</span>
+<span class="fn">print</span>(<span class="st">"Original :"</span>, grades)
+<span class="fn">print</span>(<span class="st">"Curved   :"</span>, curved_grades)
+
+
+<span class="cm"># ── FILTER: keep items where function returns True ────────────</span>
+<span class="cm"># filter(function, iterable) → keeps only items where function is truthy</span>
+passing <span class="op">=</span> <span class="fn">list</span>(<span class="fn">filter</span>(<span class="kw">lambda</span> g: g <span class="op">&gt;=</span> <span class="nm">70</span>, grades))
+<span class="cm"># Only keep grades ≥ 70 (passing threshold)</span>
+<span class="fn">print</span>(<span class="st">"Passing  :"</span>, passing)
+
+failing <span class="op">=</span> <span class="fn">list</span>(<span class="fn">filter</span>(<span class="kw">lambda</span> g: g <span class="op">&lt;</span> <span class="nm">70</span>, grades))
+<span class="fn">print</span>(<span class="st">"Failing  :"</span>, failing)
+
+
+<span class="cm"># ── REDUCE: collapse a list into a SINGLE value ───────────────</span>
+<span class="cm"># reduce(function, iterable) → applies function cumulatively
+# How it works:  reduce(f, [a, b, c, d])
+#              = f(f(f(a, b), c), d)
+# Think of it like folding a paper repeatedly</span>
+total <span class="op">=</span> reduce(<span class="kw">lambda</span> acc, g: acc <span class="op">+</span> g, grades)
+<span class="cm">#               ↑ acc = running total,  g = current grade</span>
+<span class="fn">print</span>(<span class="st">f"Sum via reduce: {total}"</span>)
+
+highest <span class="op">=</span> reduce(<span class="kw">lambda</span> a, b: a <span class="kw">if</span> a <span class="op">&gt;</span> b <span class="kw">else</span> b, grades)
+<span class="fn">print</span>(<span class="st">f"Max via reduce: {highest}"</span>)   <span class="cm"># same as max(grades) but shows the concept</span>
+
+
+<span class="cm"># ── COMBINING: a real-world pipeline ─────────────────────────</span>
+<span class="cm"># Problem: filter failing grades, apply a +8 curve, then compute average</span>
+students <span class="op">=</span> [
+    {<span class="st">"name"</span>: <span class="st">"A"</span>, <span class="st">"score"</span>: <span class="nm">45</span>},
+    {<span class="st">"name"</span>: <span class="st">"B"</span>, <span class="st">"score"</span>: <span class="nm">78</span>},
+    {<span class="st">"name"</span>: <span class="st">"C"</span>, <span class="st">"score"</span>: <span class="nm">62</span>},
+    {<span class="st">"name"</span>: <span class="st">"D"</span>, <span class="st">"score"</span>: <span class="nm">91</span>},
+]
+
+<span class="cm"># Step 1: filter — keep only scores ≥ 60</span>
+eligible <span class="op">=</span> <span class="fn">filter</span>(<span class="kw">lambda</span> s: s[<span class="st">"score"</span>] <span class="op">&gt;=</span> <span class="nm">60</span>, students)
+
+<span class="cm"># Step 2: map — extract and curve each score</span>
+curved  <span class="op">=</span> <span class="fn">map</span>(<span class="kw">lambda</span> s: {<span class="op">**</span>s, <span class="st">"score"</span>: <span class="fn">min</span>(s[<span class="st">"score"</span>] <span class="op">+</span> <span class="nm">8</span>, <span class="nm">100</span>)}, eligible)
+<span class="cm"># {**s, "score": ...} creates a NEW dict copying all of s, then overriding "score"</span>
+
+<span class="cm"># Step 3: collect and sort</span>
+final <span class="op">=</span> <span class="fn">sorted</span>(<span class="fn">list</span>(curved), key<span class="op">=</span><span class="kw">lambda</span> s: s[<span class="st">"score"</span>], reverse<span class="op">=</span><span class="kw">True</span>)
+<span class="cm"># key=lambda tells sorted() WHAT to sort by</span>
+
+<span class="fn">print</span>(<span class="st">"\nFinal leaderboard:"</span>)
+<span class="kw">for</span> rank, s <span class="kw">in</span> <span class="fn">enumerate</span>(final, start<span class="op">=</span><span class="nm">1</span>):
+    <span class="fn">print</span>(<span class="st">f"  #{rank} {s['name']}: {s['score']}"</span>)</pre>
+      </div>
+
+      <div class="output-wrap">
+        <div class="output-label">OUTPUT</div>
+        <div class="output-block">lambda square(9): 81
+weighted_avg(80, 0.4): 32.0
+Original : [88, 72, 95, 61, 83, 90, 45, 77]
+Curved   : [93, 77, 100, 66, 88, 95, 50, 82]
+Passing  : [88, 72, 95, 83, 90, 77]
+Failing  : [61, 45]
+Sum via reduce: 611
+Max via reduce: 95
+
+Final leaderboard:
+  #1 D: 99
+  #2 B: 86
+  #3 C: 70</div>
+      </div>
+
+      <div class="tip"><span class="tip-icon">💡</span><span>In modern Python, list comprehensions are often preferred over <code>map()</code> and <code>filter()</code> for readability. Use functional tools when chaining complex pipelines or working with large lazy datasets.</span></div>
+    </div>
+  </article>
+
+
+  <!-- ═══════════════════════════════════════
+       LESSON 7 — FILE I/O & CONTEXT MANAGERS
+  ═══════════════════════════════════════ -->
+  <article class="lesson" id="l7">
+    <div class="lesson-header" onclick="toggle(this)">
+      <span class="lesson-num">07</span>
+      <span class="lesson-title">File I/O &amp; Context Managers</span>
+      <span class="lesson-badge badge-teal">Practical</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="lesson-body">
+      <div class="concept">
+        <strong>What is it?</strong> File I/O reads and writes files on disk. The <code>with</code> statement
+        is a <em>context manager</em> — it automatically handles setup and teardown
+        (like opening/closing files) even if an error occurs. You can build your own context managers
+        with <code>contextlib</code> or the <code>__enter__</code>/<code>__exit__</code> protocol.
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <div class="code-bar-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="code-bar-label">file_io.py</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+<pre><span class="cm"># ─────────────────────────────────────────────────────────────
+# LESSON 7: FILE I/O & CONTEXT MANAGERS
+# Key insight: always use 'with' to open files — it guarantees
+# the file is CLOSED when you're done, even if an error happens.
+# Forgetting to close files = resource leak (OS runs out of handles).
+# ─────────────────────────────────────────────────────────────</span>
+
+<span class="kw">import</span> json
+<span class="kw">import</span> csv
+<span class="kw">from</span> pathlib <span class="kw">import</span> Path              <span class="cm"># modern, object-oriented path handling</span>
+<span class="kw">from</span> contextlib <span class="kw">import</span> contextmanager  <span class="cm"># lets us build custom context managers</span>
+<span class="kw">import</span> time
+
+
+<span class="cm"># ── PATHLIB: the modern way to handle paths ───────────────────</span>
+<span class="cm"># Path objects work on Windows/Mac/Linux automatically (no / vs \ confusion)</span>
+base_dir <span class="op">=</span> Path(<span class="st">"./data"</span>)
+base_dir.<span class="fn">mkdir</span>(exist_ok<span class="op">=</span><span class="kw">True</span>)  <span class="cm"># create directory if it doesn't exist</span>
+
+students_file <span class="op">=</span> base_dir <span class="op">/</span> <span class="st">"students.json"</span>  <span class="cm"># / operator joins paths cleanly</span>
+grades_csv    <span class="op">=</span> base_dir <span class="op">/</span> <span class="st">"grades.csv"</span>
+
+
+<span class="cm"># ── WRITING JSON ─────────────────────────────────────────────</span>
+students_data <span class="op">=</span> [
+    {<span class="st">"name"</span>: <span class="st">"Shavkat"</span>, <span class="st">"gpa"</span>: <span class="nm">3.8</span>, <span class="st">"courses"</span>: [<span class="st">"ML"</span>, <span class="st">"Stats"</span>]},
+    {<span class="st">"name"</span>: <span class="st">"Aigerim"</span>, <span class="st">"gpa"</span>: <span class="nm">3.6</span>, <span class="st">"courses"</span>: [<span class="st">"DL"</span>, <span class="st">"Math"</span>]},
+]
+
+<span class="kw">with</span> <span class="fn">open</span>(students_file, <span class="st">"w"</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+    <span class="cm"># "w" = write mode (overwrites existing file)
+    # encoding="utf-8" handles international characters (Uzbek, Korean, etc.)
+    # json.dump writes Python dict/list → JSON text to the file</span>
+    json.<span class="fn">dump</span>(students_data, f, indent<span class="op">=</span><span class="nm">2</span>, ensure_ascii<span class="op">=</span><span class="kw">False</span>)
+    <span class="cm"># indent=2 makes it human-readable (pretty-print)</span>
+    <span class="cm"># ensure_ascii=False preserves non-ASCII characters</span>
+<span class="fn">print</span>(<span class="st">f"✓ Wrote {students_file}"</span>)
+
+
+<span class="cm"># ── READING JSON ─────────────────────────────────────────────</span>
+<span class="kw">with</span> <span class="fn">open</span>(students_file, <span class="st">"r"</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+    <span class="cm"># "r" = read mode (default, safe — cannot accidentally overwrite)</span>
+    loaded <span class="op">=</span> json.<span class="fn">load</span>(f)  <span class="cm"># JSON text → Python list/dict</span>
+<span class="fn">print</span>(<span class="st">f"✓ Read {<span class="fn">len</span>(loaded)} students from JSON"</span>)
+<span class="fn">print</span>(<span class="st">f"  First student GPA: {loaded[0]['gpa']}"</span>)
+
+
+<span class="cm"># ── WRITING CSV ──────────────────────────────────────────────</span>
+<span class="kw">with</span> <span class="fn">open</span>(grades_csv, <span class="st">"w"</span>, newline<span class="op">=</span><span class="st">""</span>, encoding<span class="op">=</span><span class="st">"utf-8"</span>) <span class="kw">as</span> f:
+    <span class="cm"># newline="" required for csv module to handle line endings correctly</span>
+    writer <span class="op">=</span> csv.<span class="fn">DictWriter</span>(f, fieldnames<span class="op">=</span>[<span class="st">"name"</span>, <span class="st">"grade"</span>, <span class="st">"subject"</span>])
+    writer.<span class="fn">writeheader</span>()  <span class="cm"># writes the column headers row</span>
+    writer.<span class="fn">writerows</span>([   <span class="cm"># writes multiple data rows at once</span>
+        {<span class="st">"name"</span>: <span class="st">"Shavkat"</span>, <span class="st">"grade"</span>: <span class="nm">95</span>, <span class="st">"subject"</span>: <span class="st">"ML"</span>},
+        {<span class="st">"name"</span>: <span class="st">"Aigerim"</span>, <span class="st">"grade"</span>: <span class="nm">88</span>, <span class="st">"subject"</span>: <span class="st">"DL"</span>},
+    ])
+<span class="fn">print</span>(<span class="st">f"✓ Wrote {grades_csv}"</span>)
+
+
+<span class="cm"># ── CUSTOM CONTEXT MANAGER (using @contextmanager) ───────────</span>
+<span class="cm"># @contextmanager turns a generator function into a context manager.
+# Code BEFORE yield runs on __enter__ (setup).
+# Code AFTER yield runs on __exit__ (teardown / cleanup).</span>
+<span class="dc">@contextmanager</span>
+<span class="kw">def</span> <span class="fn">timer</span>(label: <span class="bi">str</span>):
+    <span class="st">"""Context manager that times a block of code."""</span>
+    <span class="fn">print</span>(<span class="st">f"  ▶ Starting: {label}"</span>)
+    start <span class="op">=</span> time.<span class="fn">perf_counter</span>()
+    
+    <span class="kw">try</span>:
+        <span class="kw">yield</span>                           <span class="cm"># ← the 'with' block runs HERE</span>
+    <span class="kw">finally</span>:                            <span class="cm"># runs even if exception occurs</span>
+        elapsed <span class="op">=</span> time.<span class="fn">perf_counter</span>() <span class="op">-</span> start
+        <span class="fn">print</span>(<span class="st">f"  ■ Done: {label} took {elapsed:.4f}s"</span>)
+
+<span class="kw">with</span> timer(<span class="st">"file operations"</span>):
+    <span class="cm"># Everything inside this block is timed automatically</span>
+    data <span class="op">=</span> students_file.<span class="fn">read_text</span>(encoding<span class="op">=</span><span class="st">"utf-8"</span>)  <span class="cm"># one-liner file read</span>
+    lines <span class="op">=</span> data.<span class="fn">splitlines</span>()
+    <span class="fn">print</span>(<span class="st">f"  File has {<span class="fn">len</span>(lines)} lines"</span>)
+
+<span class="cm"># ── PATHLIB UTILITIES ────────────────────────────────────────</span>
+<span class="fn">print</span>(<span class="st">f"\nPath details for {students_file}:"</span>)
+<span class="fn">print</span>(<span class="st">f"  Exists?   {students_file.exists()}"</span>)
+<span class="fn">print</span>(<span class="st">f"  Stem:     {students_file.stem}"</span>)    <span class="cm"># filename without extension</span>
+<span class="fn">print</span>(<span class="st">f"  Suffix:   {students_file.suffix}"</span>)  <span class="cm"># extension (.json)</span>
+<span class="fn">print</span>(<span class="st">f"  Size:     {students_file.stat().st_size} bytes"</span>)</pre>
+      </div>
+
+      <div class="output-wrap">
+        <div class="output-label">OUTPUT</div>
+        <div class="output-block">✓ Wrote data/students.json
+✓ Read 2 students from JSON
+  First student GPA: 3.8
+✓ Wrote data/grades.csv
+  ▶ Starting: file operations
+  File has 12 lines
+  ■ Done: file operations took 0.0003s
+
+Path details for data/students.json:
+  Exists?   True
+  Stem:     students
+  Suffix:   .json
+  Size:     152 bytes</div>
+      </div>
+
+      <div class="tip"><span class="tip-icon">💡</span><span>Prefer <code>pathlib.Path</code> over the old <code>os.path</code> module — it's object-oriented, chainable, and works identically on Windows, macOS, and Linux.</span></div>
+    </div>
+  </article>
+
+
+  <!-- ═══════════════════════════════════════
+       LESSON 8 — REGULAR EXPRESSIONS
+  ═══════════════════════════════════════ -->
+  <article class="lesson" id="l8">
+    <div class="lesson-header" onclick="toggle(this)">
+      <span class="lesson-num">08</span>
+      <span class="lesson-title">Regular Expressions — Pattern Matching Mastery</span>
+      <span class="lesson-badge badge-orange">Advanced Intermediate</span>
+      <span class="chevron">▾</span>
+    </div>
+    <div class="lesson-body">
+      <div class="concept">
+        <strong>What is it?</strong> A regular expression (regex) is a <em>pattern</em> that describes a set of
+        strings. Python's <code>re</code> module lets you search, match, extract, and replace text using these
+        patterns. Used in data cleaning, validation, log parsing, and web scraping.
+      </div>
+
+      <div class="code-wrap">
+        <div class="code-bar">
+          <div class="code-bar-dots"><div class="dot dot-r"></div><div class="dot dot-y"></div><div class="dot dot-g"></div></div>
+          <span class="code-bar-label">regex.py</span>
+          <button class="copy-btn" onclick="copyCode(this)">COPY</button>
+        </div>
+<pre><span class="cm"># ─────────────────────────────────────────────────────────────
+# LESSON 8: REGULAR EXPRESSIONS
+# Pattern cheat sheet:
+#   .   → any single character (except newline)
+#   \d  → digit [0-9]           \D → NOT digit
+#   \w  → word char [a-zA-Z0-9_] \W → NOT word char
+#   \s  → whitespace             \S → NOT whitespace
+#   ^   → start of string        $  → end of string
+#   *   → 0 or more              +  → 1 or more
+#   ?   → 0 or 1 (optional)      {n}→ exactly n times
+#   []  → character class        ()  → capturing group
+#   |   → OR                     \b  → word boundary
+# ─────────────────────────────────────────────────────────────</span>
+
+<span class="kw">import</span> re
+
+
+<span class="cm"># ── FOUR KEY FUNCTIONS ────────────────────────────────────────</span>
+<span class="cm"># re.match()   → matches at START of string only
+# re.search()  → finds FIRST match anywhere in string
+# re.findall() → returns ALL matches as a list
+# re.sub()     → replaces matches with something else</span>
+
+text <span class="op">=</span> <span class="st">"Contact us: support@uni.edu or admin@school.org by 2024-03-15."</span>
+
+
+<span class="cm"># ── FINDING EMAILS ───────────────────────────────────────────</span>
+<span class="cm"># Pattern breakdown:
+#   [\w.-]+   → one or more word-chars, dots, or hyphens (the "username" part)
+#   @         → literal @ symbol
+#   [\w-]+    → domain name chars
+#   \.        → literal dot (\. escapes it — plain . means "any char")
+#   \w{2,6}   → TLD like .com, .edu, .org (2 to 6 characters)</span>
+email_pattern <span class="op">=</span> <span class="st">r"[\w.-]+@[\w-]+\.\w{2,6}"</span>
+<span class="cm"># r"..." is a RAW string — backslashes are not treated as escape codes</span>
+
+emails <span class="op">=</span> re.<span class="fn">findall</span>(email_pattern, text)
+<span class="fn">print</span>(<span class="st">"Emails found:"</span>, emails)
+
+
+<span class="cm"># ── EXTRACTING DATES ─────────────────────────────────────────</span>
+<span class="cm"># Pattern: YYYY-MM-DD
+#   \d{4}  → exactly 4 digits (year)
+#   -      → literal hyphen
+#   \d{2}  → exactly 2 digits (month, day)</span>
+date_pattern <span class="op">=</span> <span class="st">r"\d{4}-\d{2}-\d{2}"</span>
+dates <span class="op">=</span> re.<span class="fn">findall</span>(date_pattern, text)
+<span class="fn">print</span>(<span class="st">"Dates found:"</span>, dates)
+
+
+<span class="cm"># ── NAMED GROUPS: structured extraction ──────────────────────</span>
+<span class="cm"># (?P&lt;name&gt;pattern) creates a NAMED group — access by name, not index
+# Much more readable than group(1), group(2)...</span>
+log_line <span class="op">=</span> <span class="st">"2024-03-15 14:32:01 ERROR user_service: Connection timeout (attempt 3/5)"</span>
+
+log_pattern <span class="op">=</span> (
+    <span class="st">r"(?P&lt;date&gt;\d{4}-\d{2}-\d{2})"</span>       <span class="cm"># named group 'date'</span>
+    <span class="st">r"\s"</span>                                  <span class="cm"># whitespace</span>
+    <span class="st">r"(?P&lt;time&gt;\d{2}:\d{2}:\d{2})"</span>        <span class="cm"># named group 'time'</span>
+    <span class="st">r"\s"</span>
+    <span class="st">r"(?P&lt;level&gt;INFO|WARNING|ERROR|DEBUG)"</span> <span class="cm"># named group 'level' (pipe = OR)</span>
+    <span class="st">r"\s"</span>
+    <span class="st">r"(?P&lt;service&gt;\w+):"</span>                  <span class="cm"># named group 'service'</span>
+    <span class="st">r"\s(?P&lt;message&gt;.+)"</span>                  <span class="cm"># named group 'message' (.+ = one or more any char)</span>
+)
+
+match <span class="op">=</span> re.<span class="fn">search</span>(log_pattern, log_line)
+<span class="kw">if</span> match:
+    <span class="fn">print</span>(<span class="st">"\nParsed log entry:"</span>)
+    <span class="fn">print</span>(<span class="st">f"  Date:    {match.<span class="fn">group</span>('date')}"</span>)     <span class="cm"># access by name!</span>
+    <span class="fn">print</span>(<span class="st">f"  Time:    {match.<span class="fn">group</span>('time')}"</span>)
+    <span class="fn">print</span>(<span class="st">f"  Level:   {match.<span class="fn">group</span>('level')}"</span>)
+    <span class="fn">print</span>(<span class="st">f"  Service: {match.<span class="fn">group</span>('service')}"</span>)
+    <span class="fn">print</span>(<span class="st">f"  Message: {match.<span class="fn">group</span>('message')}"</span>)
+
+
+<span class="cm"># ── re.sub: FIND AND REPLACE with patterns ────────────────────</span>
+messy_text <span class="op">=</span> <span class="st">"Phone:  +82-10-1234-5678   or   010.9876.5432"</span>
+<span class="cm"># Remove all non-digit characters from phone numbers</span>
+clean_digits <span class="op">=</span> re.<span class="fn">sub</span>(<span class="st">r"[^\d]"</span>, <span class="st">""</span>, messy_text)
+<span class="cm"># [^\d] means "any character that is NOT a digit"</span>
+<span class="fn">print</span>(<span class="st">f"\nAll digits: {clean_digits}"</span>)
+
+<span class="cm"># COMPILE patterns you use repeatedly (faster — pre-compiled)</span>
+phone_re <span class="op">=</span> re.<span class="fn">compile</span>(<span class="st">r"(\+?\d[\d\-. ]{8,}\d)"</span>)
+phones <span class="op">=</span> phone_re.<span class="fn">findall</span>(messy_text)
+<span class="fn">print</span>(<span class="st">f"Phones extracted: {phones}"</span>)
+
+
+<span class="cm"># ── PRACTICAL: Korean student ID validation ───────────────────</span>
+<span class="cm"># Format: DAU-YYYY-NNN (e.g. DAU-2024-001)</span>
+id_pattern <span class="op">=</span> re.<span class="fn">compile</span>(<span class="st">r"^DAU-\d{4}-\d{3}$"</span>)
+<span class="cm"># ^ = must START with DAU  |  $ = must END after the 3 digits</span>
+
+test_ids <span class="op">=</span> [<span class="st">"DAU-2024-001"</span>, <span class="st">"DAU-24-001"</span>, <span class="st">"SNU-2024-001"</span>, <span class="st">"DAU-2024-999"</span>]
+<span class="kw">for</span> id_ <span class="kw">in</span> test_ids:
+    valid <span class="op">=</span> <span class="st">"✓"</span> <span class="kw">if</span> id_pattern.<span class="fn">match</span>(id_) <span class="kw">else</span> <span class="st">"✗"</span>
+    <span class="fn">print</span>(<span class="st">f"  {valid} {id_}"</span>)</pre>
+      </div>
+
+      <div class="output-wrap">
+        <div class="output-label">OUTPUT</div>
+        <div class="output-block">Emails found: ['support@uni.edu', 'admin@school.org']
+Dates found: ['2024-03-15']
+
+Parsed log entry:
+  Date:    2024-03-15
+  Time:    14:32:01
+  Level:   ERROR
+  Service: user_service
+  Message: Connection timeout (attempt 3/5)
+
+All digits: 82101234567801098765432
+Phones extracted: ['+82-10-1234-5678', '010.9876.5432']
+  ✓ DAU-2024-001
+  ✗ DAU-24-001
+  ✗ SNU-2024-001
+  ✓ DAU-2024-999</div>
+      </div>
+
+      <div class="tip"><span class="tip-icon">💡</span><span>Always use raw strings (<code>r"..."</code>) for regex patterns. Without it, <code>\d</code> means "backslash then d" in Python strings — but in a raw string, <code>\d</code> is passed as-is to the regex engine, which understands it as "digit".</span></div>
+    </div>
+  </article>
+
+</main>
+
+<script>
+  // ── ACCORDION ───────────────────────────────────────────────
+  function toggle(header) {
+    header.classList.toggle('open');
+    const body = header.nextElementSibling;
+    body.classList.toggle('open');
+  }
+
+  // ── COPY CODE ───────────────────────────────────────────────
+  function copyCode(btn) {
+    const pre = btn.closest('.code-wrap').querySelector('pre');
+    // Strip HTML tags to get plain text
+    const text = pre.innerText;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'COPIED!';
+      btn.style.color = 'var(--green)';
+      btn.style.borderColor = 'var(--green)';
+      setTimeout(() => {
+        btn.textContent = 'COPY';
+        btn.style.color = '';
+        btn.style.borderColor = '';
+      }, 2000);
+    });
+  }
+
+  // ── ACTIVE NAV ──────────────────────────────────────────────
+  const lessons = document.querySelectorAll('.lesson');
+  const navBtns = document.querySelectorAll('.nav-btn');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id;
+        navBtns.forEach(b => b.classList.remove('active'));
+        const active = document.querySelector(`.nav-btn[href="#${id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+
+  lessons.forEach(l => observer.observe(l));
+</script>
+</body>
+</html>

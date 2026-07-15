@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Korean Study Guide</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* 1. CSS Variables for Theming (Light/Dark) */
+        :root {
+            --bg-color: #f9f9f9;
+            --text-color: #222222;
+            --card-bg: #ffffff;
+            --border-color: #eeeeee;
+            --primary-color: #0052cc;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            --korean-font: 'Noto Sans KR', sans-serif;
+            --english-font: 'Inter', sans-serif;
+        }
+
+        /* 2. Dark Mode Theme */
+        body.dark-mode {
+            --bg-color: #1a1a1a;
+            --text-color: #eeeeee;
+            --card-bg: #252525;
+            --border-color: #333333;
+        }
+
+        /* 3. Global Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            font-family: var(--english-font);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            scroll-behavior: smooth;
+        }
+
+        /* 4. Main Layout */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* 5. Header & Theme Toggle */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+            animation: fadeInDown 0.8s ease-out;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .logo span {
+            color: var(--primary-color);
+        }
+
+        #theme-toggle {
+            font-size: 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--text-color);
+            transition: transform 0.2s ease;
+        }
+
+        #theme-toggle:hover {
+            transform: scale(1.1) rotate(10deg);
+        }
+
+        /* 6. Quick Navigation */
+        .page-nav {
+            display: flex;
+            flex-wrap: wrap; /* Added for responsiveness */
+            gap: 0.5rem;
+            margin-bottom: 3rem;
+            animation: fadeIn 1s ease-out;
+        }
+
+        .page-nav a {
+            font-family: var(--english-font);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            background-color: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            transition: all 0.2s ease;
+        }
+
+        .page-nav a:hover {
+            background-color: var(--primary-color);
+            color: #ffffff;
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* 7. Content Styling */
+        section {
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 2rem;
+        }
+        
+        /* Make all sections fade in */
+        section {
+            animation: fadeInUp 0.5s ease-out forwards;
+            opacity: 0;
+        }
+        /* Stagger section animations */
+        #verbs { animation-delay: 0.1s; }
+        #adjectives { animation-delay: 0.2s; }
+        #topik { animation-delay: 0.3s; }
+        
+
+        h1, h2, h3, h4 {
+            font-family: var(--english-font);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        h1 { font-size: 2.5rem; }
+        h2 { font-size: 2rem; margin-top: 2rem; padding-bottom: 0.5rem; color: var(--primary-color); }
+        h3 { font-size: 1.5rem; margin-top: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;}
+        h4 { font-size: 1.1rem; margin-top: 1.5rem; font-weight: 600; }
+
+        p, li {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Base animation for elements */
+        p, li, .info-box, .rule-box, .callout-box, .strategy-card, .accordion-item {
+             animation: fadeInUp 0.5s ease-out forwards;
+             opacity: 0;
+        }
+
+        /* 8. Accordion for Verbs */
+        .accordion-item {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .accordion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+        
+        .accordion-header:hover {
+            background-color: rgba(0, 0, 0, 0.02);
+        }
+
+        .accordion-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-family: var(--korean-font);
+            font-weight: 500;
+            border: none; /* Override h3 default */
+            padding: 0;
+        }
+
+        .accordion-header .toggle-icon {
+            font-size: 1.5rem;
+            font-weight: 300;
+            transition: transform 0.3s ease;
+        }
+
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease-out;
+            padding: 0 1.5rem;
+        }
+
+        .accordion-item.active .accordion-content {
+            max-height: 600px; /* Increased height */
+            padding: 0 1.5rem 1.5rem 1.5rem;
+        }
+
+        .accordion-item.active .toggle-icon {
+            transform: rotate(45deg);
+        }
+
+        /* 9. Text & Example Styling */
+        .korean {
+            font-family: var(--korean-font);
+            font-weight: 500;
+            font-size: 1.1rem;
+            color: var(--primary-color);
+        }
+
+        .example {
+            margin: 0.5rem 0 0.5rem 1rem;
+            padding: 0.5rem 0.75rem;
+            border-left: 3px solid var(--primary-color);
+            background-color: var(--bg-color);
+            border-radius: 0 4px 4px 0;
+        }
+
+        .example .translation {
+            display: block;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-top: 0.25rem;
+        }
+
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        
+        li {
+            margin-bottom: 0.75rem;
+        }
+
+        /* 10. Rule & Info Boxes */
+        .info-box, .rule-box, .callout-box, .strategy-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+        
+        .rule-box h4, .strategy-card h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            margin-top: 0;
+        }
+
+        /* 11. TOPIK Strategy Section */
+        .callout-box {
+            background-color: var(--card-bg);
+            border-color: #f0ad4e; /* Golden rule color */
+            font-weight: 500;
+            font-size: 1.1rem;
+        }
+
+        .strategy-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .strategy-card {
+            border-color: var(--primary-color);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .strategy-card strong {
+            font-weight: 600;
+        }
+        
+        .strategy-card .smart-trick {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px dashed var(--border-color);
+        }
+        
+        .smart-trick strong {
+            color: var(--primary-color);
+        }
+        
+        .code-list li {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: var(--bg-color);
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+        }
+
+        /* 12. Chat Bot */
+        #chat-toggle {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            font-size: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 82, 204, 0.4);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        #chat-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        #chat-bot {
+            position: fixed;
+            bottom: 6rem;
+            right: 2rem;
+            width: 320px;
+            height: 400px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 999;
+            transform-origin: bottom right;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        #chat-bot.hidden {
+            transform: scale(0);
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            background-color: var(--bg-color);
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex; /* FIXED: Added */
+            flex-direction: column; /* FIXED: Added */
+        }
+
+        .chat-message {
+            margin-bottom: 0.75rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 10px;
+            max-width: 80%;
+            line-height: 1.4;
+        }
+
+        .chat-message.bot {
+            background-color: var(--border-color);
+            color: var(--text-color);
+            align-self: flex-start; /* FIXED: This now works */
+        }
+
+        .chat-message.user {
+            background-color: var(--primary-color);
+            color: white;
+            align-self: flex-end; /* FIXED: This now works */
+        }
+
+        .chat-input {
+            display: flex;
+            border-top: 1px solid var(--border-color);
+        }
+
+        #chat-input-field {
+            flex-grow: 1;
+            border: none;
+            padding: 1rem;
+            font-family: var(--english-font);
+            font-size: 0.9rem;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+        }
+
+        #chat-input-field:focus {
+            outline: none;
+        }
+
+        /* 13. Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <header class="container">
+        <div class="logo">Korean<span>Guide</span></div>
+        <button id="theme-toggle" title="Toggle theme">☀️</button>
+    </header>
+
+    <main class="container">
+        
+        <h1 style="animation-delay: 0s;">Korean Language Guide</h1>
+
+        <nav class="page-nav">
+            <a href="#verbs">Verbs</a>
+            <a href="#adjectives">Adjectives</a>
+            <a href="#topik">TOPIK 1 Strategy</a>
+        </nav>
+        
+        <section id="verbs">
+            <h2>Part 1: 8 Common Verbs</h2>
+            <p style="animation-delay: 0.2s;">In Korean, a verb is almost always the last part of the sentence. The structure is Stem + Ending. The stem carries the meaning (e.g., "eat"), and the ending carries the grammar (e.g., "past tense," "polite," "future tense").</p>
+            
+            <div class="accordion-container">
+                <div class="accordion-item" style="animation-delay: 0.3s;">
+                    <div class="accordion-header">
+                        <h3>1. 하다 (ha-da) - to do</h3>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <strong>Stem:</strong> 하 (ha)
+                        <ul>
+                            <li><strong>Present:</strong> <span class="korean">해요 (hae-yo)</span> - I do
+                                <div class="example">
+                                    <span class="korean">숙제를 해요.</span>
+                                    <span class="translation">(I do homework.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Past:</strong> <span class="korean">했어요 (hae-sseo-yo)</span> - I did
+                                <div class="example">
+                                    <span class="korean">어제 운동을 했어요.</span>
+                                    <span class="translation">(I exercised yesterday.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Future:</strong> <span class="korean">할 거예요 (hal geo-ye-yo)</span> - I will do
+                                <div class="example">
+                                    <span class="korean">내일 요리를 할 거예요.</span>
+                                    <span class="translation">(I will cook tomorrow.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Progressive:</strong> <span class="korean">하고 있어요 (ha-go i-sseo-yo)</span> - I am doing
+                                <div class="example">
+                                    <span class="korean">지금 뭐 하고 있어요?</span>
+                                    <span class="translation">(What are you doing now?)</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item" style="animation-delay: 0.4s;">
+                    <div class="accordion-header">
+                        <h3>2. 가다 (ga-da) - to go</h3>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <strong>Stem:</strong> 가 (ga)
+                        <ul>
+                            <li><strong>Present:</strong> <span class="korean">가요 (ga-yo)</span> - I go
+                                <div class="example">
+                                    <span class="korean">학교에 가요.</span>
+                                    <span class="translation">(I go to school.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Past:</strong> <span class="korean">갔어요 (ga-sseo-yo)</span> - I went
+                                <div class="example">
+                                    <span class="korean">부산에 갔어요.</span>
+                                    <span class="translation">(I went to Busan.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Future:</strong> <span class="korean">갈 거예요 (gal geo-ye-yo)</span> - I will go
+                                <div class="example">
+                                    <span class="korean">공원에 갈 거예요.</span>
+                                    <span class="translation">(I will go to the park.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Progressive:</strong> <span class="korean">가고 있어요 (ga-go i-sseo-yo)</span> - I am going
+                                <div class="example">
+                                    <span class="korean">집에 가고 있어요.</span>
+                                    <span class="translation">(I am on my way home.)</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item" style="animation-delay: 0.5s;">
+                    <div class="accordion-header">
+                        <h3>3. 오다 (o-da) - to come</h3>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <strong>Stem:</strong> 오 (o)
+                        <ul>
+                            <li><strong>Present:</strong> <span class="korean">와요 (wa-yo)</span> - I come
+                                <div class="example">
+                                    <span class="korean">친구가 우리 집에 와요.</span>
+                                    <span class="translation">(My friend is coming to my house.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Past:</strong> <span class="korean">왔어요 (wa-sseo-yo)</span> - I came
+                                <div class="example">
+                                    <span class="korean">고향에서 친구가 왔어요.</span>
+                                    <span class="translation">(A friend came from my hometown.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Future:</strong> <span class="korean">올 거예요 (ol geo-ye-yo)</span> - I will come
+                                <div class="example">
+                                    <span class="korean">내일 비가 올 거예요.</span>
+                                    <span class="translation">(It will rain tomorrow.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Progressive:</strong> <span class="korean">오고 있어요 (o-go i-sseo-yo)</span> - I am coming
+                                <div class="example">
+                                    <span class="korean">버스가 오고 있어요.</span>
+                                    <span class="translation">(The bus is coming.)</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item" style="animation-delay: 0.6s;">
+                    <div class="accordion-header">
+                        <h3>4. 먹다 (meok-da) - to eat</h3>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <strong>Stem:</strong> 먹 (meok)
+                        <ul>
+                            <li><strong>Present:</strong> <span class="korean">먹어요 (meo-geo-yo)</span> - I eat
+                                <div class="example">
+                                    <span class="korean">아침을 먹어요.</span>
+                                    <span class="translation">(I eat breakfast.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Past:</strong> <span class="korean">먹었어요 (meo-geo-sseo-yo)</span> - I ate
+                                <div class="example">
+                                    <span class="korean">김치찌개를 먹었어요.</span>
+                                    <span class="translation">(I ate Kimchi-jjigae.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Future:</strong> <span class="korean">먹을 거예요 (meo-geul geo-ye-yo)</span> - I will eat
+                                <div class="example">
+                                    <span class="korean">저녁에 피자를 먹을 거예요.</span>
+                                    <span class="translation">(I will eat pizza in the evening.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Progressive:</strong> <span class="korean">먹고 있어요 (meok-go i-sseo-yo)</span> - I am eating
+                                <div class="example">
+                                    <span class="korean">지금 밥을 먹고 있어요.</span>
+                                    <span class="translation">(I am eating right now.)</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item" style="animation-delay: 0.7s;">
+                    <div class="accordion-header">
+                        <h3>5. 보다 (bo-da) - to see / to watch</h3>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <strong>Stem:</strong> 보 (bo)
+                        <ul>
+                            <li><strong>Present:</strong> <span class="korean">봐요 (bwa-yo)</span> - I see
+                                <div class="example">
+                                    <span class="korean">텔레비전을 봐요.</span>
+                                    <span class="translation">(I watch TV.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Past:</strong> <span class="korean">봤어요 (bwa-sseo-yo)</span> - I saw
+                                <div class="example">
+                                    <span class="korean">어제 영화를 봤어요.</span>
+                                    <span class="translation">(I watched a movie yesterday.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Future:</strong> <span class="korean">볼 거예요 (bol geo-ye-yo)</span> - I will see
+                                <div class="example">
+                                    <span class="korean">주말에 드라마를 볼 거예요.</span>
+                                    <span class="translation">(I will watch a drama on the weekend.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Progressive:</strong> <span class="korean">보고 있어요 (bo-go i-sseo-yo)</span> - I am watching
+                                <div class="example">
+                                    <span class="korean">유튜브를 보고 있어요.</span>
+                                    <span class="translation">(I am watching YouTube.)</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item" style="animation-delay: 0.8s;">
+                    <div class="accordion-header">
+                        <h3>6. 있다 (it-da) - to exist / have</h3>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <strong>Stem:</strong> 있 (iss)
+                        <ul>
+                            <li><strong>Present:</strong> <span class="korean">있어요 (i-sseo-yo)</span> - (It) exists / (I) have
+                                <div class="example">
+                                    <span class="korean">질문 있어요.</span>
+                                    <span class="translation">(I have a question.)</span>
+                                </div>
+                                <div class="example">
+                                    <span class="korean">저는 집에 있어요.</span>
+                                    <span class="translation">(I am at home.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Past:</strong> <span class="korean">있었어요 (i-sseo-sseo-yo)</span> - (It) existed / (I) had
+                                <div class="example">
+                                    <span class="korean">가방 안에 책이 있었어요.</span>
+                                    <span class="translation">(There was a book in the bag.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Future:</strong> <span class="korean">있을 거예요 (i-sseul geo-ye-yo)</span> - (It) will exist / (I) will be at
+                                <div class="example">
+                                    <span class="korean">내일 5시에 사무실에 있을 거예요.</span>
+                                    <span class="translation">(I will be at the office at 5 tomorrow.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Progressive:</strong> (Not typically used in this form)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item" style="animation-delay: 0.9s;">
+                    <div class="accordion-header">
+                        <h3>7. 알다 (al-da) - to know</h3>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <strong>Stem:</strong> 알 (al)
+                        <ul>
+                            <li><strong>Present:</strong> <span class="korean">알아요 (a-ra-yo)</span> - I know
+                                <div class="example">
+                                    <span class="korean">저 그 사람 알아요.</span>
+                                    <span class="translation">(I know that person.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Past:</strong> <span class="korean">알았어요 (a-ra-sseo-yo)</span> - I knew / I understood
+                                <div class="example">
+                                    <span class="korean">네, 알았어요.</span>
+                                    <span class="translation">(Yes, I understood / "Okay".)</span>
+                                </div>
+                            </li>
+                            <li><strong>Future:</strong> <span class="korean">알 거예요 (al geo-ye-yo)</span> - (You) will know
+                                <div class="example">
+                                    <span class="korean">들어보면 알 거예요.</span>
+                                    <span class="translation">(If you listen, you will know.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Progressive:</strong> <span class="korean">알고 있어요 (al-go i-sseo-yo)</span> - I know (and continue to know)
+                                <div class="example">
+                                    <span class="korean">저도 그 사실을 알고 있어요.</span>
+                                    <span class="translation">(I know that fact, too.)</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item" style="animation-delay: 1.0s;">
+                    <div class="accordion-header">
+                        <h3>8. 자다 (ja-da) - to sleep</h3>
+                        <span class="toggle-icon">+</span>
+                    </div>
+                    <div class="accordion-content">
+                        <strong>Stem:</strong> 자 (ja)
+                        <ul>
+                            <li><strong>Present:</strong> <span class="korean">자요 (ja-yo)</span> - I sleep
+                                <div class="example">
+                                    <span class="korean">보통 12시에 자요.</span>
+                                    <span class="translation">(I usually sleep at 12.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Past:</strong> <span class="korean">잤어요 (ja-sseo-yo)</span> - I slept
+                                <div class="example">
+                                    <span class="korean">어제 8시간 잤어요.</span>
+                                    <span class="translation">(I slept for 8 hours yesterday.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Future:</strong> <span class="korean">잘 거예요 (jal geo-ye-yo)</span> - I will sleep
+                                <div class="example">
+                                    <span class="korean">오늘 일찍 잘 거예요.</span>
+                                    <span class="translation">(I will sleep early today.)</span>
+                                </div>
+                            </li>
+                            <li><strong>Progressive:</strong> <span class="korean">자고 있어요 (ja-go i-sseo-yo)</span> - I am sleeping
+                                <div class="example">
+                                    <span class="korean">아기가 지금 자고 있어요.</span>
+                                    <span class="translation">(The baby is sleeping right now.)</span>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div> <div class="info-box" style="animation-delay: 1.1s;">
+                <strong>A Note on "Bring":</strong> "Bring" is a compound verb.
+                <ul>
+                    <li><span class="korean">가져오다 (ga-jeo-o-da)</span> - to bring (something here)</li>
+                    <li><span class="korean">가져가다 (ga-jeo-ga-da)</span> - to take (something there)</li>
+                </ul>
+                <div class="example" style="margin-left: 0;">
+                    <span class="korean">우산을 가져왔어요.</span>
+                    <span class="translation">(I brought an umbrella.)</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="adjectives">
+            <h2>Part 2: Adjectives (Descriptive Verbs)</h2>
+            <p style="animation-delay: 0.3s;">This is a critical concept: In Korean, adjectives (like "pretty," "big," "good") function like verbs. They are called Descriptive Verbs. This means they conjugate just like the verbs above to show tense. They have two main jobs or "perspectives."</p>
+
+            <h3 style="animation-delay: 0.4s;">Function 1: Ending a Sentence (Predicate)</h3>
+            <p style="animation-delay: 0.5s;">This is when you are saying "It is pretty" or "It was big." The adjective is the main verb of the sentence.</p>
+            
+            <div class="info-box" style="animation-delay: 0.6s;">
+                <strong>Example: <span class="korean">좋다 (jo-ta)</span> - to be good</strong>
+                <ul>
+                    <li><strong>Present:</strong> <span class="korean">좋아요 (jo-a-yo)</span> - (It) is good.
+                        <div class="example"><span class="korean">날씨가 좋아요.</span> <span class="translation">(The weather is good.)</span></div>
+                    </li>
+                    <li><strong>Past:</strong> <span class="korean">좋았어요 (jo-a-sseo-yo)</span> - (It) was good.
+                        <div class="example"><span class="korean">영화가 좋았어요.</span> <span class="translation">(The movie was good.)</span></div>
+                    </li>
+                    <li><strong>Future:</strong> <span class="korean">좋을 거예요 (jo-eul geo-ye-yo)</span> - (It) will be good.
+                        <div class="example"><span class="korean">시험 결과가 좋을 거예요.</span> <span class="translation">(The test results will be good.)</span></div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="info-box" style="animation-delay: 0.7s;">
+                <strong>Example: <span class="korean">바쁘다 (ba-ppeu-da)</span> - to be busy</strong>
+                <ul>
+                    <li><strong>Present:</strong> <span class="korean">바빠요 (ba-ppa-yo)</span> - (I am) busy.
+                        <div class="example"><span class="korean">저는 요즘 바빠요.</span> <span class="translation">(I am busy these days.)</span></div>
+                    </li>
+                    <li><strong>Past:</strong> <span class="korean">바빴어요 (ba-ppa-sseo-yo)</span> - (I was) busy.
+                        <div class="example"><span class="korean">어제는 정말 바빴어요.</span> <span class="translation">(I was really busy yesterday.)</span></div>
+                    </li>
+                    <li><strong>Future:</strong> <span class="korean">바쁠 거예요 (ba-ppeul geo-ye-yo)</span> - (I will be) busy.
+                        <div class="example"><span class="korean">내일은 바쁠 거예요.</span> <span class="translation">(I will be busy tomorrow.)</span></div>
+                    </li>
+                </ul>
+            </div>
+
+            <h3 style="animation-delay: 0.8s;">Function 2: Describing a Noun (Modifier)</h3>
+            <p style="animation-delay: 0.9s;">This is the second "perspective" and is very important. This is how you say "a good person" or "a busy day." You are modifying a noun before you use it in a sentence. To do this, you change the adjective into its modifying form using the <strong>-(으)ㄴ</strong> ending.</p>
+
+            <div class="rule-box" style="animation-delay: 1.0s;">
+                <h4>The Rule: -(으)ㄴ Ending</h4>
+                <ul>
+                    <li>If the adjective stem ends in a <strong>vowel</strong>, add <span class="korean">-ㄴ</span>.
+                        <div class="example"><span class="korean">예쁘다 &rarr; 예쁜</span> (pretty)</div>
+                        <div class="example"><span class="korean">크다 &rarr; 큰</span> (big)</div>
+                    </li>
+                    <li>If the adjective stem ends in a <strong>consonant</strong>, add <span class="korean">-은</span>.
+                        <div class="example"><span class="korean">좋다 &rarr; 좋은</span> (good)</div>
+                        <div class="example"><span class="korean">작다 &rarr; 작은</span> (small)</div>
+                    </li>
+                    <li><strong>Special Rule:</strong> For <span class="korean">있다 / 없다</span>, you use <span class="korean">-는</span>.
+                        <div class="example"><span class="korean">맛있다 &rarr; 맛있는</span> (delicious)</div>
+                        <div class="example"><span class="korean">재미있다 &rarr; 재미있는</span> (fun)</div>
+                    </li>
+                </ul>
+            </div>
+
+            <h4 style="animation-delay: 1.1s;">Examples (Noun Chunk)</h4>
+            <p style="animation-delay: 1.2s;">You can then use this "noun chunk" in any sentence:</p>
+
+            <div class="info-box" style="animation-delay: 1.3s;">
+                <ul>
+                    <li><span class="korean">좋다</span> &rarr; <span class="korean">좋은 사람</span> (a good person)</li>
+                    <li><span class="korean">예쁘다</span> &rarr; <span class="korean">예쁜 옷</span> (a pretty dress)</li>
+                    <li><span class="korean">맛있다</span> &rarr; <span class="korean">맛있는 음식</span> (a delicious food)</li>
+                </ul>
+                <hr style="border:0; border-top: 1px solid var(--border-color); margin: 1rem 0;">
+                <div class="example" style="margin-left: 0;"><span class="korean">저는 예쁜 옷을 샀어요.</span> <span class="translation">(I bought a pretty dress.)</span></div>
+                <div class="example" style="margin-left: 0;"><span class="korean">이것은 맛있는 케이크예요.</span> <span class="translation">(This is a delicious cake.)</span></div>
+                <div class="example" style="margin-left: 0;"><span class="korean">좋은 친구를 만나고 싶어요.</span> <span class="translation">(I want to meet a good friend.)</span></div>
+            </div>
+
+        </section>
+
+        <section id="topik">
+            <h2>Part 3: TOPIK 1 Strategy Guide</h2>
+            <p style="animation-delay: 0.3s;">Passing TOPIK 1 is less about knowing every single word and more about being a smart detective. It tests your ability to understand context and identify key information.</p>
+
+            <div class="callout-box" style="animation-delay: 0.4s;">
+                <strong>The Golden Rule of TOPIK 1:</strong> You are a pattern matcher, not a translator. Your goal is to find the information in the audio or text that matches one of the answers. It's okay if you don't understand 100% of the sentence.
+            </div>
+
+            <h3 style="animation-delay: 0.5s;">🎧 Part 1: Listening Strategy (듣기)</h3>
+            <p style="animation-delay: 0.6s;">The listening section is about capturing key words in real-time. The most important trick is to look at the answer choices before the audio plays whenever possible. This tells you what to listen for.</p>
+
+            <div class="strategy-grid">
+                <div class="strategy-card" style="animation-delay: 0.7s;">
+                    <h4>Type 1: Choosing the Right Response (1-4)</h4>
+                    <p><strong>How to Solve:</strong> These test basic question words.
+                        <br>&bull; <span class="korean">어디</span> (where) &rarr; Place
+                        <br>&bull; <span class="korean">언제</span> (when) &rarr; Time
+                        <br>&bull; <span class="korean">누구</span> (who) &rarr; Person
+                        <br>&bull; <span class="korean">얼마</span> (how much) &rarr; Price
+                    </p>
+                    <div class="smart-trick">
+                        <strong>Smart Trick:</strong> Match the tense. A <span class="korean">~했어요?</span> (past) question will have a <span class="korean">~했어요</span> (past) answer.
+                    </div>
+                </div>
+
+                <div class="strategy-card" style="animation-delay: 0.8s;">
+                    <h4>Type 2: Identifying the Location (5-9)</h4>
+                    <p><strong>How to Solve:</strong> Listen for "location + action" pairs.
+                        <br>&bull; <span class="korean">편지 + 보내다</span> (letter + send) &rarr; <span class="korean">우체국</span> (Post Office)
+                        <br>&bull; <span class="korean">돈 + 찾다</span> (money + withdraw) &rarr; <span class="korean">은행</span> (Bank)
+                        <br>&bull; <span class="korean">아프다 + 의사</span> (sick + doctor) &rarr; <span class="korean">병원</span> (Hospital)
+                    </p>
+                    <div class="smart-trick">
+                        <strong>Smart Trick:</strong> You only need one clue. Hearing <span class="korean">사과</span> (apple) + <span class="korean">얼마예요</span> (how much) means it's a store/market.
+                    </div>
+                </div>
+
+                <div class="strategy-card" style="animation-delay: 0.9s;">
+                    <h4>Type 3: Choosing Picture/Topic (10-21)</h4>
+                    <p><strong>How to Solve:</strong> Listen for the main nouns and verbs.
+                        <br><strong>Audio:</strong> "I like swimming (<span class="korean">수영</span>) and basketball (<span class="korean">농구</span>). Let's exercise (<span class="korean">운동</span>) together."
+                        <br><strong>Answer:</strong> The topic is <span class="korean">운동</span> (Exercise).
+                    </p>
+                    <div class="smart-trick">
+                        <strong>Smart Trick:</strong> Use process of elimination. If the audio is about food, cross out answers about weather.
+                    </div>
+                </div>
+
+                <div class="strategy-card" style="animation-delay: 1.0s;">
+                    <h4>Type 4: Detailed Comprehension (22-30)</h4>
+                    <p><strong>How to Solve:</strong> Read the answers first! This tells you what specific detail to listen for (a time, a reason, a feeling).</p>
+                    <div class="smart-trick">
+                        <strong>Smart Trick:</strong> The answer is almost always stated directly, not implied. Listen for the exact phrase that matches an answer.
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="animation-delay: 1.1s;">📖 Part 2: Reading Strategy (읽기)</h3>
+            <p style="animation-delay: 1.2s;">The reading section tests the same skills but gives you more time to think. Your main tool here is scanning for keywords.</p>
+
+            <div class="strategy-grid">
+                <div class="strategy-card" style="animation-delay: 1.3s;">
+                    <h4>Type 1: Identifying the Topic (31-33)</h4>
+                    <p><strong>How to Solve:</strong> Look for the common theme. This is a pure vocabulary test.
+                        <br>&bull; <span class="korean">편지, 소포, 우표</span> (Letter, Parcel, Stamp) &rarr; <span class="korean">우체국</span> (Post Office)
+                        <br>&bull; <span class="korean">여름, 덥다, 바다</span> (Summer, hot, sea) &rarr; <span class="korean">날씨</span> (Weather)
+                    </p>
+                </div>
+
+                <div class="strategy-card" style="animation-delay: 1.4s;">
+                    <h4>Type 2: Fill in the Blank (34-39)</h4>
+                    <p><strong>How to Solve:</strong> Look at the words immediately before and after the blank.
+                        <br>&bull; <span class="korean">저는 학교__ 공부해요.</span> &rarr; Place + Action = <span class="korean">에서</span>.
+                        <br>&bull; <span class="korean">저는 사과__ 배를 좋아해요.</span> &rarr; Noun + Noun = <span class="korean">하고</span> (and).
+                    </p>
+                    <div class="smart-trick">
+                        <strong>Smart Trick:</strong> It often tests key grammar. A reason (e.g., <span class="korean">배가 아파요</span>) + blank + result, means the blank is <span class="korean">그래서</span> (so).
+                    </div>
+                </div>
+                
+                <div class="strategy-card" style="animation-delay: 1.5s;">
+                    <h4>Type 3: Reading Signs/Simple Sentences (40-45)</h4>
+                    <p><strong>How to Solve:</strong> Learn to recognize common "sign language."
+                        <br>&bull; <span class="korean">~지 마십시오</span> (Please don't...) &rarr; Prohibition (X)
+                        <br>&bull; <span class="korean">~ㄹ 수 있습니다</span> (You can...) &rarr; Permission
+                        <br>&bull; <span class="korean">Numbers + 원</span> &rarr; Price
+                        <br>&bull; <span class="korean">Numbers + 시/분</span> &rarr; Time
+                    </p>
+                </div>
+                
+                <div class="strategy-card" style="animation-delay: 1.6s;">
+                    <h4>Type 4: Reading Comprehension (46-70)</h4>
+                    <p><strong>The #1 Trick:</strong>
+                        <br>1. Read the <strong>QUESTION</strong> first.
+                        <br>2. Identify the keyword in the question (e.g., "where," "why").
+                        <br>3. <strong>Scan</strong> the paragraph for that keyword.
+                        <br>4. Read the sentence with the keyword. The answer is there.
+                    </p>
+                    <div class="smart-trick">
+                        <strong>Smart Trick:</strong> For "main idea" questions, the answer is usually in the <strong>first or last sentence</strong> of the paragraph.
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="animation-delay: 1.7s;">💡 Part 3: Universal Tips & The "Cheat Sheet"</h3>
+            <p style="animation-delay: 1.8s;">These strategies and vocabulary apply to the entire exam.</p>
+            
+            <div class="strategy-grid">
+                <div class="strategy-card" style="animation-delay: 1.9s;">
+                    <h4>Most Repetitive Vocabulary</h4>
+                    <ul class="code-list">
+                        <li><strong>Places:</strong> <span class="korean">집, 학교, 회사, 식당, 병원, 은행</span></li>
+                        <li><strong>Actions:</strong> <span class="korean">자다, 일어나다, 먹다, 마시다, 읽다</span></li>
+                        <li><strong>Time:</strong> <span class="korean">오늘, 어제, 내일, 주말, 아침, 점심</span></li>
+                        <li><strong>Feelings:</strong> <span class="korean">좋다, 재미있다, 맛있다, 바쁘다, 아프다</span></li>
+                    </ul>
+                </div>
+                
+                <div class="strategy-card" style="animation-delay: 2.0s;">
+                    <h4>Essential Grammar to Recognize</h4>
+                    <ul class="code-list">
+                        <li><strong>Tenses:</strong> <span class="korean">~아요/어요, ~았/었어요, ~(으)ㄹ 거예요</span></li>
+                        <li><strong>Connectors:</strong> <span class="korean">그리고, 하지만, 그래서</span></li>
+                        <li><strong>Reason:</strong> <span class="korean">~아서/어서, ~(으)니까</span> (because)</li>
+                        <li><strong>Desire:</strong> <span class="korean">~고 싶다</span> (want to...)</li>
+                        <li><strong>Ability:</strong> <span class="korean">~(으)ㄹ 수 있다/없다</span> (can/cannot)</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <p style="animation-delay: 2.1s; margin-top: 1.5rem;">By focusing on these strategies and high-frequency patterns, you can confidently solve problems even when you encounter unfamiliar words. Good luck!</p>
+
+        </section>
+
+    </main>
+
+    <button id="chat-toggle" title="Ask a question">🤖</button>
+
+    <div id="chat-bot" class="hidden">
+        <div class="chat-header">Study Bot</div>
+        <div class="chat-messages" id="chat-messages">
+            <div class="chat-message bot">
+                Hi! I'm a bot. Ask me about verbs, adjectives, or the TOPIK strategy. Try '하다', 'adjective rule', or 'TOPIK reading'.
+            </div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="chat-input-field" placeholder="Type a message...">
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- 1. Theme Toggler ---
+            const themeToggle = document.getElementById('theme-toggle');
+            const body = document.body;
+
+            // Check for saved theme
+            if (localStorage.getItem('theme') === 'dark') {
+                body.classList.add('dark-mode');
+                themeToggle.textContent = '🌙';
+            }
+
+            themeToggle.addEventListener('click', () => {
+                body.classList.toggle('dark-mode');
+                
+                if (body.classList.contains('dark-mode')) {
+                    localStorage.setItem('theme', 'dark');
+                    themeToggle.textContent = '🌙';
+                } else {
+                    localStorage.setItem('theme', 'light');
+                    themeToggle.textContent = '☀️';
+                }
+            });
+
+            // --- 2. Accordion Logic ---
+            const accordionItems = document.querySelectorAll('.accordion-item');
+            
+            accordionItems.forEach(item => {
+                const header = item.querySelector('.accordion-header');
+                
+                header.addEventListener('click', () => {
+                    item.classList.toggle('active');
+                });
+            });
+
+            // --- 3. Chat Bot ---
+            const chatToggle = document.getElementById('chat-toggle');
+            const chatBot = document.getElementById('chat-bot');
+            const chatMessages = document.getElementById('chat-messages');
+            const chatInput = document.getElementById('chat-input-field');
+
+            chatToggle.addEventListener('click', () => {
+                chatBot.classList.toggle('hidden');
+            });
+
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter' && chatInput.value.trim() !== '') {
+                    const userInput = chatInput.value.trim();
+                    addMessage(userInput, 'user');
+                    chatInput.value = '';
+                    
+                    setTimeout(() => {
+                        const botResponse = getBotResponse(userInput);
+                        addMessage(botResponse, 'bot');
+                    }, 500);
+                }
+            });
+
+            function addMessage(text, sender) {
+                const messageDiv = document.createElement('div');
+                messageDiv.classList.add('chat-message', sender);
+                messageDiv.textContent = text;
+                chatMessages.appendChild(messageDiv);
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+
+            // --- UPDATED Bot Logic ---
+            function getBotResponse(input) {
+                const lowerInput = input.toLowerCase();
+
+                // TOPIK Keywords
+                if (lowerInput.includes('topik') && (lowerInput.includes('listening') || lowerInput.includes('듣기'))) {
+                    return "The TOPIK listening strategy is to look at the answer choices *before* the audio plays. This tells you what to listen for.";
+                }
+                if (lowerInput.includes('topik') && (lowerInput.includes('reading') || lowerInput.includes('읽기'))) {
+                    return "The #1 TOPIK reading trick is to read the QUESTION first, find the keyword, then scan the text for that keyword. The answer is usually in that same sentence.";
+                }
+                if (lowerInput.includes('golden rule')) {
+                    return "The Golden Rule is: You are a pattern matcher, not a translator. Your goal is to find the info that matches an answer.";
+                }
+                if (lowerInput.includes('vocabulary') || lowerInput.includes('cheat sheet')) {
+                    return "The 'cheat sheet' says to focus on high-frequency words for places (집, 학교), actions (자다, 먹다), time (오늘, 주말), and feelings (좋다, 바쁘다).";
+                }
+                if (lowerInput.includes('topik') && lowerInput.includes('grammar')) {
+                    return "Essential grammar to recognize includes tenses (~아요, ~었어요, ~ㄹ 거예요), connectors (그리고, 하지만), and reasons (~아서/어서, ~고 싶다).";
+                }
+                if (lowerInput.includes('topik') || lowerInput.includes('strategy')) {
+                    return "The TOPIK 1 strategy is about being a 'detective.' For listening, read answers first. For reading, read questions first. Focus on matching patterns.";
+                }
+
+                // Verb & Adjective Keywords
+                if (lowerInput.includes('하다') || lowerInput.includes('do')) {
+                    return "하다 (ha-da) means 'to do'. The present tense is 해요 (hae-yo), and the past tense is 했어요 (hae-sseo-yo).";
+                }
+                if (lowerInput.includes('가다') || lowerInput.includes('go')) {
+                    return "가다 (ga-da) means 'to go'. The present tense is 가요 (ga-yo). 'I am on my way home' is 집에 가고 있어요.";
+                }
+                if (lowerInput.includes('먹다') || lowerInput.includes('eat')) {
+                    return "먹다 (meok-da) means 'to eat'. The future tense is 먹을 거예요 (meo-geul geo-ye-yo).";
+                }
+                if (lowerInput.includes('adjective') && lowerInput.includes('rule')) {
+                    return "To make an adjective describe a noun (like 'pretty flower'), you add -ㄴ to vowel stems (예쁘다 → 예쁜) and -은 to consonant stems (좋다 → 좋은).";
+                }
+                if (lowerInput.includes('adjective')) {
+                    return "Adjectives (Descriptive Verbs) work like verbs. They can end a sentence (e.g., 날씨가 좋아요) or describe a noun (e.g., 좋은 사람).";
+                }
+                if (lowerInput.includes('bring')) {
+                    return "'To bring' (here) is 가져오다 (ga-jeo-o-da). 'To take' (there) is 가져가다 (ga-jeo-ga-da).";
+                }
+                if (lowerInput.includes('hello') || lowerInput.includes('hi')) {
+                    return "Hello! Ask me about the verbs, adjectives, or TOPIK strategies on this page.";
+                }
+
+                return "Sorry, I'm a simple bot. Please ask about one of the 8 verbs, 'adjective rule', or 'TOPIK strategy'.";
+            }
+        });
+    </script>
+
+</body>
+</html>

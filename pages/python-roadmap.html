@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Roadmap — Data Science Track</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --border: #1e2230;
+    --accent: #4ade80;
+    --accent2: #38bdf8;
+    --accent3: #f59e0b;
+    --accent4: #f472b6;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --skip: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 40px 24px;
+  }
+  .noise {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; position: relative; z-index: 1; }
+
+  /* HEADER */
+  .header { margin-bottom: 48px; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+  }
+  h1 { font-size: clamp(36px, 6vw, 56px); font-weight: 800; line-height: 1.05; }
+  h1 span { color: var(--accent); }
+  .sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px; color: var(--muted);
+    margin-top: 12px; line-height: 1.6;
+  }
+
+  /* PHASE STRIP */
+  .phases { display: flex; gap: 6px; margin-bottom: 40px; }
+  .phase-pill {
+    flex: 1; padding: 10px 12px; border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 11px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 1px; text-align: center;
+    transition: all 0.2s;
+  }
+  .phase-pill.p1 { border-color: var(--accent); color: var(--accent); background: rgba(74,222,128,.06); }
+  .phase-pill.p2 { border-color: var(--accent2); color: var(--accent2); background: rgba(56,189,248,.06); }
+  .phase-pill.p3 { border-color: var(--accent3); color: var(--accent3); background: rgba(245,158,11,.06); }
+  .phase-pill.p4 { border-color: var(--accent4); color: var(--accent4); background: rgba(244,114,182,.06); }
+
+  /* GRID */
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .grid.single { grid-template-columns: 1fr; }
+  .grid.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.5s ease both;
+  }
+  .card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,.015) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .card.green  { border-top: 2px solid var(--accent); }
+  .card.blue   { border-top: 2px solid var(--accent2); }
+  .card.yellow { border-top: 2px solid var(--accent3); }
+  .card.pink   { border-top: 2px solid var(--accent4); }
+  .card.red    { border-top: 2px solid var(--skip); }
+  .card-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .card.green  .card-label { color: var(--accent); }
+  .card.blue   .card-label { color: var(--accent2); }
+  .card.yellow .card-label { color: var(--accent3); }
+  .card.pink   .card-label { color: var(--accent4); }
+  .card.red    .card-label { color: var(--skip); }
+  .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+  .item {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,.04);
+    font-size: 13px; line-height: 1.5;
+  }
+  .item:last-child { border-bottom: none; }
+  .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 6px;
+  }
+  .green .dot { background: var(--accent); }
+  .blue  .dot { background: var(--accent2); }
+  .yellow .dot { background: var(--accent3); }
+  .pink  .dot { background: var(--accent4); }
+  .red   .dot { background: var(--skip); }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; padding: 2px 7px; border-radius: 4px;
+    font-weight: 500; flex-shrink: 0; margin-top: 3px; margin-left: auto;
+  }
+  .b-skip { background: rgba(239,68,68,.15); color: var(--skip); border: 1px solid rgba(239,68,68,.2); }
+  .b-fast { background: rgba(74,222,128,.12); color: var(--accent); border: 1px solid rgba(74,222,128,.2); }
+  .b-must { background: rgba(56,189,248,.12); color: var(--accent2); border: 1px solid rgba(56,189,248,.2); }
+
+  /* SOURCES */
+  .source-item {
+    display: flex; flex-direction: column; gap: 4px;
+    padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,.04);
+  }
+  .source-item:last-child { border-bottom: none; }
+  .source-name { font-size: 14px; font-weight: 700; }
+  .source-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted);
+  }
+  .source-desc { font-size: 12px; color: #94a3b8; line-height: 1.5; }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+  .tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px; padding: 2px 6px; border-radius: 4px;
+    border: 1px solid var(--border); color: var(--muted);
+  }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: ''; position: absolute; left: 7px; top: 8px; bottom: 8px;
+    width: 2px; background: linear-gradient(to bottom, var(--accent), var(--accent2), var(--accent3), var(--accent4));
+  }
+  .tl-item { position: relative; margin-bottom: 16px; }
+  .tl-dot {
+    position: absolute; left: -24px; top: 4px;
+    width: 12px; height: 12px; border-radius: 50%;
+    border: 2px solid var(--bg);
+  }
+  .tl-item:nth-child(1) .tl-dot { background: var(--accent); }
+  .tl-item:nth-child(2) .tl-dot { background: var(--accent2); }
+  .tl-item:nth-child(3) .tl-dot { background: var(--accent3); }
+  .tl-item:nth-child(4) .tl-dot { background: var(--accent4); }
+  .tl-time {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--muted); margin-bottom: 3px;
+  }
+  .tl-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .tl-body { font-size: 12px; color: #94a3b8; line-height: 1.5; }
+
+  /* FOOTER RULE */
+  .rule {
+    border: none; border-top: 1px solid var(--border);
+    margin: 40px 0 24px;
+  }
+  .footer-note {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--muted); text-align: center;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.10s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.20s; }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .grid.triple { grid-template-columns: 1fr; }
+    .phases { flex-wrap: wrap; }
+    .phase-pill { flex: none; width: calc(50% - 3px); }
+  }
+</style>
+</head>
+<body>
+<div class="noise"></div>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="eyebrow">// python · data science track · 2025</div>
+    <h1>Learn Python<br><span>Fast & Right.</span></h1>
+    <p class="sub">You know the basics. Here is exactly what to focus on,<br>what to skip, and where to learn it — text-first, no fluff.</p>
+  </div>
+
+  <!-- PHASES -->
+  <div class="phases">
+    <div class="phase-pill p1">① Solidify Core</div>
+    <div class="phase-pill p2">② DS Libraries</div>
+    <div class="phase-pill p3">③ ML Basics</div>
+    <div class="phase-pill p4">④ Projects</div>
+  </div>
+
+  <!-- SECTION: WHAT TO FOCUS / SKIP -->
+  <div class="grid" style="margin-bottom:16px">
+
+    <div class="card green">
+      <div class="card-label">Phase ① — Must Master</div>
+      <h3>Core Python (skip the baby stuff)</h3>
+      <div class="item"><span class="dot"></span><span><b>Functions & Scope</b> — args, kwargs, defaults, closures</span><span class="badge b-must">CRITICAL</span></div>
+      <div class="item"><span class="dot"></span><span><b>List/Dict Comprehensions</b> — you will use these every day in DS</span><span class="badge b-must">CRITICAL</span></div>
+      <div class="item"><span class="dot"></span><span><b>OOP</b> — classes, __init__, inheritance, dunder methods</span><span class="badge b-must">CRITICAL</span></div>
+      <div class="item"><span class="dot"></span><span><b>Error Handling</b> — try/except/finally, custom exceptions</span><span class="badge b-fast">FAST</span></div>
+      <div class="item"><span class="dot"></span><span><b>File I/O</b> — read/write CSV, JSON, txt with context managers</span><span class="badge b-fast">FAST</span></div>
+      <div class="item"><span class="dot"></span><span><b>Iterators & Generators</b> — yield, next(), zip(), enumerate()</span><span class="badge b-must">CRITICAL</span></div>
+      <div class="item"><span class="dot"></span><span><b>Decorators</b> — understand @staticmethod, @property basics</span><span class="badge b-fast">FAST</span></div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-label">Phase ② — Data Science Stack</div>
+      <h3>Libraries (your real toolkit)</h3>
+      <div class="item"><span class="dot"></span><span><b>NumPy</b> — arrays, broadcasting, vectorized ops, reshaping</span><span class="badge b-must">CRITICAL</span></div>
+      <div class="item"><span class="dot"></span><span><b>Pandas</b> — DataFrames, groupby, merge, apply, pivot tables</span><span class="badge b-must">CRITICAL</span></div>
+      <div class="item"><span class="dot"></span><span><b>Matplotlib & Seaborn</b> — plots, subplots, styling for reports</span><span class="badge b-must">CRITICAL</span></div>
+      <div class="item"><span class="dot"></span><span><b>Scikit-learn API</b> — fit/predict pattern, pipelines, train/test split</span><span class="badge b-must">CRITICAL</span></div>
+      <div class="item"><span class="dot"></span><span><b>Scipy (stats)</b> — hypothesis tests, distributions (useful for your coursework)</span><span class="badge b-fast">FAST</span></div>
+    </div>
+
+  </div>
+
+  <!-- SKIP + LATER -->
+  <div class="grid triple" style="margin-bottom:16px">
+    <div class="card red">
+      <div class="card-label">🚫 Skip Entirely (for now)</div>
+      <h3>Not for your path</h3>
+      <div class="item"><span class="dot"></span><span>Tkinter / GUI programming</span><span class="badge b-skip">SKIP</span></div>
+      <div class="item"><span class="dot"></span><span>Game development (Pygame)</span><span class="badge b-skip">SKIP</span></div>
+      <div class="item"><span class="dot"></span><span>Django / Flask (web backend)</span><span class="badge b-skip">SKIP</span></div>
+      <div class="item"><span class="dot"></span><span>Async / Threading / Concurrency</span><span class="badge b-skip">SKIP</span></div>
+      <div class="item"><span class="dot"></span><span>Regex in depth (just know basics)</span><span class="badge b-skip">SKIP</span></div>
+    </div>
+    <div class="card yellow">
+      <div class="card-label">⏭ Do Later (Phase III–IV)</div>
+      <h3>After you're comfortable</h3>
+      <div class="item"><span class="dot"></span><span>TensorFlow / PyTorch</span></div>
+      <div class="item"><span class="dot"></span><span>Web scraping (BeautifulSoup)</span></div>
+      <div class="item"><span class="dot"></span><span>APIs & requests library</span></div>
+      <div class="item"><span class="dot"></span><span>SQL with Python (SQLAlchemy)</span></div>
+      <div class="item"><span class="dot"></span><span>Advanced OOP / Design Patterns</span></div>
+    </div>
+    <div class="card pink">
+      <div class="card-label">⚡ Speed Tip</div>
+      <h3>How to go fast</h3>
+      <div class="item"><span class="dot"></span><span>Read → type every example by hand → modify it</span></div>
+      <div class="item"><span class="dot"></span><span>One small project per topic, not exercises</span></div>
+      <div class="item"><span class="dot"></span><span>Use Jupyter — see output instantly</span></div>
+      <div class="item"><span class="dot"></span><span>Read error messages fully before googling</span></div>
+      <div class="item"><span class="dot"></span><span>30–60 min focused daily beats 4hr weekend</span></div>
+    </div>
+  </div>
+
+  <!-- BEST RESOURCES -->
+  <div class="grid" style="margin-bottom:16px">
+
+    <div class="card green">
+      <div class="card-label">📚 Best Text Resources (free)</div>
+      <h3>Where to Learn</h3>
+
+      <div class="source-item">
+        <span class="source-name">Real Python</span>
+        <span class="source-meta">realpython.com · text · free + premium</span>
+        <span class="source-desc">Best Python text resource online. Practical, well-structured, covers everything from functions to Pandas. Start here after W3Schools.</span>
+        <div class="tags"><span class="tag">text</span><span class="tag">intermediate</span><span class="tag">DS-friendly</span></div>
+      </div>
+
+      <div class="source-item">
+        <span class="source-name">Kaggle Learn</span>
+        <span class="source-meta">kaggle.com/learn · 100% free · micro-courses</span>
+        <span class="source-desc">Python, Pandas, ML, Deep Learning — each course is 4–8 hrs. Best for your Data Science track. Interactive notebooks included.</span>
+        <div class="tags"><span class="tag">interactive</span><span class="tag">DS</span><span class="tag">ML</span><span class="tag">FREE</span></div>
+      </div>
+
+      <div class="source-item">
+        <span class="source-name">Automate the Boring Stuff</span>
+        <span class="source-meta">automatetheboringstuff.com · 100% free book</span>
+        <span class="source-desc">Read it online for free. Covers core Python with practical projects. Chapters 1–9 are the most relevant for you.</span>
+        <div class="tags"><span class="tag">book</span><span class="tag">practical</span><span class="tag">free</span></div>
+      </div>
+
+      <div class="source-item">
+        <span class="source-name">Python Docs (Official)</span>
+        <span class="source-meta">docs.python.org/3/tutorial · reference</span>
+        <span class="source-desc">Not beginner-friendly, but essential as a reference. Use when you need precise understanding of how something works.</span>
+        <div class="tags"><span class="tag">reference</span><span class="tag">authoritative</span></div>
+      </div>
+    </div>
+
+    <div class="card blue">
+      <div class="card-label">🎓 Paid / Structured Courses</div>
+      <h3>Best Courses (if you invest)</h3>
+
+      <div class="source-item">
+        <span class="source-name">CS50P — Harvard (edX)</span>
+        <span class="source-meta">cs50.harvard.edu/python · FREE to audit</span>
+        <span class="source-desc">Python for a CS audience. Rigorous, well-paced, with real problem sets. Best structured course available for free. Audit it — no need to pay.</span>
+        <div class="tags"><span class="tag">structured</span><span class="tag">free audit</span><span class="tag">rigorous</span></div>
+      </div>
+
+      <div class="source-item">
+        <span class="source-name">Python Bootcamp — Udemy (Jose Portilla)</span>
+        <span class="source-meta">udemy.com · ~$15 on sale · video but has notebooks</span>
+        <span class="source-desc">You said no video, but this one has downloadable Jupyter notebooks you can study as text. DS-focused version exists too.</span>
+        <div class="tags"><span class="tag">paid</span><span class="tag">notebooks</span><span class="tag">DS</span></div>
+      </div>
+
+      <div class="source-item">
+        <span class="source-name">DataCamp</span>
+        <span class="source-meta">datacamp.com · paid (~$14/mo) · text + interactive</span>
+        <span class="source-desc">Best structured path for Python → Data Science → ML pipeline. Minimal video, mostly interactive coding. Worth it if budget allows.</span>
+        <div class="tags"><span class="tag">interactive</span><span class="tag">DS track</span><span class="tag">structured path</span></div>
+      </div>
+
+      <div class="source-item">
+        <span class="source-name">Codecademy — Data Scientist Path</span>
+        <span class="source-meta">codecademy.com · paid · browser-based</span>
+        <span class="source-desc">Very beginner-friendly. Good if you want hand-holding with immediate feedback. More shallow than DataCamp for serious DS work.</span>
+        <div class="tags"><span class="tag">beginner-mid</span><span class="tag">interactive</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TIMELINE -->
+  <div class="card green single" style="margin-bottom:16px">
+    <div class="card-label">📅 Suggested 8-Week Sprint (60 min/day)</div>
+    <h3 style="margin-bottom:20px">Your Fast Track Plan</h3>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">Week 1–2</div>
+        <div class="tl-title">Solidify Core Python</div>
+        <div class="tl-body">Functions, OOP, comprehensions, error handling, File I/O. Use Real Python + CS50P problem sets. Build 1 mini project (e.g., GPA calculator CLI).</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">Week 3–4</div>
+        <div class="tl-title">NumPy + Pandas Mastery</div>
+        <div class="tl-body">Kaggle Learn: Python → Pandas courses (both ~5 hrs each). Practice with your own datasets from Dong-A coursework. Build a data cleaning notebook.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">Week 5–6</div>
+        <div class="tl-title">Visualization + Scikit-learn</div>
+        <div class="tl-body">Kaggle: Data Visualization + Intro ML courses. Rebuild your R-based analyses (GPA prediction, logistic regression) in Python. Compare outputs.</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-time">Week 7–8</div>
+        <div class="tl-title">Portfolio Project</div>
+        <div class="tl-body">Pick a Kaggle competition dataset. Full pipeline: load → clean → EDA → model → evaluate → visualize → publish on GitHub. This beats any certificate.</div>
+      </div>
+    </div>
+  </div>
+
+  <hr class="rule">
+  <p class="footer-note">// W3Schools is fine for syntax reference. It is not enough to think in Python. Real Python + Kaggle Learn is your upgrade path. //</p>
+  <br>
+
+</div>
+</body>
+</html>

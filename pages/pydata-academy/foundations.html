@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Foundations — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <div class="flex items-center gap-2 mb-2">
+          <span class="pill tier-tier-0">Foundations</span>
+          <span class="pill pill-muted">⏱ 1–2 weeks</span>
+          <span class="pill pill-mid">Depth: Mid</span>
+          <span class="pill pill-muted">Priority: Must learn</span>
+        </div>
+        <h1 class="section-title">Foundations — how data work actually works</h1>
+        <p class="section-sub">Before you touch a library, internalize the workflow, vocabulary, and habits. Skip this and every later library lesson will feel disconnected.</p>
+
+        <div class="h-rule"></div>
+
+        <!-- 1. The big picture -->
+        <h2 class="text-2xl font-semibold mt-2">1. The big picture</h2>
+        <p class="mt-2">A data science project is a <b>pipeline of transformations</b> from raw data to a decision. Every library you'll learn slots into one or more layers of this pipeline.</p>
+
+        <div class="concept-diagram mt-4">
+          <div class="concept-row">
+            <span class="concept-node">Raw data</span><span class="concept-arrow">→</span>
+            <span class="concept-node">Clean</span><span class="concept-arrow">→</span>
+            <span class="concept-node">Transform</span><span class="concept-arrow">→</span>
+            <span class="concept-node">Explore</span><span class="concept-arrow">→</span>
+            <span class="concept-node">Visualize</span><span class="concept-arrow">→</span>
+            <span class="concept-node">Statistics</span><span class="concept-arrow">→</span>
+            <span class="concept-node">Model</span><span class="concept-arrow">→</span>
+            <span class="concept-node">Evaluate</span><span class="concept-arrow">→</span>
+            <span class="concept-node">Communicate</span>
+          </div>
+          <div class="text-xs mt-2" style="color:var(--muted)">Each step has its own libraries, idioms, and traps. Mastery means knowing where you are at all times.</div>
+        </div>
+
+        <div class="lesson-block mt-4"><b>Big idea.</b> Junior data scientists obsess over models. Senior data scientists obsess over data. The earliest layers (clean, transform, explore) decide whether anything later is meaningful.</div>
+
+        <!-- 2. Library map -->
+        <h2 class="text-2xl font-semibold mt-8">2. Where each library lives</h2>
+        <div class="card mt-3" style="overflow-x:auto">
+          <table class="tab">
+            <tr><th>Layer</th><th>Primary library</th><th>Also useful</th></tr>
+            <tr><td>Raw I/O</td><td>pandas</td><td>requests, pyarrow</td></tr>
+            <tr><td>Clean / transform</td><td>pandas</td><td>NumPy</td></tr>
+            <tr><td>Numerical core</td><td>NumPy</td><td>SciPy</td></tr>
+            <tr><td>Visualize</td><td>Matplotlib + Seaborn</td><td>plotly (optional)</td></tr>
+            <tr><td>Statistics / inference</td><td>SciPy + statsmodels</td><td>NumPy</td></tr>
+            <tr><td>Machine learning</td><td>scikit-learn</td><td>statsmodels (linear), PyTorch/TF (deep)</td></tr>
+            <tr><td>Scale</td><td>Dask / PySpark</td><td>NumPy/pandas underneath</td></tr>
+            <tr><td>Communicate</td><td>Matplotlib + notebooks</td><td>quarto, streamlit</td></tr>
+          </table>
+        </div>
+
+        <h3 class="font-semibold mt-6">Direct-use vs supporting-engine</h3>
+        <ul class="list-disc pl-5 mt-2 text-sm space-y-1">
+          <li><b>NumPy</b> — direct use for math, but mostly the <i>supporting engine</i> beneath pandas, sklearn, SciPy, etc.</li>
+          <li><b>pandas</b> — direct use, every day.</li>
+          <li><b>Matplotlib</b> — direct use plus the <i>engine under Seaborn</i> and pandas plotting.</li>
+          <li><b>Seaborn</b> — direct use; it just calls Matplotlib.</li>
+          <li><b>SciPy</b> — partly direct (stats, optimize), partly engine.</li>
+          <li><b>scikit-learn / statsmodels</b> — direct use.</li>
+        </ul>
+
+        <!-- 3. Environment -->
+        <h2 class="text-2xl font-semibold mt-8">3. Environment setup</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Local</h3>
+            <pre><code class="language-python"># 1. Create a project folder + venv
+mkdir my-data-project &amp;&amp; cd my-data-project
+python -m venv .venv
+source .venv/bin/activate            # Windows: .venv\Scripts\activate
+
+# 2. Install the core stack
+pip install --upgrade pip
+pip install numpy pandas matplotlib seaborn scikit-learn \
+            scipy statsmodels jupyterlab ipykernel
+
+# 3. Freeze deps
+pip freeze &gt; requirements.txt
+
+# 4. Launch JupyterLab for exploration
+jupyter lab</code></pre>
+          </div>
+          <div class="card">
+            <h3>Cloud (Google Colab)</h3>
+            <p class="text-sm" style="color:var(--muted)">Zero setup, free GPU/TPU for Tier 3. The core libraries are pre-installed.</p>
+            <pre><code class="language-python"># In a Colab cell — pin versions you care about
+!pip install -q "pandas&gt;=2.2" "scikit-learn&gt;=1.4"
+
+# Mount Drive for persistent data
+from google.colab import drive
+drive.mount("/content/drive")</code></pre>
+            <p class="text-xs mt-2" style="color:var(--muted)">Use Colab for prototyping; move to a real repo + venv as soon as the project matters.</p>
+          </div>
+        </div>
+
+        <!-- 4. Project structure -->
+        <h2 class="text-2xl font-semibold mt-8">4. A sane project structure</h2>
+        <pre><code class="language-python">my-data-project/
+├── data/
+│   ├── raw/            # never edit, never commit large files
+│   ├── interim/        # cleaned but not yet feature-engineered
+│   └── processed/      # ready for modeling
+├── notebooks/          # exploration, numbered: 01-eda.ipynb, 02-features.ipynb
+├── src/                # reusable Python code
+│   ├── io.py
+│   ├── features.py
+│   └── models.py
+├── reports/            # figures, exports, slides
+├── tests/
+├── requirements.txt
+├── README.md
+└── .gitignore</code></pre>
+        <div class="lesson-block good mt-3"><b>Best practice.</b> Code that gets reused leaves the notebook and lives in <code>src/</code>. Notebooks are for telling a story, not for being the story.</div>
+
+        <!-- 5. Importing correctly -->
+        <h2 class="text-2xl font-semibold mt-8">5. Standard imports — memorize these</h2>
+        <pre><code class="language-python">import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+# Sensible defaults
+pd.set_option("display.max_columns", 80)
+pd.set_option("display.width", 160)
+plt.rcParams["figure.dpi"] = 110
+sns.set_theme(style="whitegrid")
+
+# Reproducibility
+import random
+random.seed(0)
+np.random.seed(0)</code></pre>
+        <div class="lesson-block bad mt-3"><b>Common mistake.</b> Using <code>from numpy import *</code> or aliasing differently in every file. Use the standard aliases — every example online assumes them.</div>
+
+        <!-- 6. Reading docs -->
+        <h2 class="text-2xl font-semibold mt-8">6. Reading documentation effectively</h2>
+        <ol class="list-decimal pl-5 mt-2 space-y-1 text-sm">
+          <li>Open the <b>API reference</b> for the function — not a blog post. Blogs go stale; docs are versioned.</li>
+          <li>Check the <b>signature</b>: positional vs keyword arguments, defaults, types.</li>
+          <li>Read the <b>Notes</b> and <b>See Also</b> sections — that's where pitfalls live.</li>
+          <li>Run the docstring example yourself: <code>?function_name</code> in Jupyter, or <code>help(function_name)</code>.</li>
+          <li>Compare with two adjacent functions before choosing — there's almost always a more idiomatic one.</li>
+        </ol>
+
+        <!-- 7. Thinking in layers -->
+        <h2 class="text-2xl font-semibold mt-8">7. Thinking in layers</h2>
+        <p class="mt-2">When stuck, ask: <i>which layer of the workflow is this problem in?</i> The right library is almost always implied by the layer.</p>
+        <div class="grid-cards mt-3">
+          <div class="card"><b>"My CSV won't load."</b><p class="text-sm mt-1" style="color:var(--muted)">Layer: Raw I/O. Library: pandas <code>read_csv</code> (check encoding, dtype, na_values).</p></div>
+          <div class="card"><b>"My loop is slow."</b><p class="text-sm mt-1" style="color:var(--muted)">Layer: numerical core. Vectorize with NumPy or use pandas built-ins.</p></div>
+          <div class="card"><b>"Is this difference real?"</b><p class="text-sm mt-1" style="color:var(--muted)">Layer: statistics. SciPy hypothesis test or statsmodels OLS with CIs.</p></div>
+          <div class="card"><b>"Will this generalize?"</b><p class="text-sm mt-1" style="color:var(--muted)">Layer: modeling/evaluation. scikit-learn cross-validation.</p></div>
+          <div class="card"><b>"How do I show this?"</b><p class="text-sm mt-1" style="color:var(--muted)">Layer: communicate. Matplotlib (control) or Seaborn (statistical chart).</p></div>
+          <div class="card"><b>"Data won't fit in RAM."</b><p class="text-sm mt-1" style="color:var(--muted)">Layer: scale. Dask first; PySpark when really large.</p></div>
+        </div>
+
+        <!-- 8. Reproducibility -->
+        <h2 class="text-2xl font-semibold mt-8">8. Reproducibility is part of correctness</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Always do</h3>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>Pin versions in <code>requirements.txt</code>.</li>
+              <li>Set seeds: NumPy, Python <code>random</code>, sklearn estimators, PyTorch.</li>
+              <li>Track raw data with checksums; never overwrite it.</li>
+              <li>Use <code>Pipeline</code> in sklearn so train/test get the same transforms.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Avoid</h3>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>Mutating raw CSVs in place.</li>
+              <li>"It worked yesterday" — restart the kernel and run top-to-bottom before claiming a result.</li>
+              <li>Hidden state (variables defined out-of-order in notebooks).</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- 9. Quiz -->
+        <h2 class="text-2xl font-semibold mt-8">9. Mini quiz</h2>
+        <details class="collapsible">
+          <summary>Q1. Where does pandas sit in the workflow?</summary>
+          <div class="mt-2 text-sm">Mainly <b>raw I/O, clean, transform</b>, and parts of <b>explore</b>. It is not the right tool for statistical inference (use statsmodels) or modeling (use sklearn).</div>
+        </details>
+        <details class="collapsible mt-2">
+          <summary>Q2. Why do we set seeds?</summary>
+          <div class="mt-2 text-sm">So that runs are reproducible and reviewers can verify your numbers. Random seeds turn experiments into evidence.</div>
+        </details>
+        <details class="collapsible mt-2">
+          <summary>Q3. Direct-use vs supporting-engine — give one example of each.</summary>
+          <div class="mt-2 text-sm"><b>Direct:</b> pandas — you call it every day. <b>Supporting engine:</b> NumPy under sklearn — you rarely import it during ML, but every array under the hood is a NumPy array.</div>
+        </details>
+
+        <!-- 10. Practice -->
+        <h2 class="text-2xl font-semibold mt-8">10. Practice tasks</h2>
+        <ol class="list-decimal pl-5 mt-2 space-y-1 text-sm">
+          <li>Create a venv, install the core stack, freeze <code>requirements.txt</code>, and commit a fresh git repo.</li>
+          <li>Open JupyterLab, create <code>notebooks/00-setup.ipynb</code> with the standard imports + version printout.</li>
+          <li>Write a one-page README describing what your project will do, in plain language.</li>
+          <li>For each layer of the workflow, name the library you'd reach for first — without looking.</li>
+        </ol>
+
+        <div class="h-rule"></div>
+
+        <div class="card">
+          <h3>Mark complete</h3>
+          <p class="text-sm mt-1" style="color:var(--muted)">When you can comfortably answer "where does this problem live in the workflow?" you're ready for NumPy.</p>
+          <button class="mt-3 px-3 py-1.5 rounded-lg text-white font-semibold" style="background:var(--accent)"
+                  onclick="PDA.toggleDone('foundations')">Toggle done ✓</button>
+          <a class="ml-2 link" href="libraries/numpy.html">Next: NumPy →</a>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "foundations", crumbs: [
+      {label:"Home", href:"index.html"},{label:"Foundations"}]});
+  </script>
+</body>
+</html>

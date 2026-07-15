@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>statsmodels — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <div class="flex items-center gap-2 mb-2 flex-wrap">
+          <span class="pill tier-tier-2">Tier 2 — Critical Support</span>
+          <span class="pill pill-mid">Depth: Mid → Deep</span>
+          <span class="pill pill-muted">⏱ Learn 2–3 weeks · Confidence 5–8 weeks</span>
+          <span class="pill pill-muted">Direct use — for inference and analytics</span>
+        </div>
+        <h1 class="section-title">statsmodels — inference-first modeling</h1>
+        <p class="section-sub">When you need coefficients, p-values, confidence intervals, and diagnostics — not just a prediction.</p>
+
+        <div class="tabbar mt-4">
+          <div class="tabbtn active" data-tab="overview">Overview</div>
+          <div class="tabbtn" data-tab="lessons">Lessons</div>
+          <div class="tabbtn" data-tab="vs">vs scikit-learn</div>
+          <div class="tabbtn" data-tab="practice">Practice</div>
+          <div class="tabbtn" data-tab="guide">Deep / Mid / Pass guide</div>
+        </div>
+
+        <section data-pane="overview">
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <h3>What problem does it solve?</h3>
+              <p class="text-sm mt-2">scikit-learn answers <i>"what will happen?"</i> — it predicts. statsmodels answers <i>"why?"</i> — it gives coefficients, standard errors, p-values, R², residual diagnostics, and a model summary your stats professor would recognize.</p>
+            </div>
+            <div class="card">
+              <h3>Where it sits</h3>
+              <p class="text-sm mt-2">Statistics + econometrics. Used heavily by analysts, researchers, and anyone whose stakeholder asks "is this effect significant?" or "what's the 95% CI on this coefficient?"</p>
+            </div>
+          </div>
+          <div class="lesson-block mt-3"><b>Big idea.</b> Use statsmodels when interpretation matters more than prediction; use sklearn when prediction matters more than interpretation. Many real projects need both.</div>
+        </section>
+
+        <section data-pane="lessons" hidden>
+
+          <article class="card mt-3">
+            <h3>1. OLS regression with R-style formulas</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~40 min</span>
+            <pre><code class="language-python">import statsmodels.formula.api as smf
+import statsmodels.api as sm
+
+m = smf.ols("price ~ sqft + bedrooms + C(neighborhood)", data=df).fit()
+print(m.summary())</code></pre>
+            <div class="lesson-block mt-2"><b>Reading the summary.</b></div>
+            <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+              <li><b>coef</b> — estimated effect size of each predictor.</li>
+              <li><b>std err</b> — uncertainty in that estimate.</li>
+              <li><b>t / P&gt;|t|</b> — is this coefficient statistically distinguishable from zero?</li>
+              <li><b>[0.025  0.975]</b> — 95% confidence interval.</li>
+              <li><b>R² / Adj. R²</b> — proportion of variance explained.</li>
+              <li><b>F-statistic</b> — is the model overall better than the intercept?</li>
+            </ul>
+            <div class="lesson-block bad mt-2"><b>Common mistake.</b> Reading p-values without checking <i>assumptions</i>. A significant coefficient under broken assumptions is not evidence.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>2. Coefficient interpretation</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~25 min</span>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li><b>Continuous predictor:</b> "for each one-unit increase in <code>x</code>, holding others fixed, <code>y</code> changes by β."</li>
+              <li><b>Categorical (one-hot):</b> coefficient is the difference vs the reference category.</li>
+              <li><b>Log-transformed y:</b> coefficient ≈ percentage change for small β.</li>
+              <li><b>Interactions (<code>x1:x2</code>):</b> the slope on x1 changes with x2 — interpret jointly.</li>
+            </ul>
+            <div class="lesson-block warn mt-2"><b>Always say "holding others fixed."</b> A coefficient is the partial effect; without that phrase, the interpretation is wrong.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>3. Model diagnostics</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~45 min</span>
+            <pre><code class="language-python">import statsmodels.api as sm
+import matplotlib.pyplot as plt
+
+resid = m.resid
+fitted = m.fittedvalues
+
+# 1. Residuals vs fitted — look for structure
+plt.scatter(fitted, resid, s=8); plt.axhline(0)
+
+# 2. QQ plot — normality of residuals
+sm.qqplot(resid, line="s")
+
+# 3. Heteroskedasticity (Breusch-Pagan)
+from statsmodels.stats.diagnostic import het_breuschpagan
+lm, lm_p, f, f_p = het_breuschpagan(resid, m.model.exog)
+
+# 4. Multicollinearity (VIF)
+from statsmodels.stats.outliers_influence import variance_inflation_factor
+X = m.model.exog
+vifs = [variance_inflation_factor(X, i) for i in range(X.shape[1])]</code></pre>
+            <table class="tab mt-2">
+              <tr><th>Assumption</th><th>Check</th><th>Fix</th></tr>
+              <tr><td>Linearity</td><td>Residuals vs fitted</td><td>Add interactions/polynomials</td></tr>
+              <tr><td>Homoskedasticity</td><td>Breusch-Pagan</td><td>Robust SEs (HC3) or transform y</td></tr>
+              <tr><td>Normality of residuals</td><td>QQ plot</td><td>For inference at small n; less critical at large n</td></tr>
+              <tr><td>No multicollinearity</td><td>VIF &lt; ~5</td><td>Drop or combine correlated predictors</td></tr>
+              <tr><td>Independence</td><td>Domain knowledge / Durbin-Watson</td><td>Model the dependence (panel/time)</td></tr>
+            </table>
+          </article>
+
+          <article class="card mt-3">
+            <h3>4. Robust standard errors</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~15 min</span>
+            <pre><code class="language-python">m_robust = smf.ols("price ~ sqft + bedrooms", data=df).fit(cov_type="HC3")
+m_cluster = smf.ols("y ~ x", data=df).fit(cov_type="cluster", cov_kwds={"groups": df["firm_id"]})</code></pre>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> When residuals look heteroskedastic, use HC3 robust SEs. When observations cluster (multiple rows per firm/user), use cluster-robust SEs.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>5. GLM — beyond linear regression</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~30 min</span>
+            <pre><code class="language-python"># Logistic regression with summary
+m = smf.logit("survived ~ age + C(sex) + C(pclass)", data=titanic).fit()
+print(m.summary())
+# Log-odds → odds ratio
+np.exp(m.params)
+
+# Poisson regression for counts
+smf.glm("count ~ x1 + x2", data=df, family=sm.families.Poisson()).fit()</code></pre>
+            <div class="lesson-block warn mt-2"><b>Logistic coefficient interpretation:</b> a coefficient β means the <i>log-odds</i> change by β per unit. Exponentiate to get the odds ratio.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>6. Time series: ARIMA / SARIMAX</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~35 min</span>
+            <pre><code class="language-python">from statsmodels.tsa.arima.model import ARIMA
+
+m = ARIMA(ts, order=(1,1,1)).fit()
+m.summary()
+forecast = m.get_forecast(steps=12)
+forecast.predicted_mean
+forecast.conf_int()</code></pre>
+            <div class="lesson-block bad mt-2"><b>Common mistake.</b> Fitting ARIMA without checking stationarity (ADF test) and without holding out the last segment for evaluation.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>7. Causal-style analyses (overview)</h3>
+            <span class="pill pill-pass">Pass</span> <span class="pill pill-muted">~15 min</span>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li><b>Difference-in-differences</b> — interaction of group × post.</li>
+              <li><b>Fixed effects</b> — include category dummies to absorb unit-level confounders.</li>
+              <li><b>Instrumental variables</b> — <code>linearmodels</code> (companion package) for IV-2SLS.</li>
+            </ul>
+          </article>
+
+        </section>
+
+        <section data-pane="vs" hidden>
+          <div class="card mt-3">
+            <h3>statsmodels vs scikit-learn — when each wins</h3>
+            <table class="tab mt-2">
+              <tr><th>Need</th><th>Library</th><th>Why</th></tr>
+              <tr><td>Coefficient + p-value + CI</td><td>statsmodels</td><td>sklearn doesn't expose them.</td></tr>
+              <tr><td>Best test-set RMSE / AUC</td><td>scikit-learn</td><td>Pipelines, CV, tree ensembles, tuning.</td></tr>
+              <tr><td>Hypothesis testing</td><td>statsmodels</td><td>Wald, LR, F-tests built in.</td></tr>
+              <tr><td>Production ML</td><td>scikit-learn</td><td>Pipelines, joblib, ecosystem.</td></tr>
+              <tr><td>Time series with intervals</td><td>statsmodels</td><td>SARIMAX, structural models.</td></tr>
+              <tr><td>Tabular ML on 100k+ rows</td><td>scikit-learn</td><td>HistGradientBoosting, scalable.</td></tr>
+              <tr><td>Stakeholder report</td><td>statsmodels</td><td>The summary table is the deliverable.</td></tr>
+            </table>
+            <div class="lesson-block good mt-3"><b>Best practice.</b> In analytics work, do both: a <code>statsmodels</code> OLS for the report, a <code>sklearn</code> model for the prediction pipeline.</div>
+          </div>
+        </section>
+
+        <section data-pane="practice" hidden>
+          <div class="card mt-3">
+            <h3>Drills</h3>
+            <ol class="list-decimal pl-5 text-sm mt-2 space-y-1">
+              <li>Fit OLS on housing: <code>price ~ sqft + bedrooms + C(neighborhood)</code>. Read the summary aloud.</li>
+              <li>Compare default SEs to HC3 robust SEs. Which coefficients change significance?</li>
+              <li>Run residual vs fitted, QQ, and Breusch-Pagan diagnostics. Document each finding.</li>
+              <li>Compute VIFs; drop any predictor &gt; 10; refit.</li>
+              <li>Fit a logit on Titanic; report odds ratios for sex and class.</li>
+              <li>Fit ARIMA(p,d,q) to a monthly series; report a 12-step forecast with 95% intervals.</li>
+              <li>Re-fit the housing model with sklearn LinearRegression in a Pipeline; compare RMSE on a held-out split. When are the two models effectively the same?</li>
+            </ol>
+          </div>
+          <details class="collapsible mt-3">
+            <summary>Interview classics</summary>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>Interpret a coefficient of 0.42 in <code>log(price) ~ sqft</code>.</li>
+              <li>What's heteroskedasticity and why does it break OLS inference (but not point estimates)?</li>
+              <li>Why use HC3 vs HC0?</li>
+              <li>Difference between R² and adjusted R²?</li>
+              <li>When is a non-significant coefficient still important?</li>
+            </ul>
+          </details>
+        </section>
+
+        <section data-pane="guide" hidden>
+          <div class="grid-cards mt-3">
+            <div class="card"><span class="pill pill-pass">Pass</span><p class="text-sm mt-2">You can fit OLS and read the summary header.</p></div>
+            <div class="card"><span class="pill pill-mid">Mid</span><p class="text-sm mt-2">You interpret coefficients correctly, run robust SEs, check assumptions.</p></div>
+            <div class="card"><span class="pill pill-deep">Deep</span><p class="text-sm mt-2">You design inference studies, justify model choice, diagnose every assumption, and write a report a domain expert can challenge.</p></div>
+          </div>
+        </section>
+
+        <div class="h-rule"></div>
+        <div class="card flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h3>Mark complete</h3>
+            <p class="text-sm" style="color:var(--muted)">When you can interpret an OLS summary cold and pick HC3 vs cluster SEs by reading the data, move to specialization.</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="px-3 py-1.5 rounded-lg text-white font-semibold" style="background:var(--accent)"
+                    onclick="PDA.toggleDone('statsmodels')">Toggle done ✓</button>
+            <a class="px-3 py-1.5 rounded-lg border" style="border-color:var(--border)" href="specialization.html">Next: Specialization paths →</a>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "statsmodels", crumbs: [
+      {label:"Home", href:"../index.html"},{label:"Libraries"},{label:"statsmodels"}]});
+    document.querySelectorAll(".tabbtn").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.tab;
+      document.querySelectorAll(".tabbtn").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-pane]").forEach(p => p.hidden = (p.dataset.pane !== k));
+    }));
+  </script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Seaborn — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <div class="flex items-center gap-2 mb-2 flex-wrap">
+          <span class="pill tier-tier-1">Tier 1 — Core</span>
+          <span class="pill pill-mid">Depth: Mid</span>
+          <span class="pill pill-muted">⏱ Learn 1 week · Confidence 2–3 weeks</span>
+          <span class="pill pill-muted">Direct use — built on Matplotlib</span>
+        </div>
+        <h1 class="section-title">Seaborn — statistical visualization, fast</h1>
+        <p class="section-sub">Concise, opinionated chart functions for tidy DataFrames. The fastest way to a publication-quality EDA chart.</p>
+
+        <div class="tabbar mt-4">
+          <div class="tabbtn active" data-tab="overview">Overview</div>
+          <div class="tabbtn" data-tab="lessons">Lessons</div>
+          <div class="tabbtn" data-tab="practice">Practice</div>
+          <div class="tabbtn" data-tab="guide">Deep / Mid / Pass guide</div>
+        </div>
+
+        <section data-pane="overview">
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <h3>What problem does it solve?</h3>
+              <p class="text-sm mt-2">Matplotlib gives you control. Seaborn gives you <i>defaults that work</i>: sensible color palettes, automatic error bands, faceting, statistical aggregation built into the chart functions.</p>
+            </div>
+            <div class="card">
+              <h3>Where it sits</h3>
+              <p class="text-sm mt-2">Exploration and communication. Seaborn calls Matplotlib under the hood — you can mix the two freely. <code>sns.boxplot(...)</code> returns a Matplotlib <code>Axes</code> you can keep customizing.</p>
+            </div>
+          </div>
+          <div class="lesson-block mt-3"><b>Big idea.</b> Seaborn's chart functions all take a <i>tidy</i> DataFrame and the names of columns to map to <code>x</code>, <code>y</code>, <code>hue</code>, <code>size</code>, <code>style</code>, and facets. Get the data shape right and the chart is one line.</div>
+          <div class="grid-cards mt-3">
+            <div class="card"><b>Use Seaborn for</b><p class="text-sm mt-1" style="color:var(--muted)">EDA, distributions, group comparisons, regression overlays, pairplots, heatmaps.</p></div>
+            <div class="card"><b>Use Matplotlib for</b><p class="text-sm mt-1" style="color:var(--muted)">Exact-control report figures, custom annotations, weird non-tabular plots.</p></div>
+            <div class="card"><b>Avoid</b><p class="text-sm mt-1" style="color:var(--muted)">Untidy data — pivot back to long form first.</p></div>
+          </div>
+        </section>
+
+        <section data-pane="lessons" hidden>
+
+          <article class="card mt-3">
+            <h3>1. The Seaborn way: tidy data + variable mapping</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~25 min</span>
+            <pre><code class="language-python">import seaborn as sns, matplotlib.pyplot as plt
+sns.set_theme(style="whitegrid", context="notebook")
+
+tips = sns.load_dataset("tips")    # built-in for practice
+sns.scatterplot(data=tips, x="total_bill", y="tip",
+                hue="time", size="size", style="smoker")
+plt.show()</code></pre>
+            <div class="lesson-block mt-2"><b>Mapping vocabulary.</b> <code>x</code>, <code>y</code> = positions; <code>hue</code> = color; <code>size</code> = marker size; <code>style</code> = marker shape / linestyle; <code>col</code>/<code>row</code> = facets.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>2. Distribution plots</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~25 min</span>
+            <pre><code class="language-python">sns.histplot(tips, x="total_bill", hue="sex", kde=True, bins=30)
+sns.kdeplot(tips, x="total_bill", hue="sex", fill=True, common_norm=False)
+sns.ecdfplot(tips, x="total_bill", hue="sex")    # underrated
+sns.displot(tips, x="total_bill", col="time", row="sex", kde=True)</code></pre>
+            <div class="lesson-block warn mt-2"><b>Bin counts matter.</b> Try 20 / 30 / 50 bins before trusting the shape. KDE is smoother but can hide multimodality.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>3. Categorical plots</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~25 min</span>
+            <pre><code class="language-python">sns.boxplot(data=tips, x="day", y="total_bill", hue="sex")
+sns.violinplot(data=tips, x="day", y="total_bill", hue="sex", split=True)
+sns.barplot(data=tips, x="day", y="total_bill", hue="sex", errorbar=("ci", 95))
+sns.stripplot(data=tips, x="day", y="total_bill", hue="sex", dodge=True, alpha=.5)
+# Higher-level facet wrapper
+sns.catplot(data=tips, kind="box", x="day", y="total_bill", col="time")</code></pre>
+            <div class="lesson-block bad mt-2"><b>Common mistake.</b> Bar chart where a box plot would tell the truth. A bar of means hides spread; a box shows it.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>4. Relationship plots</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~20 min</span>
+            <pre><code class="language-python">sns.lmplot(data=tips, x="total_bill", y="tip", hue="time")
+sns.relplot(data=tips, kind="line", x="size", y="tip", hue="day", errorbar="se")
+sns.jointplot(data=tips, x="total_bill", y="tip", kind="hex")</code></pre>
+          </article>
+
+          <article class="card mt-3">
+            <h3>5. Heatmaps and pairplots</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~25 min</span>
+            <pre><code class="language-python">corr = tips.select_dtypes("number").corr()
+import numpy as np
+mask = np.triu(np.ones_like(corr, dtype=bool))
+sns.heatmap(corr, mask=mask, annot=True, fmt=".2f",
+            cmap="coolwarm", center=0, vmin=-1, vmax=1)
+
+iris = sns.load_dataset("iris")
+sns.pairplot(iris, hue="species", corner=True)</code></pre>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> Mask the upper triangle of a correlation heatmap — it duplicates information. Always center diverging colormaps at zero.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>6. Faceting and theming</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~20 min</span>
+            <pre><code class="language-python">g = sns.FacetGrid(tips, col="day", row="time", margin_titles=True, height=2.4)
+g.map_dataframe(sns.histplot, x="total_bill", bins=20)
+g.set_axis_labels("Total bill ($)", "Count")
+
+# Themes
+sns.set_theme(context="talk", style="ticks", palette="deep")
+# Fine-grained palettes
+sns.color_palette("flare", as_cmap=True)
+sns.color_palette("Set2")</code></pre>
+          </article>
+
+          <article class="card mt-3">
+            <h3>7. When Seaborn is the fastest choice</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~10 min</span>
+            <ul class="list-disc pl-5 text-sm space-y-1 mt-2">
+              <li>Comparing distributions across groups.</li>
+              <li>Showing relationships with built-in regression lines and CIs.</li>
+              <li>Faceting by one or two categorical variables.</li>
+              <li>EDA dashboards where you want consistent styling for free.</li>
+            </ul>
+            <div class="lesson-block warn mt-2"><b>Drop down to Matplotlib when:</b> you need exact axis control, custom annotations, non-rectangular layouts, or you're producing a final report figure.</div>
+          </article>
+
+        </section>
+
+        <section data-pane="practice" hidden>
+          <div class="card mt-3">
+            <h3>EDA storyboard (Titanic)</h3>
+            <ol class="list-decimal pl-5 text-sm mt-2 space-y-1">
+              <li>Histogram of <code>fare</code>, hued by <code>survived</code>.</li>
+              <li>Boxplot of <code>fare</code> by <code>class</code>, hued by <code>sex</code>.</li>
+              <li>Bar chart of survival rate by <code>class</code> and <code>sex</code> (use <code>barplot</code> with mean of survived).</li>
+              <li>Faceted histogram of <code>age</code> by <code>class</code> and <code>sex</code>.</li>
+              <li>Heatmap of feature correlations (numeric columns only).</li>
+              <li>Pairplot of (age, fare, family_size) hued by survived.</li>
+              <li>Combine all six into a 6-panel report PNG using <code>subplots</code> + Seaborn calls.</li>
+            </ol>
+          </div>
+          <details class="collapsible mt-3">
+            <summary>Interview classics</summary>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>What does Seaborn add over Matplotlib?</li>
+              <li>Difference between <code>relplot</code>, <code>lmplot</code>, and <code>scatterplot</code>?</li>
+              <li>How would you visualize a (n=10000) scatter without overplotting?</li>
+              <li>When would you choose ECDF over histogram?</li>
+            </ul>
+          </details>
+        </section>
+
+        <section data-pane="guide" hidden>
+          <div class="grid-cards mt-3">
+            <div class="card"><span class="pill pill-pass">Pass</span><p class="text-sm mt-2">You can call <code>histplot</code>, <code>boxplot</code>, <code>scatterplot</code> on a tidy DataFrame.</p></div>
+            <div class="card"><span class="pill pill-mid">Mid</span><p class="text-sm mt-2">You facet, theme, and combine Seaborn with Matplotlib for polished EDA.</p></div>
+            <div class="card"><span class="pill pill-deep">Deep</span><p class="text-sm mt-2">You build storyboards: every chart answers one question, the palette is consistent, and the figure file is reproducible from a single function.</p></div>
+          </div>
+        </section>
+
+        <div class="h-rule"></div>
+        <div class="card flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h3>Mark complete</h3>
+            <p class="text-sm" style="color:var(--muted)">When you can produce a coherent six-panel EDA storyboard in 30 minutes, you're ready for sklearn.</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="px-3 py-1.5 rounded-lg text-white font-semibold" style="background:var(--accent)"
+                    onclick="PDA.toggleDone('seaborn')">Toggle done ✓</button>
+            <a class="px-3 py-1.5 rounded-lg border" style="border-color:var(--border)" href="sklearn.html">Next: scikit-learn →</a>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "seaborn", crumbs: [
+      {label:"Home", href:"../index.html"},{label:"Libraries"},{label:"Seaborn"}]});
+    document.querySelectorAll(".tabbtn").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.tab;
+      document.querySelectorAll(".tabbtn").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-pane]").forEach(p => p.hidden = (p.dataset.pane !== k));
+    }));
+  </script>
+</body>
+</html>

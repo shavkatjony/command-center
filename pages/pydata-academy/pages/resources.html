@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Resources — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <h1 class="section-title">Resources hub</h1>
+        <p class="section-sub">Documentation, cheat sheets, glossary, library comparison, best-practice checklists, interview prep, and project templates — in one place.</p>
+
+        <div class="tabbar mt-4">
+          <div class="tabbtn active" data-tab="docs">Official docs</div>
+          <div class="tabbtn" data-tab="cheats">Cheat sheets</div>
+          <div class="tabbtn" data-tab="glossary">Glossary</div>
+          <div class="tabbtn" data-tab="compare">Library comparison</div>
+          <div class="tabbtn" data-tab="checklists">Best-practice checklists</div>
+          <div class="tabbtn" data-tab="interview">Interview prep</div>
+          <div class="tabbtn" data-tab="templates">Project templates</div>
+          <div class="tabbtn" data-tab="reading">Further reading</div>
+        </div>
+
+        <!-- Official docs -->
+        <section data-pane="docs">
+          <div class="grid-cards mt-3">
+            <div class="card"><div class="font-semibold">NumPy</div>
+              <ul class="text-sm mt-1 space-y-1">
+                <li><a class="link" href="https://numpy.org/doc/stable/" target="_blank" rel="noopener">numpy.org/doc/stable</a></li>
+                <li><a class="link" href="https://numpy.org/doc/stable/user/basics.broadcasting.html" target="_blank" rel="noopener">Broadcasting guide</a></li>
+              </ul></div>
+            <div class="card"><div class="font-semibold">pandas</div>
+              <ul class="text-sm mt-1 space-y-1">
+                <li><a class="link" href="https://pandas.pydata.org/docs/" target="_blank" rel="noopener">pandas.pydata.org/docs</a></li>
+                <li><a class="link" href="https://pandas.pydata.org/docs/user_guide/10min.html" target="_blank" rel="noopener">10 minutes to pandas</a></li>
+              </ul></div>
+            <div class="card"><div class="font-semibold">Matplotlib</div>
+              <ul class="text-sm mt-1 space-y-1">
+                <li><a class="link" href="https://matplotlib.org/stable/" target="_blank" rel="noopener">matplotlib.org/stable</a></li>
+                <li><a class="link" href="https://matplotlib.org/stable/gallery/index.html" target="_blank" rel="noopener">Gallery</a></li>
+              </ul></div>
+            <div class="card"><div class="font-semibold">Seaborn</div>
+              <ul class="text-sm mt-1 space-y-1">
+                <li><a class="link" href="https://seaborn.pydata.org/" target="_blank" rel="noopener">seaborn.pydata.org</a></li>
+                <li><a class="link" href="https://seaborn.pydata.org/tutorial.html" target="_blank" rel="noopener">Tutorial</a></li>
+              </ul></div>
+            <div class="card"><div class="font-semibold">scikit-learn</div>
+              <ul class="text-sm mt-1 space-y-1">
+                <li><a class="link" href="https://scikit-learn.org/stable/" target="_blank" rel="noopener">scikit-learn.org/stable</a></li>
+                <li><a class="link" href="https://scikit-learn.org/stable/common_pitfalls.html" target="_blank" rel="noopener">Common pitfalls</a></li>
+              </ul></div>
+            <div class="card"><div class="font-semibold">SciPy</div>
+              <ul class="text-sm mt-1 space-y-1">
+                <li><a class="link" href="https://docs.scipy.org/doc/scipy/" target="_blank" rel="noopener">docs.scipy.org/doc/scipy</a></li>
+                <li><a class="link" href="https://docs.scipy.org/doc/scipy/tutorial/stats.html" target="_blank" rel="noopener">stats tutorial</a></li>
+              </ul></div>
+            <div class="card"><div class="font-semibold">statsmodels</div>
+              <ul class="text-sm mt-1 space-y-1">
+                <li><a class="link" href="https://www.statsmodels.org/stable/" target="_blank" rel="noopener">statsmodels.org/stable</a></li>
+                <li><a class="link" href="https://www.statsmodels.org/stable/examples/index.html" target="_blank" rel="noopener">Examples</a></li>
+              </ul></div>
+            <div class="card"><div class="font-semibold">Specialization</div>
+              <ul class="text-sm mt-1 space-y-1">
+                <li><a class="link" href="https://pytorch.org/" target="_blank" rel="noopener">PyTorch</a></li>
+                <li><a class="link" href="https://www.tensorflow.org/" target="_blank" rel="noopener">TensorFlow</a></li>
+                <li><a class="link" href="https://docs.dask.org/" target="_blank" rel="noopener">Dask</a></li>
+                <li><a class="link" href="https://spark.apache.org/docs/latest/api/python/" target="_blank" rel="noopener">PySpark</a></li>
+                <li><a class="link" href="https://requests.readthedocs.io/" target="_blank" rel="noopener">Requests</a></li>
+                <li><a class="link" href="https://www.crummy.com/software/BeautifulSoup/bs4/doc/" target="_blank" rel="noopener">BeautifulSoup</a></li>
+                <li><a class="link" href="https://spacy.io/" target="_blank" rel="noopener">spaCy</a></li>
+                <li><a class="link" href="https://opencv.org/" target="_blank" rel="noopener">OpenCV</a></li>
+              </ul></div>
+          </div>
+        </section>
+
+        <!-- Cheat sheets -->
+        <section data-pane="cheats" hidden>
+          <div class="card mt-3">
+            <h3>NumPy in 30 lines</h3>
+<pre><code class="language-python">import numpy as np
+rng = np.random.default_rng(0)
+
+# create
+np.zeros((3,4)); np.ones(5); np.arange(12).reshape(3,4); np.linspace(0,1,5)
+rng.normal(size=10); rng.integers(0,10,size=(3,3))
+
+# inspect
+a.shape; a.dtype; a.ndim; a.size; a.itemsize
+
+# select  (basic = view, boolean/fancy = copy)
+a[1, 2]; a[1]; a[:, 2]; a[a&gt;0]; a[[0,2]]
+
+# math (vectorized + broadcasting)
+a + b; a * 2; a @ b; np.sin(a); np.exp(a); np.clip(a, 0, 1)
+a.mean(axis=0); a.sum(axis=1); np.percentile(a, [25,50,75])
+
+# linalg
+np.linalg.solve(A, b); np.linalg.eig(A); np.linalg.svd(A)</code></pre>
+          </div>
+
+          <div class="card mt-3">
+            <h3>pandas in 40 lines</h3>
+<pre><code class="language-python">import pandas as pd
+
+# i/o
+df = pd.read_csv("x.csv", parse_dates=["date"], dtype={"id":"string"})
+df.to_parquet("x.parquet", index=False)
+
+# inspect
+df.head(); df.info(); df.describe(include="all"); df.dtypes; df.isna().sum()
+
+# select
+df["col"]; df[["a","b"]]; df.loc[mask, ["a","b"]]; df.iloc[0:5, 0:3]
+df.query("a &gt; 0 and b == 'x'")
+
+# clean
+df.dropna(subset=["x"]); df.fillna({"x": df["x"].median()})
+df.astype({"k":"category"})
+
+# transform
+df.assign(x2=lambda d: d["x"]**2).rename(columns={"x":"X"})
+
+# group / pivot
+df.groupby("k").agg(avg=("x","mean"), n=("x","size"))
+df.pivot_table(index="k", columns="g", values="x", aggfunc="mean")
+
+# reshape (tidy)
+df.melt(id_vars=["id"]); wide.stack(); long.unstack()
+
+# join
+left.merge(right, on="k", how="left", indicator=True)
+
+# time series
+ts.resample("W").mean(); ts.rolling(20).mean(); ts.shift(1); ts.pct_change()</code></pre>
+          </div>
+
+          <div class="card mt-3">
+            <h3>Matplotlib + Seaborn in 25 lines</h3>
+<pre><code class="language-python">import matplotlib.pyplot as plt, seaborn as sns
+sns.set_theme(style="whitegrid")
+
+fig, ax = plt.subplots(figsize=(7,4))
+ax.plot(x, y, label="trend"); ax.set(xlabel="x", ylabel="y", title="…")
+ax.legend(frameon=False); fig.tight_layout()
+fig.savefig("fig.png", dpi=200, bbox_inches="tight")
+
+# subplots
+fig, axes = plt.subplots(2, 2, figsize=(9,6), constrained_layout=True)
+
+# seaborn
+sns.histplot(df, x="x", hue="g", kde=True)
+sns.boxplot(df, x="g", y="x", hue="h")
+sns.lmplot(df, x="a", y="b", col="g")
+sns.heatmap(df.corr(numeric_only=True), annot=True, cmap="coolwarm", center=0)
+sns.pairplot(df, hue="g", corner=True)</code></pre>
+          </div>
+
+          <div class="card mt-3">
+            <h3>scikit-learn pipeline pattern</h3>
+<pre><code class="language-python">from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import StratifiedKFold, cross_val_score, GridSearchCV
+
+pre = ColumnTransformer([
+    ("num", Pipeline([("imp", SimpleImputer(strategy="median")), ("sc", StandardScaler())]), num_cols),
+    ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+])
+model = Pipeline([("pre", pre), ("clf", LogisticRegression(max_iter=1000))])
+
+cv = StratifiedKFold(5, shuffle=True, random_state=0)
+cross_val_score(model, X_train, y_train, cv=cv, scoring="roc_auc").mean()
+
+GridSearchCV(model, {"clf__C":[0.1,1,10]}, cv=cv, scoring="roc_auc", n_jobs=-1).fit(X_train,y_train)</code></pre>
+          </div>
+
+          <div class="card mt-3">
+            <h3>SciPy + statsmodels mini</h3>
+<pre><code class="language-python">from scipy import stats
+stats.ttest_ind(a, b, equal_var=False)
+stats.mannwhitneyu(a, b)
+stats.chi2_contingency(table)
+stats.bootstrap((x,), np.mean, n_resamples=10000).confidence_interval
+
+import statsmodels.formula.api as smf
+m = smf.ols("y ~ x1 + x2 + C(g)", data=df).fit(cov_type="HC3")
+print(m.summary())
+np.exp(smf.logit("y ~ x", data=df).fit().params)   # odds ratios</code></pre>
+          </div>
+        </section>
+
+        <!-- Glossary -->
+        <section data-pane="glossary" hidden>
+          <div class="card mt-3">
+            <input id="gloss-search" placeholder="Search glossary…" class="px-3 py-2 rounded-md border w-full md:w-1/2"
+                   style="border-color:var(--border); background:var(--bg-soft); color:var(--text)" />
+          </div>
+          <div id="glossary" class="mt-3 grid-cards"></div>
+        </section>
+
+        <!-- Library comparison -->
+        <section data-pane="compare" hidden>
+          <div class="card mt-3" style="overflow-x:auto">
+            <h3>When to reach for which library</h3>
+            <table class="tab mt-2">
+              <tr><th>Need</th><th>First choice</th><th>Backup</th><th>Why</th></tr>
+              <tr><td>Numerical math</td><td>NumPy</td><td>SciPy</td><td>SciPy wraps higher-level algorithms.</td></tr>
+              <tr><td>Tabular cleaning</td><td>pandas</td><td>Polars / DuckDB</td><td>pandas is universal; Polars is faster for medium data.</td></tr>
+              <tr><td>Quick chart</td><td>pandas <code>.plot</code></td><td>Matplotlib</td><td>OK for exploration, switch to Matplotlib for control.</td></tr>
+              <tr><td>Statistical chart</td><td>Seaborn</td><td>Matplotlib</td><td>Seaborn = Matplotlib with statistical defaults.</td></tr>
+              <tr><td>Predictive model</td><td>scikit-learn</td><td>statsmodels (linear)</td><td>sklearn has CV + pipelines; statsmodels has p-values.</td></tr>
+              <tr><td>Inference / report</td><td>statsmodels</td><td>SciPy</td><td>statsmodels gives the summary table.</td></tr>
+              <tr><td>Hypothesis test</td><td>SciPy stats</td><td>statsmodels</td><td>SciPy = single function; statsmodels = within a model.</td></tr>
+              <tr><td>Bigger than RAM</td><td>Polars / DuckDB</td><td>Dask → PySpark</td><td>Don't reach for Spark too early.</td></tr>
+              <tr><td>Images / audio</td><td>PyTorch</td><td>TensorFlow</td><td>PyTorch dominates research; TF strong in deployment.</td></tr>
+              <tr><td>NLP</td><td>spaCy + Transformers</td><td>NLTK</td><td>NLTK is mostly educational now.</td></tr>
+              <tr><td>Web data</td><td>Requests</td><td>Playwright</td><td>Use Playwright when JS rendering is required.</td></tr>
+              <tr><td>HTML parsing</td><td>BeautifulSoup</td><td>lxml</td><td>BS4 is more forgiving on messy HTML.</td></tr>
+            </table>
+          </div>
+        </section>
+
+        <!-- Best-practice checklists -->
+        <section data-pane="checklists" hidden>
+          <div class="grid-cards mt-3">
+            <div class="card">
+              <h3>Before writing code</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Created a venv and pinned <code>requirements.txt</code>.</li>
+                <li>Project structure: <code>data/</code>, <code>notebooks/</code>, <code>src/</code>, <code>reports/</code>.</li>
+                <li>Standard imports and seeds set.</li>
+                <li>Stated what success looks like.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Cleaning &amp; EDA</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Right dtypes (categories, dates, nullable ints).</li>
+                <li>Missing data audited; strategy decided.</li>
+                <li>Joins sanity-checked with row counts.</li>
+                <li>Hypotheses written down BEFORE plotting.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Visualization</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Explicit Matplotlib API.</li>
+                <li>Each chart answers ONE question.</li>
+                <li>Color-blind-safe palette.</li>
+                <li>Figures saved with <code>savefig</code>, not screenshotted.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Modeling</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Train/test split BEFORE preprocessing.</li>
+                <li>All transforms inside a Pipeline.</li>
+                <li>Right CV strategy (Stratified / Group / TimeSeries).</li>
+                <li>Metric chosen for the question, not by default.</li>
+                <li>Audited 5 leakage types (preprocess, target, time, group, tuning).</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Statistics &amp; inference</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Test chosen from the question, not the data.</li>
+                <li>Effect size and 95% CI reported, not just p-value.</li>
+                <li>Assumptions checked (residuals, VIF, BP).</li>
+                <li>Robust SEs when justified.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Communication</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Notebook runs top-to-bottom from a fresh kernel.</li>
+                <li>README explains how to reproduce in &lt; 10 min.</li>
+                <li>Findings summarized in plain English.</li>
+                <li>Limitations stated.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interview prep -->
+        <section data-pane="interview" hidden>
+          <div class="grid-cards mt-3">
+            <div class="card">
+              <h3>NumPy / pandas</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Explain broadcasting in 60 seconds with shapes (3,1,4) and (5,4).</li>
+                <li>View vs copy; SettingWithCopyWarning fix.</li>
+                <li>Why <code>apply(axis=1)</code> is usually a mistake.</li>
+                <li>Compute a 7-day rolling average per user with irregular dates.</li>
+                <li>Pivot vs <code>groupby + unstack</code> — when each is right.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Visualization</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Make a chart safe for color-blind readers.</li>
+                <li>50 lines on one axes — make it readable.</li>
+                <li>When ECDF beats histogram + KDE.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>scikit-learn</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Five types of leakage and how to avoid each.</li>
+                <li>CV strategy decision tree (KFold / Stratified / Group / TimeSeries).</li>
+                <li>Why a Pipeline matters even for a one-line model.</li>
+                <li>Imbalanced classification metrics and threshold selection.</li>
+                <li>Bias–variance tradeoff with one chart.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Statistics</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Pick the right test from a question.</li>
+                <li>Why p-value alone is insufficient.</li>
+                <li>Heteroskedasticity → HC3 SEs.</li>
+                <li>OLS coefficient interpretation in plain English.</li>
+                <li>When to bootstrap.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Behavioral / project</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Walk through one end-to-end project (problem → data → model → impact).</li>
+                <li>A time you found leakage in someone's analysis.</li>
+                <li>A model you shipped that was 'good enough' instead of 'best'.</li>
+                <li>A stakeholder who pushed for a metric you disagreed with — what you did.</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Practice resources</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li><a class="link" href="https://www.kaggle.com/" target="_blank" rel="noopener">Kaggle competitions + notebooks</a></li>
+                <li><a class="link" href="https://www.stratascratch.com/" target="_blank" rel="noopener">StrataScratch — DS/SQL practice</a></li>
+                <li><a class="link" href="https://platform.stratascratch.com/" target="_blank" rel="noopener">Real interview questions</a></li>
+                <li><a class="link" href="https://leetcode.com/" target="_blank" rel="noopener">LeetCode (algorithmic, only if asked)</a></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Project templates -->
+        <section data-pane="templates" hidden>
+          <div class="card mt-3">
+            <h3>Minimal project skeleton</h3>
+<pre><code class="language-python">my-project/
+├── data/{raw,interim,processed}/
+├── notebooks/
+│   ├── 01-eda.ipynb
+│   ├── 02-features.ipynb
+│   └── 03-model.ipynb
+├── src/
+│   ├── __init__.py
+│   ├── io.py
+│   ├── features.py
+│   ├── model.py
+│   └── evaluate.py
+├── reports/figures/
+├── tests/
+├── requirements.txt
+├── README.md
+└── .gitignore</code></pre>
+          </div>
+          <div class="card mt-3">
+            <h3>requirements.txt starter</h3>
+<pre><code class="language-python">numpy&gt;=1.26
+pandas&gt;=2.2
+matplotlib&gt;=3.8
+seaborn&gt;=0.13
+scikit-learn&gt;=1.4
+scipy&gt;=1.12
+statsmodels&gt;=0.14
+jupyterlab&gt;=4
+ipykernel&gt;=6
+pyarrow&gt;=15
+</code></pre>
+          </div>
+          <div class="card mt-3">
+            <h3>.gitignore starter</h3>
+<pre><code class="language-python">.venv/
+__pycache__/
+.ipynb_checkpoints/
+data/raw/
+data/interim/
+data/processed/
+*.pkl
+*.parquet
+*.joblib
+.DS_Store
+</code></pre>
+          </div>
+        </section>
+
+        <!-- Further reading -->
+        <section data-pane="reading" hidden>
+          <div class="grid-cards mt-3">
+            <div class="card"><h3>Books</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li><i>Python for Data Analysis</i> — Wes McKinney (the pandas book).</li>
+                <li><i>Hands-On Machine Learning with Scikit-Learn, Keras &amp; TensorFlow</i> — Aurélien Géron.</li>
+                <li><i>An Introduction to Statistical Learning</i> — James, Witten, Hastie, Tibshirani.</li>
+                <li><i>Statistical Rethinking</i> — Richard McElreath.</li>
+                <li><i>Storytelling with Data</i> — Cole Nussbaumer Knaflic.</li>
+              </ul>
+            </div>
+            <div class="card"><h3>Free online courses</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Andrew Ng — <i>Machine Learning Specialization</i>.</li>
+                <li>Fast.ai — <i>Practical Deep Learning for Coders</i>.</li>
+                <li>Caltech / CS156 — <i>Learning From Data</i>.</li>
+              </ul>
+            </div>
+            <div class="card"><h3>Datasets</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li><a class="link" href="https://www.kaggle.com/datasets" target="_blank" rel="noopener">Kaggle</a></li>
+                <li><a class="link" href="https://archive.ics.uci.edu/" target="_blank" rel="noopener">UCI Machine Learning Repository</a></li>
+                <li><a class="link" href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED (economics)</a></li>
+                <li><a class="link" href="https://data.gov/" target="_blank" rel="noopener">data.gov</a></li>
+                <li><a class="link" href="https://huggingface.co/datasets" target="_blank" rel="noopener">Hugging Face Datasets</a></li>
+              </ul>
+            </div>
+            <div class="card"><h3>Blogs / newsletters</h3>
+              <ul class="list-disc pl-5 text-sm mt-1 space-y-1">
+                <li>Sebastian Raschka — Ahead of AI.</li>
+                <li>Vicki Boykis — newsletter and essays on ML in production.</li>
+                <li>Chip Huyen — designing ML systems.</li>
+                <li>Practical Data Science (substack).</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "resources", crumbs: [
+      {label:"Home", href:"../index.html"},{label:"Resources"}]});
+    document.querySelectorAll(".tabbtn").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.tab;
+      document.querySelectorAll(".tabbtn").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-pane]").forEach(p => p.hidden = (p.dataset.pane !== k));
+    }));
+
+    // Glossary
+    const GLOSS = [
+      ["Array","NumPy ndarray: contiguous, typed n-dim block of memory."],
+      ["Broadcasting","Rule that lets NumPy align differently-shaped arrays for elementwise ops by virtually stretching size-1 dims."],
+      ["Vectorization","Replacing Python-level loops with NumPy/pandas operations executed in C — both shorter and much faster."],
+      ["Dtype","The element type of an array/Series (int64, float32, category, …). Wrong dtype = silent bugs."],
+      ["DataFrame","2D labelled table — a dict of Series sharing one index."],
+      ["Series","1D NumPy array + index + name. The column unit of pandas."],
+      ["Index","Labels on rows. Drives arithmetic alignment, joins, and reshaping."],
+      ["GroupBy","Split-apply-combine: split by key → apply per group → combine results."],
+      ["Pivot","Long → wide reshape with an index/columns/values triplet."],
+      ["Melt","Wide → long reshape (tidies up wide tables)."],
+      ["Tidy data","One observation per row, one variable per column. Default storage shape for analysis."],
+      ["Figure / Axes","Matplotlib's canvas / plotting-area split. Build with <code>fig, ax = plt.subplots()</code>."],
+      ["KDE","Kernel density estimate — a smooth alternative to a histogram."],
+      ["ECDF","Empirical cumulative distribution function — robust alternative to histogram/KDE."],
+      ["Pipeline","Sklearn object that chains preprocessing and a final estimator. Prevents the most common leakage."],
+      ["ColumnTransformer","Apply different transformers to different columns inside a Pipeline."],
+      ["Cross-validation","Split-and-evaluate scheme to estimate generalization error without using the test set."],
+      ["StratifiedKFold","CV that preserves class balance per fold — default for classification."],
+      ["GroupKFold","CV that keeps members of a group entirely in train or test (no overlap)."],
+      ["TimeSeriesSplit","CV with strict temporal ordering — train on past, evaluate on future."],
+      ["Leakage","Information from the test set or future leaking into training, inflating CV scores."],
+      ["Overfitting","Model fits training noise; train good, validation bad."],
+      ["Underfitting","Model is too simple; both train and validation are bad."],
+      ["Bias–variance tradeoff","Error decomposition: more flexible models reduce bias but increase variance."],
+      ["ROC-AUC","Probability that a random positive ranks above a random negative. Threshold-free."],
+      ["PR-AUC","Area under precision-recall curve. Better than ROC for imbalanced classes."],
+      ["F1","Harmonic mean of precision and recall."],
+      ["Calibration","Are predicted probabilities trustworthy as probabilities?"],
+      ["MAE / RMSE / R²","Regression metrics — absolute error, squared error, variance explained."],
+      ["Heteroskedasticity","Residual variance changes with fitted value. Breaks OLS standard errors."],
+      ["VIF","Variance Inflation Factor — multicollinearity diagnostic. >5–10 is concerning."],
+      ["Robust SE (HC3)","Standard errors that are valid under heteroskedasticity."],
+      ["p-value","Probability of seeing a statistic this extreme if the null is true. Not 'probability the effect exists.'"],
+      ["Confidence interval","Range that would contain the true parameter X% of the time across repeated samples."],
+      ["Bootstrap","Resampling technique to compute CIs for statistics with no closed-form distribution."],
+      ["OLS / GLM","Ordinary least squares / generalized linear model — interpretable regression families."],
+      ["Pyodide","CPython compiled to WebAssembly — what powers this site's lab."],
+    ];
+    function renderGloss(q) {
+      const list = GLOSS.filter(([t, d]) => !q || (t+" "+d).toLowerCase().includes(q.toLowerCase()));
+      document.getElementById("glossary").innerHTML = list.map(([t,d]) => `
+        <div class="card"><div class="font-semibold">${t}</div><div class="text-sm mt-1" style="color:var(--muted)">${d}</div></div>
+      `).join("");
+    }
+    document.getElementById("gloss-search").addEventListener("input", e => renderGloss(e.target.value));
+    renderGloss("");
+  </script>
+</body>
+</html>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>SciPy — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <div class="flex items-center gap-2 mb-2 flex-wrap">
+          <span class="pill tier-tier-2">Tier 2 — Critical Support</span>
+          <span class="pill pill-mid">Depth: Mid</span>
+          <span class="pill pill-muted">⏱ Learn 1–2 weeks · Confidence 3–5 weeks</span>
+          <span class="pill pill-muted">Mostly supporting + direct for stats/optimize</span>
+        </div>
+        <h1 class="section-title">SciPy — scientific computing on top of NumPy</h1>
+        <p class="section-sub">Distributions, hypothesis tests, optimization, sparse matrices. Where NumPy stops being enough.</p>
+
+        <div class="tabbar mt-4">
+          <div class="tabbtn active" data-tab="overview">Overview</div>
+          <div class="tabbtn" data-tab="lessons">Lessons</div>
+          <div class="tabbtn" data-tab="practice">Practice</div>
+          <div class="tabbtn" data-tab="guide">Deep / Mid / Pass guide</div>
+        </div>
+
+        <section data-pane="overview">
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <h3>What problem does it solve?</h3>
+              <p class="text-sm mt-2">NumPy gives you arrays and basic math. SciPy adds the algorithms you find in a numerical-methods textbook: probability distributions, hypothesis tests, optimizers, integrators, sparse matrices, signal processing, and more.</p>
+            </div>
+            <div class="card">
+              <h3>Where it sits</h3>
+              <p class="text-sm mt-2">Partly direct use (<code>scipy.stats</code>, <code>scipy.optimize</code>) — partly supporting engine (sklearn, statsmodels, and image libraries pull from SciPy). You don't need every submodule; learn <code>stats</code> first.</p>
+            </div>
+          </div>
+          <div class="lesson-block mt-3"><b>Big idea.</b> Statistics tells you whether a pattern is real. SciPy is where that toolkit lives in Python — distributions you can sample from, parameters you can fit, and tests you can apply.</div>
+        </section>
+
+        <section data-pane="lessons" hidden>
+
+          <article class="card mt-3">
+            <h3>1. Module map</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~10 min</span>
+            <table class="tab mt-2">
+              <tr><th>Module</th><th>Use it for</th></tr>
+              <tr><td><code>scipy.stats</code></td><td>Distributions, hypothesis tests, descriptive stats</td></tr>
+              <tr><td><code>scipy.optimize</code></td><td>Function minimization, curve fitting, root finding</td></tr>
+              <tr><td><code>scipy.integrate</code></td><td>Numerical integration, ODE solvers</td></tr>
+              <tr><td><code>scipy.linalg</code></td><td>Advanced linear algebra (LU, QR, Cholesky)</td></tr>
+              <tr><td><code>scipy.sparse</code></td><td>Sparse matrices for high-dim/text data</td></tr>
+              <tr><td><code>scipy.signal</code></td><td>Filters, FFTs, signal processing</td></tr>
+              <tr><td><code>scipy.spatial</code></td><td>KD-trees, distance metrics, Voronoi</td></tr>
+            </table>
+          </article>
+
+          <article class="card mt-3">
+            <h3>2. Distributions — sample, fit, evaluate</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~40 min</span>
+            <pre><code class="language-python">from scipy import stats
+import numpy as np
+
+# Frozen distribution — fix parameters, then call methods
+norm = stats.norm(loc=2, scale=0.5)
+norm.pdf(2.0); norm.cdf(2.5); norm.ppf(0.975)   # density / cdf / quantile
+sample = norm.rvs(size=1000, random_state=0)
+
+# Fit a distribution to data
+mu, sigma = stats.norm.fit(sample)              # MLE estimates
+
+# Common distributions to know:
+# norm, t, chi2, f, binom, poisson, expon, beta, gamma, lognorm, uniform</code></pre>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> Use <i>frozen</i> distributions (<code>stats.norm(loc=2, scale=.5)</code>) when parameters are reused — it's faster and more readable.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>3. Hypothesis tests — what to use when</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~50 min</span>
+            <pre><code class="language-python"># Compare means of two independent groups (Welch's t-test by default in 2024+)
+stats.ttest_ind(group_a, group_b, equal_var=False)
+
+# Paired samples (same subjects measured twice)
+stats.ttest_rel(before, after)
+
+# Non-parametric alternatives (no normality assumption)
+stats.mannwhitneyu(a, b)        # two independent groups
+stats.wilcoxon(before, after)   # paired
+
+# Categorical: independence between two factors
+stats.chi2_contingency(table_2x2)
+
+# More than two groups
+stats.f_oneway(g1, g2, g3)      # one-way ANOVA
+stats.kruskal(g1, g2, g3)       # non-parametric
+
+# Goodness of fit
+stats.kstest(sample, "norm", args=(0, 1))</code></pre>
+            <table class="tab mt-3">
+              <tr><th>Question</th><th>Test</th></tr>
+              <tr><td>Are the means of two groups different?</td><td>t-test (or Mann-Whitney)</td></tr>
+              <tr><td>Did a treatment change paired measurements?</td><td>paired t-test (or Wilcoxon)</td></tr>
+              <tr><td>Are two categorical variables associated?</td><td>chi-square</td></tr>
+              <tr><td>Do 3+ groups have the same mean?</td><td>ANOVA (or Kruskal-Wallis)</td></tr>
+              <tr><td>Does this sample come from this distribution?</td><td>K-S test</td></tr>
+            </table>
+            <div class="lesson-block bad mt-3"><b>Common mistake.</b> Reporting only the p-value. Always report the <i>effect size</i> (mean difference, Cohen's d, odds ratio) and a confidence interval. p &lt; 0.05 ≠ "important."</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>4. Confidence intervals via bootstrap</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~25 min</span>
+            <pre><code class="language-python">res = stats.bootstrap((sample,), np.mean, n_resamples=10_000,
+                      confidence_level=0.95, random_state=0)
+res.confidence_interval.low, res.confidence_interval.high</code></pre>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> When you can't write down the sampling distribution analytically, bootstrap. It works for any statistic — medians, ratios, R², AUC.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>5. Optimization &amp; curve fitting</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~30 min</span>
+            <pre><code class="language-python">from scipy.optimize import minimize, curve_fit
+
+def loss(params, X, y):
+    a, b = params
+    return ((y - (a*X + b))**2).mean()
+
+res = minimize(loss, x0=[0, 0], args=(X, y), method="L-BFGS-B")
+res.x, res.fun
+
+# Curve fitting with parameter standard errors
+def model(x, a, b, c): return a * np.exp(-b*x) + c
+popt, pcov = curve_fit(model, x, y, p0=[1, 0.1, 0.0])
+np.sqrt(np.diag(pcov))   # parameter standard errors</code></pre>
+            <div class="lesson-block warn mt-2"><b>Always pass good initial values</b> (<code>x0</code>, <code>p0</code>) and check convergence (<code>res.success</code>). Optimizers fail silently on bad starts.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>6. Sparse matrices &amp; signal/integrate (overview)</h3>
+            <span class="pill pill-pass">Pass</span> <span class="pill pill-muted">~20 min</span>
+            <pre><code class="language-python">from scipy.sparse import csr_matrix
+M = csr_matrix(dense_matrix)            # store only non-zeros — huge for text
+M.dot(v)
+
+from scipy import signal
+b, a = signal.butter(4, 0.2)            # design a Butterworth filter
+y_smooth = signal.filtfilt(b, a, y)
+
+from scipy import integrate
+val, err = integrate.quad(lambda x: np.exp(-x**2), 0, 1)</code></pre>
+          </article>
+
+          <article class="card mt-3">
+            <h3>7. SciPy vs NumPy — when to switch</h3>
+            <table class="tab mt-2">
+              <tr><th>Need</th><th>Library</th></tr>
+              <tr><td>Mean, std, percentile of an array</td><td>NumPy</td></tr>
+              <tr><td>Sample from a named distribution</td><td>SciPy stats</td></tr>
+              <tr><td>Run a t-test, chi-square, ANOVA</td><td>SciPy stats</td></tr>
+              <tr><td>Find the minimum of a function</td><td>SciPy optimize</td></tr>
+              <tr><td>Solve <code>Ax = b</code> small dense</td><td>NumPy linalg</td></tr>
+              <tr><td>Sparse matrices</td><td>SciPy sparse</td></tr>
+            </table>
+          </article>
+
+        </section>
+
+        <section data-pane="practice" hidden>
+          <div class="card mt-3">
+            <h3>Drills</h3>
+            <ol class="list-decimal pl-5 text-sm mt-2 space-y-1">
+              <li>Sample 10,000 values from N(0,1); fit <code>stats.norm</code> back; compare to true parameters.</li>
+              <li>Run a Welch's t-test comparing tip amounts between weekday and weekend in the tips dataset.</li>
+              <li>For the same data, run Mann-Whitney; explain the difference in assumptions.</li>
+              <li>Build a 2×2 contingency table of survival vs sex on Titanic; chi-square test it.</li>
+              <li>Bootstrap a 95% CI for the median fare on Titanic.</li>
+              <li>Fit <code>a*exp(-b*x)+c</code> to noisy data with <code>curve_fit</code>; report parameter standard errors.</li>
+              <li>Minimize a 2D Rosenbrock function with <code>scipy.optimize.minimize</code>; compare BFGS vs Nelder-Mead.</li>
+            </ol>
+          </div>
+          <details class="collapsible mt-3">
+            <summary>Interview classics</summary>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>What's the difference between a t-test and a Mann-Whitney U test?</li>
+              <li>When do you bootstrap instead of use a closed-form CI?</li>
+              <li>Why is reporting only a p-value insufficient?</li>
+              <li>Sparse vs dense — when does sparse pay off?</li>
+            </ul>
+          </details>
+        </section>
+
+        <section data-pane="guide" hidden>
+          <div class="grid-cards mt-3">
+            <div class="card"><span class="pill pill-pass">Pass</span><p class="text-sm mt-2">You can call <code>stats.ttest_ind</code> and read a p-value.</p></div>
+            <div class="card"><span class="pill pill-mid">Mid</span><p class="text-sm mt-2">You choose the right test, report effect sizes and CIs, and bootstrap when needed.</p></div>
+            <div class="card"><span class="pill pill-deep">Deep</span><p class="text-sm mt-2">You design experiments end-to-end: pick a test, check assumptions, compute power, fit distributions, optimize loss functions.</p></div>
+          </div>
+        </section>
+
+        <div class="h-rule"></div>
+        <div class="card flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h3>Mark complete</h3>
+            <p class="text-sm" style="color:var(--muted)">Move on once you can pick the right test for a question without checking a flowchart.</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="px-3 py-1.5 rounded-lg text-white font-semibold" style="background:var(--accent)"
+                    onclick="PDA.toggleDone('scipy')">Toggle done ✓</button>
+            <a class="px-3 py-1.5 rounded-lg border" style="border-color:var(--border)" href="statsmodels.html">Next: statsmodels →</a>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "scipy", crumbs: [
+      {label:"Home", href:"../index.html"},{label:"Libraries"},{label:"SciPy"}]});
+    document.querySelectorAll(".tabbtn").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.tab;
+      document.querySelectorAll(".tabbtn").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-pane]").forEach(p => p.hidden = (p.dataset.pane !== k));
+    }));
+  </script>
+</body>
+</html>

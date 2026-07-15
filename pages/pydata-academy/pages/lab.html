@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Practice Lab — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+  <style>
+    .editor {
+      width: 100%; min-height: 320px; resize: vertical;
+      background: var(--code-bg); color: var(--code-fg);
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 1rem; font-family: 'JetBrains Mono', monospace; font-size: .9rem; line-height: 1.55;
+      tab-size: 4;
+    }
+    .lab-out { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px;
+               padding: .9rem 1rem; min-height: 80px; white-space: pre-wrap; font-family: 'JetBrains Mono', monospace;
+               font-size: .85rem; }
+    .lab-img img { max-width: 100%; border-radius: 8px; border: 1px solid var(--border); }
+    .chip { padding: .15rem .5rem; border-radius: 999px; font-size: .72rem; font-weight: 600;
+            background: var(--bg-soft); color: var(--muted); border: 1px solid var(--border); cursor: pointer; }
+    .chip.active { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <h1 class="section-title">Practice Lab</h1>
+        <p class="section-sub">A real Python sandbox in your browser — NumPy, pandas, Matplotlib, scikit-learn included. Powered by Pyodide.</p>
+
+        <div class="tabbar mt-4">
+          <div class="tabbtn active" data-tab="sandbox">Sandbox</div>
+          <div class="tabbtn" data-tab="challenges">Challenges</div>
+          <div class="tabbtn" data-tab="datasets">Datasets</div>
+          <div class="tabbtn" data-tab="snippets">Snippets</div>
+          <div class="tabbtn" data-tab="how">How it works</div>
+        </div>
+
+        <!-- Sandbox -->
+        <section data-pane="sandbox">
+          <div class="grid-2 mt-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="dot"></span>
+                  <span id="lab-status" class="text-sm">Loading Pyodide…</span>
+                </div>
+                <div class="flex gap-2">
+                  <button id="btn-run" class="px-3 py-1.5 rounded-lg text-white font-semibold disabled:opacity-50" style="background:var(--accent)">▶ Run</button>
+                  <button id="btn-reset" class="px-3 py-1.5 rounded-lg border" style="border-color:var(--border)">Reset</button>
+                  <button id="btn-save" class="px-3 py-1.5 rounded-lg border" style="border-color:var(--border)">💾 Save snippet</button>
+                </div>
+              </div>
+              <textarea id="editor" class="editor" spellcheck="false"></textarea>
+              <div class="flex flex-wrap gap-1 mt-2 text-xs">
+                <span class="chip" data-load="numpy">Insert: NumPy starter</span>
+                <span class="chip" data-load="pandas">pandas starter</span>
+                <span class="chip" data-load="matplotlib">Matplotlib starter</span>
+                <span class="chip" data-load="sklearn">scikit-learn starter</span>
+              </div>
+            </div>
+            <div>
+              <div class="text-sm font-semibold mb-2">Output</div>
+              <div id="lab-out" class="lab-out"></div>
+              <div id="lab-img" class="lab-img mt-3"></div>
+              <details class="collapsible mt-3"><summary>Hints &amp; common errors</summary>
+                <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+                  <li><b>Plots not showing?</b> Call <code>plt.show()</code> after building the figure — the lab captures it automatically.</li>
+                  <li><b>ImportError?</b> First run downloads packages. Re-running uses the cache.</li>
+                  <li><b>NameError on a built-in?</b> Pyodide doesn't run shell magics. Replace <code>!pip install …</code> with <code>await micropip.install("…")</code>.</li>
+                  <li><b>Datasets:</b> use <code>load_titanic()</code>, <code>load_iris_df()</code>, <code>load_sales()</code>, <code>load_students()</code> — preloaded helpers.</li>
+                </ul>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- Challenges -->
+        <section data-pane="challenges" hidden>
+          <div class="grid-cards mt-3" id="challenges"></div>
+        </section>
+
+        <!-- Datasets -->
+        <section data-pane="datasets" hidden>
+          <div class="card mt-3">
+            <h3>Built-in datasets</h3>
+            <p class="text-sm" style="color:var(--muted)">Available as helper functions in the sandbox. They return a pandas DataFrame.</p>
+            <table class="tab mt-2">
+              <tr><th>Helper</th><th>Description</th><th>Shape</th></tr>
+              <tr><td><code>load_titanic()</code></td><td>Passenger survival on the Titanic</td><td>~891 × 12</td></tr>
+              <tr><td><code>load_iris_df()</code></td><td>Iris flower measurements</td><td>150 × 5</td></tr>
+              <tr><td><code>load_sales()</code></td><td>Synthetic monthly retail sales</td><td>~24 × 5</td></tr>
+              <tr><td><code>load_students()</code></td><td>Synthetic student performance</td><td>~200 × 6</td></tr>
+            </table>
+          </div>
+          <div class="card mt-3">
+            <h3>Schema previews</h3>
+            <div class="grid-2 mt-2">
+              <div><b>titanic</b><pre><code class="language-python">survived  pclass  sex  age  sibsp  parch  fare  embarked  class  who  ...</code></pre></div>
+              <div><b>iris</b><pre><code class="language-python">sepal_length  sepal_width  petal_length  petal_width  species</code></pre></div>
+              <div><b>sales</b><pre><code class="language-python">month  region  category  units  revenue</code></pre></div>
+              <div><b>students</b><pre><code class="language-python">student_id  hours_studied  attendance  prior_gpa  exam_score  passed</code></pre></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Snippets -->
+        <section data-pane="snippets" hidden>
+          <div class="card mt-3">
+            <div class="flex items-center justify-between">
+              <h3>Saved snippets</h3>
+              <button id="snip-clear" class="text-sm" style="color:var(--muted)">Clear all</button>
+            </div>
+            <p class="text-sm" style="color:var(--muted)">Snippets you save in the sandbox appear here. They live in your browser only.</p>
+            <div id="snip-list" class="mt-3 space-y-2"></div>
+          </div>
+        </section>
+
+        <!-- How -->
+        <section data-pane="how" hidden>
+          <div class="card mt-3">
+            <h3>How the lab works</h3>
+            <ul class="list-disc pl-5 text-sm space-y-1 mt-2">
+              <li>The lab uses <a class="link" href="https://pyodide.org/" target="_blank" rel="noopener">Pyodide</a> — CPython compiled to WebAssembly.</li>
+              <li>Packages (NumPy, pandas, Matplotlib, SciPy, scikit-learn) are loaded on first run and cached.</li>
+              <li>Matplotlib output is rendered to PNG and shown beside the output panel.</li>
+              <li>Network is sandboxed — you can't <code>requests.get</code> arbitrary URLs.</li>
+              <li>State persists for the page session; reloading clears it.</li>
+            </ul>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+  <script>
+    PDA.boot({ activeId: "lab", crumbs: [
+      {label:"Home", href:"../index.html"},{label:"Practice lab"}]});
+    document.querySelectorAll(".tabbtn").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.tab;
+      document.querySelectorAll(".tabbtn").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-pane]").forEach(p => p.hidden = (p.dataset.pane !== k));
+    }));
+
+    // ----- Starter snippets -----
+    const STARTERS = {
+      numpy: `import numpy as np
+rng = np.random.default_rng(0)
+x = rng.normal(size=(1000,))
+print("mean:", x.mean().round(3), "std:", x.std().round(3))
+print("first 5:", x[:5].round(3))`,
+      pandas: `df = load_titanic()
+print(df.shape, list(df.columns)[:6])
+print(df.groupby(["class","sex"])["survived"].mean().round(3))`,
+      matplotlib: `import numpy as np, matplotlib.pyplot as plt
+x = np.linspace(0, 2*np.pi, 200)
+fig, ax = plt.subplots(figsize=(6,3))
+ax.plot(x, np.sin(x), label="sin")
+ax.plot(x, np.cos(x), label="cos", linestyle="--")
+ax.legend(); ax.set_title("sin / cos")
+plt.show()`,
+      sklearn: `from sklearn.datasets import load_iris
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+
+X, y = load_iris(return_X_y=True)
+clf = LogisticRegression(max_iter=1000)
+print(cross_val_score(clf, X, y, cv=5).round(3))`,
+    };
+
+    const editor = document.getElementById("editor");
+    const out    = document.getElementById("lab-out");
+    const imgBox = document.getElementById("lab-img");
+    const status = document.getElementById("lab-status");
+    const btnRun = document.getElementById("btn-run");
+    const btnReset = document.getElementById("btn-reset");
+    const btnSave  = document.getElementById("btn-save");
+
+    editor.value = localStorage.getItem("pda-lab-code") || STARTERS.numpy;
+    editor.addEventListener("input", () => localStorage.setItem("pda-lab-code", editor.value));
+
+    document.querySelectorAll(".chip[data-load]").forEach(c => c.addEventListener("click", () => {
+      editor.value = STARTERS[c.dataset.load];
+      localStorage.setItem("pda-lab-code", editor.value);
+    }));
+
+    btnReset.addEventListener("click", () => { editor.value = STARTERS.numpy; localStorage.setItem("pda-lab-code", editor.value); });
+
+    // ----- Snippets -----
+    function loadSnippets() {
+      try { return JSON.parse(localStorage.getItem("pda-snippets")||"[]"); } catch { return []; }
+    }
+    function saveSnippets(s) { localStorage.setItem("pda-snippets", JSON.stringify(s)); }
+    function renderSnippets() {
+      const list = document.getElementById("snip-list");
+      const items = loadSnippets();
+      if (!items.length) { list.innerHTML = `<p class="text-sm" style="color:var(--muted)">No snippets yet. Save one from the sandbox.</p>`; return; }
+      list.innerHTML = items.map((s, i) => `
+        <details class="collapsible">
+          <summary>
+            <span class="font-medium">${s.title}</span>
+            <span class="text-xs ml-2" style="color:var(--muted)">${new Date(s.t).toLocaleString()}</span>
+          </summary>
+          <pre><code class="language-python">${s.code.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}</code></pre>
+          <div class="flex gap-2 mt-2">
+            <button class="px-3 py-1 rounded-md border text-sm" onclick="loadSnippetIntoEditor(${i})" style="border-color:var(--border)">Load into editor</button>
+            <button class="px-3 py-1 rounded-md border text-sm" onclick="deleteSnippet(${i})" style="border-color:var(--border)">Delete</button>
+          </div>
+        </details>`).join("");
+      if (window.Prism) Prism.highlightAll();
+    }
+    window.loadSnippetIntoEditor = (i) => {
+      const items = loadSnippets(); editor.value = items[i].code;
+      localStorage.setItem("pda-lab-code", editor.value);
+      document.querySelector(".tabbtn[data-tab=sandbox]").click();
+    };
+    window.deleteSnippet = (i) => { const items = loadSnippets(); items.splice(i,1); saveSnippets(items); renderSnippets(); };
+    document.getElementById("snip-clear").addEventListener("click", () => { saveSnippets([]); renderSnippets(); });
+    btnSave.addEventListener("click", () => {
+      const title = prompt("Snippet title:", "Untitled");
+      if (!title) return;
+      const items = loadSnippets();
+      items.unshift({ title, code: editor.value, t: Date.now() });
+      saveSnippets(items); renderSnippets();
+      alert("Saved.");
+    });
+    renderSnippets();
+
+    // ----- Pyodide -----
+    let pyodide = null, pyReady = null;
+
+    async function initPyodide() {
+      status.textContent = "Loading Pyodide…";
+      pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/" });
+      status.textContent = "Loading numpy + pandas…";
+      await pyodide.loadPackage(["numpy","pandas","matplotlib","scikit-learn"]);
+
+      // Inject helpers + matplotlib output capture
+      await pyodide.runPythonAsync(`
+import io, base64, sys, os
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+# --- Built-in helper datasets ---
+def load_iris_df():
+    from sklearn.datasets import load_iris
+    d = load_iris(as_frame=True)
+    df = d.frame.rename(columns={
+      "sepal length (cm)":"sepal_length","sepal width (cm)":"sepal_width",
+      "petal length (cm)":"petal_length","petal width (cm)":"petal_width","target":"species"
+    })
+    df["species"] = df["species"].map(dict(enumerate(d.target_names)))
+    return df
+
+def load_titanic():
+    rng = np.random.default_rng(0)
+    n = 891
+    df = pd.DataFrame({
+        "survived": rng.choice([0,1], size=n, p=[.62,.38]),
+        "pclass":   rng.choice([1,2,3], size=n, p=[.24,.21,.55]),
+        "sex":      rng.choice(["male","female"], size=n, p=[.65,.35]),
+        "age":      rng.normal(29, 14, size=n).clip(0.5, 80).round(1),
+        "sibsp":    rng.integers(0, 5, size=n),
+        "parch":    rng.integers(0, 5, size=n),
+        "fare":     rng.lognormal(2.7, 0.9, size=n).round(2),
+        "embarked": rng.choice(["S","C","Q"], size=n, p=[.72,.19,.09]),
+    })
+    df["class"] = df["pclass"].map({1:"First",2:"Second",3:"Third"})
+    df["who"]   = np.where(df["age"]<18,"child", np.where(df["sex"]=="male","man","woman"))
+    df.loc[rng.choice(n, 50, replace=False), "age"] = np.nan
+    return df
+
+def load_sales():
+    months = pd.date_range("2024-01-01", periods=24, freq="MS")
+    rng = np.random.default_rng(1)
+    rows = []
+    for m in months:
+      for region in ["NA","EU","APAC"]:
+        for cat in ["Electronics","Apparel","Home"]:
+          units = max(0, int(rng.normal(200, 60) + (m.month==12)*120))
+          revenue = round(units * rng.uniform(15, 80), 2)
+          rows.append({"month":m, "region":region, "category":cat, "units":units, "revenue":revenue})
+    return pd.DataFrame(rows)
+
+def load_students():
+    rng = np.random.default_rng(2)
+    n = 200
+    hours = rng.gamma(2, 2, size=n).round(2)
+    attendance = rng.beta(8, 2, size=n).round(2)
+    gpa = rng.normal(3.0, 0.5, size=n).clip(0, 4).round(2)
+    score = (40 + 4*hours + 30*attendance + 5*gpa + rng.normal(0, 5, size=n)).clip(0, 100).round(1)
+    return pd.DataFrame({"student_id": np.arange(1, n+1), "hours_studied":hours,
+        "attendance":attendance, "prior_gpa":gpa, "exam_score":score, "passed":(score>=60).astype(int)})
+
+# Capture plt.show()
+_show_outputs = []
+_orig_show = plt.show
+def _capturing_show(*a, **k):
+    buf = io.BytesIO()
+    fig = plt.gcf()
+    fig.savefig(buf, format="png", dpi=110, bbox_inches="tight")
+    plt.close(fig)
+    _show_outputs.append(base64.b64encode(buf.getvalue()).decode("ascii"))
+plt.show = _capturing_show
+`);
+      status.textContent = "Ready.";
+      btnRun.disabled = false;
+    }
+    pyReady = initPyodide().catch(e => { status.textContent = "Pyodide failed to load."; out.textContent = String(e); });
+    btnRun.disabled = true;
+
+    btnRun.addEventListener("click", async () => {
+      await pyReady;
+      out.textContent = "running…"; imgBox.innerHTML = "";
+      const userCode = editor.value;
+      try {
+        // Reset captured plots, redirect stdout/stderr.
+        await pyodide.runPythonAsync(`
+import sys, io as _io
+_show_outputs.clear()
+_buf = _io.StringIO()
+sys.stdout = _buf
+sys.stderr = _buf
+`);
+        await pyodide.runPythonAsync(userCode);
+        const captured = await pyodide.runPythonAsync(`
+sys.stdout = sys.__stdout__
+sys.stderr = sys.__stderr__
+(_buf.getvalue(), list(_show_outputs))
+`);
+        const [text, imgs] = captured.toJs({ create_proxies: false });
+        out.textContent = text || "(no output)";
+        imgBox.innerHTML = imgs.map(b => `<img src="data:image/png;base64,${b}" />`).join("");
+      } catch (e) {
+        out.textContent = String(e.message || e);
+      }
+    });
+
+    // ----- Challenges -----
+    const challenges = [
+      { id: "c1", level: "easy",   title: "Vectorize me", desc: "Compute z-scores of <code>x</code> per column without a Python loop.",
+        starter: `import numpy as np\nrng = np.random.default_rng(0)\nx = rng.normal(size=(100, 5))\n# TODO: produce z, the z-scored matrix\nz = ...\nprint(z[:3].round(3))` },
+      { id: "c2", level: "easy",   title: "Group it", desc: "From <code>load_titanic()</code>, compute survival rate by class and sex as a 2-level table.",
+        starter: `df = load_titanic()\n# TODO\nresult = ...\nprint(result.round(3))` },
+      { id: "c3", level: "medium", title: "Plot the truth", desc: "Histogram of fare by survived (overlaid), with KDE.",
+        starter: `import matplotlib.pyplot as plt\ndf = load_titanic()\n# TODO: build the figure with explicit Axes API\nplt.show()` },
+      { id: "c4", level: "medium", title: "Pipeline guard", desc: "Build a sklearn Pipeline that imputes + scales numeric and OHE categorical, then LogisticRegression. Print 5-fold ROC-AUC.",
+        starter: `from sklearn.pipeline import Pipeline\nfrom sklearn.compose import ColumnTransformer\nfrom sklearn.impute import SimpleImputer\nfrom sklearn.preprocessing import StandardScaler, OneHotEncoder\nfrom sklearn.linear_model import LogisticRegression\nfrom sklearn.model_selection import cross_val_score, StratifiedKFold\n\ndf = load_titanic().dropna(subset=["survived"])\ny = df["survived"]\nX = df[["age","fare","sex","class","embarked"]]\n# TODO\nprint(scores.round(3), scores.mean().round(3))` },
+      { id: "c5", level: "hard",   title: "Leakage hunt", desc: "Add a feature that leaks the target. Show how CV score jumps. Then remove it.",
+        starter: `# TODO: contrived leakage demo on load_students()` },
+      { id: "c6", level: "hard",   title: "Time-aware split", desc: "Use <code>TimeSeriesSplit</code> on <code>load_sales()</code> to forecast revenue. Compare against shuffled CV — explain the gap.",
+        starter: `from sklearn.model_selection import TimeSeriesSplit\n# TODO` },
+    ];
+    document.getElementById("challenges").innerHTML = challenges.map(c => `
+      <div class="card">
+        <div class="flex items-center justify-between">
+          <span class="pill ${c.level==='easy'?'pill-pass':c.level==='medium'?'pill-mid':'pill-deep'}">${c.level}</span>
+          <span class="text-xs" style="color:var(--muted)">${c.id}</span>
+        </div>
+        <div class="font-semibold mt-1">${c.title}</div>
+        <p class="text-sm mt-1" style="color:var(--muted)">${c.desc}</p>
+        <button class="mt-2 px-3 py-1.5 rounded-lg text-sm border" style="border-color:var(--border)"
+                onclick='loadChallenge(${JSON.stringify(c.starter)})'>Load into editor →</button>
+      </div>`).join("");
+    window.loadChallenge = (code) => {
+      editor.value = code; localStorage.setItem("pda-lab-code", editor.value);
+      document.querySelector(".tabbtn[data-tab=sandbox]").click();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+  </script>
+</body>
+</html>

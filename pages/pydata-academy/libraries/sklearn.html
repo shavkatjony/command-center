@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>scikit-learn — PyData Academy</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../assets/css/styles.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism-tomorrow.min.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar"></aside>
+    <div class="main-col">
+      <header class="topbar"></header>
+      <main class="main-content">
+
+        <div class="flex items-center gap-2 mb-2 flex-wrap">
+          <span class="pill tier-tier-1">Tier 1 — Core</span>
+          <span class="pill pill-deep">Depth: Deep</span>
+          <span class="pill pill-muted">⏱ Learn 4–6 weeks · Confidence 10–14 weeks</span>
+          <span class="pill pill-muted">Direct use — the standard for tabular ML</span>
+        </div>
+        <h1 class="section-title">scikit-learn — classical machine learning, done right</h1>
+        <p class="section-sub">A consistent estimator API, principled evaluation, and pipelines that prevent leakage. The deepest topic in the core stack.</p>
+
+        <div class="tabbar mt-4">
+          <div class="tabbtn active" data-tab="overview">Overview</div>
+          <div class="tabbtn" data-tab="workflow">ML workflow</div>
+          <div class="tabbtn" data-tab="lessons">Lessons</div>
+          <div class="tabbtn" data-tab="metrics">Metrics</div>
+          <div class="tabbtn" data-tab="practice">Practice</div>
+          <div class="tabbtn" data-tab="guide">Deep / Mid / Pass guide</div>
+        </div>
+
+        <section data-pane="overview">
+          <div class="grid-2 mt-2">
+            <div class="card">
+              <h3>What problem does it solve?</h3>
+              <p class="text-sm mt-2">Prediction. Given features <code>X</code> and targets <code>y</code>, fit a model that <i>generalizes</i> to data it hasn't seen. scikit-learn provides preprocessing, dozens of models, evaluation tools, and pipelines under one consistent API.</p>
+            </div>
+            <div class="card">
+              <h3>The estimator API</h3>
+              <p class="text-sm mt-2">Every estimator has the same interface: <code>fit(X, y)</code> learns from data, <code>predict(X)</code> applies what was learned, <code>transform(X)</code> reshapes data, <code>score(X, y)</code> measures quality. Learn the pattern once, apply it everywhere.</p>
+            </div>
+          </div>
+          <div class="lesson-block mt-3"><b>Big idea.</b> ML is not "fit a model." ML is: split data → preprocess → fit → evaluate honestly → tune → re-evaluate → ship. <i>Most beginner mistakes come from skipping or reordering these steps.</i></div>
+        </section>
+
+        <section data-pane="workflow" hidden>
+          <div class="card mt-3">
+            <h3>The full ML workflow</h3>
+            <div class="concept-diagram mt-2">
+              <div class="concept-row">
+                <span class="concept-node">Raw data</span><span class="concept-arrow">→</span>
+                <span class="concept-node">EDA</span><span class="concept-arrow">→</span>
+                <span class="concept-node">Train/test split</span><span class="concept-arrow">→</span>
+                <span class="concept-node">Preprocess</span><span class="concept-arrow">→</span>
+                <span class="concept-node">Fit model</span>
+              </div>
+              <div class="concept-row">
+                <span class="concept-node">Cross-validate</span><span class="concept-arrow">→</span>
+                <span class="concept-node">Tune hyperparameters</span><span class="concept-arrow">→</span>
+                <span class="concept-node">Evaluate on held-out test</span><span class="concept-arrow">→</span>
+                <span class="concept-node">Interpret &amp; ship</span>
+              </div>
+            </div>
+            <ul class="list-disc pl-5 mt-3 text-sm space-y-1">
+              <li><b>Split first.</b> Before any imputation, scaling, or encoding sees the test set.</li>
+              <li><b>Wrap preprocessing in a Pipeline.</b> Same transforms applied to train and test, automatically.</li>
+              <li><b>Cross-validate inside a Pipeline.</b> Otherwise CV gives leakage-inflated scores.</li>
+              <li><b>Test set is sacred.</b> Touch it once, at the end. Re-running until the test number looks good is cheating.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section data-pane="lessons" hidden>
+
+          <article class="card mt-3">
+            <h3>1. Train / test split</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~25 min</span>
+            <pre><code class="language-python">from sklearn.model_selection import train_test_split
+
+X, y = df.drop(columns="target"), df["target"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=0,
+    stratify=y,        # for classification — preserves class balance
+)</code></pre>
+            <div class="lesson-block bad mt-2"><b>Common mistake.</b> Forgetting <code>stratify=y</code> on imbalanced classification, then being surprised when the test set is missing a class.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>2. Preprocessing: scaling and encoding</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~30 min</span>
+            <pre><code class="language-python">from sklearn.preprocessing import StandardScaler, OneHotEncoder
+from sklearn.impute import SimpleImputer
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+
+numeric = ["age", "fare"]
+categorical = ["sex", "embarked", "class"]
+
+preprocess = ColumnTransformer([
+    ("num", Pipeline([
+        ("impute", SimpleImputer(strategy="median")),
+        ("scale", StandardScaler()),
+    ]), numeric),
+    ("cat", Pipeline([
+        ("impute", SimpleImputer(strategy="most_frequent")),
+        ("ohe", OneHotEncoder(handle_unknown="ignore")),
+    ]), categorical),
+])</code></pre>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> Always pair imputers with downstream transformers <i>inside</i> a Pipeline. The same transformations must apply to train, validation, and test data identically.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>3. The Pipeline — the most important sklearn object</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~35 min</span>
+            <pre><code class="language-python">from sklearn.linear_model import LogisticRegression
+
+model = Pipeline([
+    ("preprocess", preprocess),
+    ("clf", LogisticRegression(max_iter=1000)),
+])
+model.fit(X_train, y_train)
+model.score(X_test, y_test)</code></pre>
+            <div class="lesson-block warn mt-2"><b>Why pipelines matter.</b> They prevent <i>leakage</i>: when you scale on train+test together, statistics from the test set sneak into training. A Pipeline ensures every <code>fit</code> only sees training data.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>4. Cross-validation</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~40 min</span>
+            <pre><code class="language-python">from sklearn.model_selection import cross_val_score, StratifiedKFold
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+scores = cross_val_score(model, X_train, y_train, cv=cv, scoring="roc_auc")
+print(scores.mean(), scores.std())</code></pre>
+            <div class="grid-2 mt-3">
+              <div class="card card-tight">
+                <b>K-Fold</b><p class="text-sm" style="color:var(--muted)">Default for tabular regression.</p>
+              </div>
+              <div class="card card-tight">
+                <b>StratifiedKFold</b><p class="text-sm" style="color:var(--muted)">Default for classification — preserves class balance per fold.</p>
+              </div>
+              <div class="card card-tight">
+                <b>GroupKFold</b><p class="text-sm" style="color:var(--muted)">When rows belong to groups (users) that mustn't span folds.</p>
+              </div>
+              <div class="card card-tight">
+                <b>TimeSeriesSplit</b><p class="text-sm" style="color:var(--muted)">For time series — never let the future leak into training.</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>5. Hyperparameter tuning</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~30 min</span>
+            <pre><code class="language-python">from sklearn.model_selection import GridSearchCV
+from sklearn.ensemble import RandomForestClassifier
+
+param_grid = {
+    "clf__n_estimators": [200, 500],
+    "clf__max_depth":    [None, 4, 8, 16],
+    "clf__min_samples_leaf": [1, 4, 16],
+}
+model.set_params(clf=RandomForestClassifier(random_state=0))
+search = GridSearchCV(model, param_grid, cv=cv, scoring="roc_auc", n_jobs=-1)
+search.fit(X_train, y_train)
+search.best_params_, search.best_score_</code></pre>
+            <div class="lesson-block bad mt-2"><b>Common mistake.</b> Tuning hyperparameters and reporting the best CV score as if it were the test score. The CV score is biased upward by the search itself; report on the held-out test set.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>6. Classification vs regression — choosing models</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~40 min</span>
+            <table class="tab mt-2">
+              <tr><th>Problem</th><th>Strong baselines</th><th>Then try</th></tr>
+              <tr><td>Linear regression</td><td>Ridge, Lasso</td><td>GradientBoostingRegressor, HistGradientBoostingRegressor</td></tr>
+              <tr><td>Binary classification</td><td>LogisticRegression</td><td>RandomForestClassifier, HistGradientBoostingClassifier</td></tr>
+              <tr><td>Multi-class</td><td>LogisticRegression(multi_class="multinomial")</td><td>Tree ensembles</td></tr>
+              <tr><td>High-dimensional sparse</td><td>LinearSVC, SGDClassifier</td><td>Lasso for feature selection</td></tr>
+              <tr><td>Tabular &gt; 100k rows</td><td>HistGradientBoosting*</td><td>LightGBM/XGBoost (outside sklearn)</td></tr>
+            </table>
+            <div class="lesson-block good mt-2"><b>Rule.</b> Always start with a simple model. If a tuned RandomForest only beats LogisticRegression by 0.5%, ship the LogisticRegression — it's faster, simpler, and easier to explain.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>7. Unsupervised learning</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~25 min</span>
+            <pre><code class="language-python">from sklearn.cluster import KMeans
+from sklearn.decomposition import PCA
+
+km = KMeans(n_clusters=4, n_init="auto", random_state=0).fit(X_scaled)
+labels = km.labels_
+
+pca = PCA(n_components=2).fit(X_scaled)
+X2d = pca.transform(X_scaled)
+pca.explained_variance_ratio_</code></pre>
+            <div class="lesson-block warn mt-2"><b>Always scale</b> features before KMeans or PCA — they're distance/variance based.</div>
+          </article>
+
+          <article class="card mt-3">
+            <h3>8. Data leakage — the silent killer</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~30 min</span>
+            <ul class="list-disc pl-5 text-sm space-y-1 mt-2">
+              <li><b>Preprocessing leakage</b> — scaling/imputing using statistics computed on train+test. Fix: Pipeline.</li>
+              <li><b>Target leakage</b> — a feature that encodes the answer (post-event values, ID shortcuts).</li>
+              <li><b>Time leakage</b> — using future rows to predict past ones. Fix: TimeSeriesSplit.</li>
+              <li><b>Group leakage</b> — same user/customer in train and test. Fix: GroupKFold.</li>
+              <li><b>Tuning leakage</b> — tuning on the test set.</li>
+            </ul>
+          </article>
+
+          <article class="card mt-3">
+            <h3>9. Overfitting and underfitting</h3>
+            <span class="pill pill-deep">Deep</span> <span class="pill pill-muted">~25 min</span>
+            <table class="tab mt-2">
+              <tr><th>Symptom</th><th>Diagnosis</th><th>Fix</th></tr>
+              <tr><td>Train high, val low</td><td>Overfit</td><td>Regularize, simpler model, more data, fewer features</td></tr>
+              <tr><td>Train low, val low</td><td>Underfit</td><td>More flexible model, more features, less regularization</td></tr>
+              <tr><td>Train ≈ val, both low</td><td>Bad features / unlearnable target</td><td>Re-do EDA, feature engineering, label review</td></tr>
+            </table>
+          </article>
+
+          <article class="card mt-3">
+            <h3>10. Model interpretation</h3>
+            <span class="pill pill-mid">Mid</span> <span class="pill pill-muted">~25 min</span>
+            <pre><code class="language-python">from sklearn.inspection import permutation_importance, PartialDependenceDisplay
+
+result = permutation_importance(model, X_test, y_test, n_repeats=20, random_state=0)
+imp = pd.Series(result.importances_mean, index=X_test.columns).sort_values()
+imp.plot.barh()
+
+PartialDependenceDisplay.from_estimator(model, X_test, features=["age", "fare"])</code></pre>
+            <div class="lesson-block good mt-2"><b>Best practice.</b> Pair every model with at least one interpretation method. Stakeholders trust models they can question.</div>
+          </article>
+
+        </section>
+
+        <section data-pane="metrics" hidden>
+          <div class="card mt-3">
+            <h3>Choose the metric from the question</h3>
+            <table class="tab mt-2">
+              <tr><th>Task</th><th>Metric</th><th>Use it when</th></tr>
+              <tr><td>Regression</td><td>MAE</td><td>You care about absolute errors and outliers shouldn't dominate.</td></tr>
+              <tr><td>Regression</td><td>RMSE</td><td>Large errors are disproportionately bad.</td></tr>
+              <tr><td>Regression</td><td>R²</td><td>Comparing models on the same target. Doesn't say "good."</td></tr>
+              <tr><td>Binary classif (balanced)</td><td>Accuracy / ROC-AUC</td><td>Classes ~50/50 and false pos/neg are similar.</td></tr>
+              <tr><td>Binary (imbalanced)</td><td>PR-AUC, F1</td><td>One class is rare and matters more.</td></tr>
+              <tr><td>Ranking / probability quality</td><td>Log loss / Brier</td><td>You'll calibrate or threshold later.</td></tr>
+              <tr><td>Multi-class</td><td>macro-F1, balanced accuracy</td><td>You want every class weighted equally.</td></tr>
+            </table>
+            <div class="lesson-block warn mt-2"><b>Interview trap.</b> Accuracy on a 99/1 imbalanced dataset is meaningless — predicting the majority class always wins.</div>
+          </div>
+        </section>
+
+        <section data-pane="practice" hidden>
+          <div class="card mt-3">
+            <h3>Drills</h3>
+            <ol class="list-decimal pl-5 text-sm mt-2 space-y-1">
+              <li>Build a Titanic logistic regression in a Pipeline with imputation + scaling + OHE. Cross-validate with stratified 5-fold ROC-AUC.</li>
+              <li>Replace the classifier with RandomForest. Tune <code>max_depth</code> and <code>n_estimators</code> with GridSearchCV.</li>
+              <li>Repeat the workflow for the Housing dataset (regression). Compare Ridge vs HistGradientBoostingRegressor with RMSE.</li>
+              <li>Build a leakage hunt: find a feature whose presence inflates CV score implausibly. Remove it; re-evaluate.</li>
+              <li>Cluster customer transactions with KMeans (k=2..8); pick k via silhouette score; visualize with PCA.</li>
+              <li>Implement a TimeSeriesSplit forecast for stock returns; show why a normal KFold is wrong here.</li>
+              <li>Use <code>permutation_importance</code> to rank features for the housing model. Cross-check with <code>PartialDependenceDisplay</code>.</li>
+            </ol>
+          </div>
+          <div class="card mt-3">
+            <h3>Mini-projects</h3>
+            <ul class="list-disc pl-5 text-sm space-y-1">
+              <li><b>Customer churn classifier.</b> Full pipeline, calibrated probabilities, threshold tuning by business cost.</li>
+              <li><b>House price regression.</b> Feature engineering, log-target transform, ensemble of Ridge + HGB.</li>
+              <li><b>Customer segmentation.</b> KMeans + PCA visualization + cluster profiles.</li>
+            </ul>
+          </div>
+          <details class="collapsible mt-3">
+            <summary>Interview classics</summary>
+            <ul class="list-disc pl-5 text-sm mt-2 space-y-1">
+              <li>Why is data leakage dangerous and how does <code>Pipeline</code> prevent the most common form?</li>
+              <li>You see CV ROC-AUC = 0.95 but test = 0.71. What happened?</li>
+              <li>When would you use <code>StratifiedKFold</code> vs <code>GroupKFold</code> vs <code>TimeSeriesSplit</code>?</li>
+              <li>What's the difference between <code>predict</code>, <code>predict_proba</code>, and <code>decision_function</code>?</li>
+              <li>Explain bias–variance tradeoff in one sentence using a diagram.</li>
+            </ul>
+          </details>
+        </section>
+
+        <section data-pane="guide" hidden>
+          <div class="grid-cards mt-3">
+            <div class="card"><span class="pill pill-pass">Pass</span><p class="text-sm mt-2">You can fit a LogisticRegression on a clean dataset, evaluate accuracy, and explain what train/test split does.</p></div>
+            <div class="card"><span class="pill pill-mid">Mid</span><p class="text-sm mt-2">You build pipelines, cross-validate, tune hyperparameters, and choose the right metric. You can spot common leakage.</p></div>
+            <div class="card"><span class="pill pill-deep">Deep</span><p class="text-sm mt-2">You design experiments end-to-end: handle imbalance, calibrate probabilities, audit for all five leakage types, interpret models, and write code another data scientist can run unchanged.</p></div>
+          </div>
+        </section>
+
+        <div class="h-rule"></div>
+        <div class="card flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h3>Mark complete</h3>
+            <p class="text-sm" style="color:var(--muted)">When you can build, tune, evaluate, and interpret a model in one Pipeline without copy-pasting, move to SciPy.</p>
+          </div>
+          <div class="flex gap-2">
+            <button class="px-3 py-1.5 rounded-lg text-white font-semibold" style="background:var(--accent)"
+                    onclick="PDA.toggleDone('sklearn')">Toggle done ✓</button>
+            <a class="px-3 py-1.5 rounded-lg border" style="border-color:var(--border)" href="scipy.html">Next: SciPy →</a>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-python.min.js"></script>
+  <script src="../assets/js/data.js"></script>
+  <script src="../assets/js/app.js"></script>
+  <script>
+    PDA.boot({ activeId: "sklearn", crumbs: [
+      {label:"Home", href:"../index.html"},{label:"Libraries"},{label:"scikit-learn"}]});
+    document.querySelectorAll(".tabbtn").forEach(b => b.addEventListener("click", () => {
+      const k = b.dataset.tab;
+      document.querySelectorAll(".tabbtn").forEach(x => x.classList.toggle("active", x === b));
+      document.querySelectorAll("[data-pane]").forEach(p => p.hidden = (p.dataset.pane !== k));
+    }));
+  </script>
+</body>
+</html>

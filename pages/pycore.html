@@ -1,0 +1,2330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PyCore — Learn Python from Scratch</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/dracula.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/python/python.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+  <style>
+    :root {
+      --bg:        #0b0c10;
+      --sidebar:   #0f1117;
+      --card:      #16181f;
+      --border:    #1e2130;
+      --accent:    #f59e0b;
+      --accent2:   #a78bfa;
+      --green:     #34d399;
+      --red:       #f87171;
+      --text:      #dde1ed;
+      --muted:     #6b728e;
+      --heading:   #f8fafc;
+      --font-ui:   'Syne', sans-serif;
+      --font-code: 'JetBrains Mono', monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 15px;
+      line-height: 1.7;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ── TOPBAR ── */
+    #topbar {
+      height: 56px;
+      background: var(--sidebar);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 16px;
+      flex-shrink: 0;
+      z-index: 100;
+    }
+    #logo {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--heading);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #logo span { color: var(--accent); }
+    #pyodide-status {
+      margin-left: auto;
+      font-family: var(--font-code);
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: #1a1c26;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    #status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: background 0.4s;
+    }
+    #status-dot.ready { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    #progress-info {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    #progress-bar-wrap {
+      width: 120px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    #progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 4px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+    #progress-label { font-size: 12px; color: var(--muted); }
+
+    /* ── MAIN LAYOUT ── */
+    #layout {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* ── SIDEBAR ── */
+    #sidebar {
+      width: 270px;
+      min-width: 270px;
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 16px 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    #sidebar::-webkit-scrollbar { width: 4px; }
+    #sidebar::-webkit-scrollbar-track { background: transparent; }
+    #sidebar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .module-header {
+      padding: 10px 20px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .module-header .mod-icon {
+      font-size: 14px;
+    }
+    .module-header .mod-arrow {
+      margin-left: auto;
+      font-size: 10px;
+      transition: transform 0.2s;
+    }
+    .module-header.collapsed .mod-arrow { transform: rotate(-90deg); }
+    .module-lessons { overflow: hidden; }
+    .module-lessons.collapsed { display: none; }
+
+    .lesson-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 20px 8px 28px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      transition: all 0.15s;
+      border-left: 2px solid transparent;
+      position: relative;
+    }
+    .lesson-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+    .lesson-item.active {
+      color: var(--accent);
+      border-left-color: var(--accent);
+      background: rgba(245,158,11,0.07);
+      font-weight: 600;
+    }
+    .lesson-item.done { color: var(--green); }
+    .lesson-item.done::after {
+      content: '✓';
+      margin-left: auto;
+      font-size: 11px;
+      color: var(--green);
+    }
+    .lesson-num {
+      font-family: var(--font-code);
+      font-size: 10px;
+      color: var(--border);
+      min-width: 20px;
+    }
+    .lesson-item.active .lesson-num { color: var(--accent); }
+    .lesson-item.done .lesson-num { color: var(--green); }
+
+    /* ── MAIN CONTENT ── */
+    #content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 36px 48px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    #content-area::-webkit-scrollbar { width: 4px; }
+    #content-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ── LESSON CONTENT ── */
+    .lesson-page { max-width: 820px; }
+
+    .lesson-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-code);
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: rgba(245,158,11,0.1);
+      border: 1px solid rgba(245,158,11,0.3);
+      color: var(--accent);
+      margin-bottom: 14px;
+    }
+    .lesson-title {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--heading);
+      line-height: 1.15;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .lesson-subtitle {
+      font-size: 16px;
+      color: var(--muted);
+      margin-bottom: 32px;
+      max-width: 600px;
+    }
+
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--heading);
+      margin: 28px 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-title::before {
+      content: '';
+      display: block;
+      width: 3px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .prose {
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.8;
+      margin-bottom: 16px;
+    }
+    .prose strong { color: var(--heading); font-weight: 700; }
+    .prose em { color: var(--accent2); font-style: normal; font-weight: 500; }
+    .prose code {
+      font-family: var(--font-code);
+      font-size: 13px;
+      background: rgba(167,139,250,0.12);
+      color: var(--accent2);
+      padding: 1px 7px;
+      border-radius: 4px;
+    }
+
+    .callout {
+      background: rgba(245,158,11,0.07);
+      border: 1px solid rgba(245,158,11,0.2);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+    .callout.tip { border-left-color: var(--green); background: rgba(52,211,153,0.05); }
+    .callout.warn { border-left-color: var(--red); background: rgba(248,113,113,0.05); }
+    .callout .callout-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      color: var(--accent);
+    }
+    .callout.tip .callout-label { color: var(--green); }
+    .callout.warn .callout-label { color: var(--red); }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+    .concept-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 13px;
+    }
+    .concept-card .concept-type {
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--accent2);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+    .concept-card .concept-name {
+      font-weight: 700;
+      color: var(--heading);
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+    .concept-card .concept-desc { color: var(--muted); }
+    .concept-card .concept-example {
+      font-family: var(--font-code);
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 8px;
+      background: rgba(245,158,11,0.07);
+      padding: 4px 8px;
+      border-radius: 4px;
+    }
+
+    /* ── CODE EDITOR BLOCK ── */
+    .editor-block {
+      margin: 24px 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #12141c;
+    }
+    .editor-topbar {
+      display: flex;
+      align-items: center;
+      padding: 10px 16px;
+      background: #0e1019;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .editor-dots {
+      display: flex;
+      gap: 5px;
+    }
+    .editor-dots span {
+      width: 10px; height: 10px; border-radius: 50%;
+    }
+    .editor-dots span:nth-child(1) { background: #ff5f56; }
+    .editor-dots span:nth-child(2) { background: #ffbd2e; }
+    .editor-dots span:nth-child(3) { background: #27c93f; }
+    .editor-label {
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--muted);
+      flex: 1;
+      text-align: center;
+    }
+    .btn-run {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      background: var(--green);
+      color: #000;
+      border: none;
+      border-radius: 6px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-run:hover { background: #6ee7b7; transform: translateY(-1px); }
+    .btn-run:active { transform: translateY(0); }
+    .btn-run:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-run svg { width: 12px; height: 12px; }
+
+    .btn-reset {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--font-ui);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-reset:hover { color: var(--text); border-color: var(--muted); }
+
+    /* CodeMirror overrides */
+    .CodeMirror {
+      font-family: var(--font-code) !important;
+      font-size: 14px !important;
+      line-height: 1.65 !important;
+      height: auto !important;
+      min-height: 80px;
+      max-height: 500px;
+      background: #12141c !important;
+      padding: 4px 0;
+    }
+    .CodeMirror-scroll { min-height: 80px; }
+
+    .output-area {
+      border-top: 1px solid var(--border);
+      background: #0c0e14;
+      padding: 12px 16px;
+      font-family: var(--font-code);
+      font-size: 13px;
+      min-height: 48px;
+      white-space: pre-wrap;
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .output-area.empty { color: var(--muted); font-style: italic; }
+    .output-area.error { color: var(--red); }
+    .output-area.success { color: var(--green); }
+    .output-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 16px 2px;
+      border-top: 1px solid var(--border);
+      background: #0c0e14;
+    }
+
+    /* ── NAV BUTTONS ── */
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-family: var(--font-ui);
+      font-size: 14px;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .nav-btn.primary { background: var(--accent); color: #000; border-color: var(--accent); }
+    .nav-btn.primary:hover { background: #fbbf24; border-color: #fbbf24; }
+    .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+    /* ── WELCOME SCREEN ── */
+    #welcome-screen {
+      max-width: 700px;
+      padding: 48px 0;
+    }
+    .welcome-kicker {
+      font-family: var(--font-code);
+      font-size: 12px;
+      color: var(--green);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .welcome-title {
+      font-size: 52px;
+      font-weight: 800;
+      color: var(--heading);
+      line-height: 1.05;
+      letter-spacing: -2px;
+      margin-bottom: 16px;
+    }
+    .welcome-title em { color: var(--accent); font-style: normal; }
+    .welcome-sub {
+      font-size: 17px;
+      color: var(--muted);
+      margin-bottom: 40px;
+      max-width: 520px;
+    }
+    .welcome-stats {
+      display: flex;
+      gap: 32px;
+      margin-bottom: 40px;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--accent);
+      font-family: var(--font-code);
+      line-height: 1;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .btn-start {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 32px;
+      background: var(--accent);
+      color: #000;
+      font-family: var(--font-ui);
+      font-size: 15px;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: -0.2px;
+    }
+    .btn-start:hover { background: #fbbf24; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,158,11,0.3); }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 40px;
+    }
+    .feature-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .feature-icon { font-size: 22px; margin-bottom: 8px; }
+    .feature-title { font-size: 14px; font-weight: 700; color: var(--heading); margin-bottom: 4px; }
+    .feature-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* table styles */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin: 16px 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .data-table th {
+      background: #13151e;
+      color: var(--heading);
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+    }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:nth-child(even) td { background: rgba(255,255,255,0.01); }
+    .data-table td code {
+      font-family: var(--font-code);
+      font-size: 12px;
+      color: var(--accent2);
+      background: rgba(167,139,250,0.1);
+      padding: 1px 6px;
+      border-radius: 3px;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-code);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(167,139,250,0.12);
+      color: var(--accent2);
+      margin: 2px;
+    }
+    .tag.green { background: rgba(52,211,153,0.12); color: var(--green); }
+    .tag.amber { background: rgba(245,158,11,0.12); color: var(--accent); }
+
+    /* scrollbar */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* Loading overlay */
+    #loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.5s;
+    }
+    #loading-overlay.hidden { opacity: 0; pointer-events: none; }
+    .loader-logo {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--heading);
+      margin-bottom: 8px;
+      font-family: var(--font-ui);
+      letter-spacing: -1px;
+    }
+    .loader-logo span { color: var(--accent); }
+    .loader-sub { font-size: 14px; color: var(--muted); margin-bottom: 32px; font-family: var(--font-code); }
+    .loader-bar-wrap {
+      width: 240px; height: 3px; background: var(--border); border-radius: 3px; overflow: hidden;
+    }
+    .loader-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 3px;
+      animation: load-progress 3s ease forwards;
+    }
+    @keyframes load-progress { to { width: 100%; } }
+  </style>
+</head>
+<body>
+
+<!-- Loading overlay -->
+<div id="loading-overlay">
+  <div class="loader-logo">Py<span>Core</span></div>
+  <div class="loader-sub">Loading Python runtime...</div>
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- Topbar -->
+<div id="topbar">
+  <div id="logo">🐍 Py<span>Core</span></div>
+  <div id="progress-info">
+    <div id="progress-bar-wrap"><div id="progress-bar"></div></div>
+    <span id="progress-label">0 / 0 complete</span>
+  </div>
+  <div id="pyodide-status">
+    <div id="status-dot"></div>
+    <span id="status-text">Starting...</span>
+  </div>
+</div>
+
+<div id="layout">
+  <!-- Sidebar -->
+  <nav id="sidebar"></nav>
+  <!-- Content -->
+  <main id="content-area"></main>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//   COURSE DATA
+// ═══════════════════════════════════════════════════════
+const MODULES = [
+  {
+    id: 'm1', icon: '🚀', title: 'Getting Started',
+    lessons: [
+      {
+        id: 'l1', title: 'What is Python?',
+        badge: 'Module 1 · Intro',
+        subtitle: 'Understand what Python is, why it matters, and how it works under the hood.',
+        content: `
+<div class="section-title">The Language That Changed Everything</div>
+<p class="prose">Python is a <strong>high-level, interpreted programming language</strong> created by <em>Guido van Rossum</em> in 1991. Its core philosophy is simple: code should be readable and expressive, almost like writing English sentences.</p>
+<p class="prose">Unlike C or Java, Python doesn't need to be compiled before running. You write code → Python reads it line by line → results appear immediately. This makes learning and experimenting incredibly fast.</p>
+
+<div class="callout">
+  <div class="callout-label">💡 Why Python?</div>
+  Python is the #1 most popular language in the world. It powers everything from beginner scripts to AI systems at Google, NASA, and Netflix — all with the same clean, readable syntax.
+</div>
+
+<div class="section-title">How Python Executes Code</div>
+<p class="prose">When you run a Python file, here's what happens:</p>
+<div class="concept-grid">
+  <div class="concept-card">
+    <div class="concept-type">Step 1</div>
+    <div class="concept-name">You Write Code</div>
+    <div class="concept-desc">Plain text instructions in a .py file</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">Step 2</div>
+    <div class="concept-name">Interpreter Reads It</div>
+    <div class="concept-desc">Python reads each line from top to bottom</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">Step 3</div>
+    <div class="concept-name">Results Appear</div>
+    <div class="concept-desc">Output is shown immediately in the terminal</div>
+  </div>
+</div>
+
+<div class="section-title">Your First Python Program</div>
+<p class="prose">The very first program every programmer writes. Hit <strong>Run ▶</strong> and see it execute real Python code right here in your browser.</p>`,
+        code: `# This is your very first Python program!
+# Lines starting with '#' are comments — Python ignores them.
+# They're notes for humans reading the code.
+
+print("Hello, World!")
+print("I am learning Python.")
+print("This is REAL Python running in your browser!")
+
+# Python can also do math instantly
+print("2 + 2 =", 2 + 2)
+print("100 - 37 =", 100 - 37)`
+      },
+      {
+        id: 'l2', title: 'Variables & Data Types',
+        badge: 'Module 1 · Fundamentals',
+        subtitle: 'Learn how Python stores information in variables and the different kinds of data it understands.',
+        content: `
+<div class="section-title">What is a Variable?</div>
+<p class="prose">A variable is like a <strong>labeled box</strong> that stores a value. You give it a name, put something inside, and refer to it later. In Python, creating a variable is as simple as writing <code>name = value</code>.</p>
+<p class="prose">Python figures out the <em>type</em> of data automatically — you don't need to declare it like in Java or C. This is called <strong>dynamic typing</strong>.</p>
+
+<div class="section-title">The 4 Core Data Types</div>
+<div class="concept-grid">
+  <div class="concept-card">
+    <div class="concept-type">int</div>
+    <div class="concept-name">Integer</div>
+    <div class="concept-desc">Whole numbers, positive or negative. No decimal point.</div>
+    <div class="concept-example">age = 25</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">float</div>
+    <div class="concept-name">Float</div>
+    <div class="concept-desc">Numbers with a decimal point. Used for precision.</div>
+    <div class="concept-example">price = 19.99</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">str</div>
+    <div class="concept-name">String</div>
+    <div class="concept-desc">Text, wrapped in quotes. Single or double both work.</div>
+    <div class="concept-example">name = "Klaus"</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">bool</div>
+    <div class="concept-name">Boolean</div>
+    <div class="concept-desc">Only two values: True or False. Used in logic.</div>
+    <div class="concept-example">is_ready = True</div>
+  </div>
+</div>
+
+<div class="callout tip">
+  <div class="callout-label">✅ Naming Rules</div>
+  Variable names must start with a letter or underscore. Use <code>snake_case</code> — lowercase words joined by underscores. Example: <code>my_age</code>, <code>user_name</code>, <code>total_score</code>. Python is case-sensitive: <code>Name</code> and <code>name</code> are different variables!
+</div>
+
+<div class="section-title">Checking the Type</div>
+<p class="prose">Use the built-in <code>type()</code> function to see what kind of data a variable holds. This is useful for debugging and understanding your data.</p>`,
+        code: `# Creating variables of different types
+name = "Shavkatjon"        # str (string)
+age = 24                    # int (integer)
+height = 1.78               # float (decimal number)
+is_student = True           # bool (True or False)
+
+# Print them
+print("Name:", name)
+print("Age:", age)
+print("Height:", height, "m")
+print("Is a student?", is_student)
+
+# Check the type of each variable
+print()
+print("type(name):", type(name))
+print("type(age):", type(age))
+print("type(height):", type(height))
+print("type(is_student):", type(is_student))
+
+# You can reassign a variable anytime
+age = 25
+print()
+print("Next year, age will be:", age)`
+      },
+      {
+        id: 'l3', title: 'Print & Input',
+        badge: 'Module 1 · I/O',
+        subtitle: 'Master the two most fundamental operations: showing output and receiving user input.',
+        content: `
+<div class="section-title">The print() Function</div>
+<p class="prose"><code>print()</code> is your window to show information. It can display text, numbers, variables, and combinations of all of them. You can pass multiple items separated by commas.</p>
+
+<table class="data-table">
+  <tr><th>Usage</th><th>Example</th><th>Output</th></tr>
+  <tr><td>Single value</td><td><code>print("Hi")</code></td><td>Hi</td></tr>
+  <tr><td>Multiple values</td><td><code>print("Age:", 25)</code></td><td>Age: 25</td></tr>
+  <tr><td>Custom separator</td><td><code>print("a","b", sep="-")</code></td><td>a-b</td></tr>
+  <tr><td>No newline at end</td><td><code>print("Hi", end=" ")</code></td><td>Hi (stays on same line)</td></tr>
+  <tr><td>Empty line</td><td><code>print()</code></td><td>(blank line)</td></tr>
+</table>
+
+<div class="section-title">The input() Function</div>
+<p class="prose"><code>input()</code> pauses the program and waits for the user to type something and press Enter. Whatever the user types is returned as a <strong>string</strong>.</p>
+
+<div class="callout warn">
+  <div class="callout-label">⚠️ Important</div>
+  <code>input()</code> always returns a string, even if the user types a number. If you need a number, you must convert it: <code>age = int(input("Age: "))</code>
+</div>
+
+<div class="callout tip">
+  <div class="callout-label">💡 Note for this lesson</div>
+  Since we're in a browser, <code>input()</code> won't wait for real typing. In the example below, we simulate it by assigning a value directly. In a real Python file on your computer, <code>input()</code> would pause and wait for you!
+</div>`,
+        code: `# print() with different arguments
+print("Welcome to Python!")
+print("Separator example:", 1, 2, 3, sep=" | ")
+print("No newline:", end="")
+print(" — still on same line!")
+print()  # empty line
+
+# f-strings: the most elegant way to format output
+name = "Klaus"
+age = 24
+city = "Busan"
+
+print(f"My name is {name}.")
+print(f"I am {age} years old.")
+print(f"I live in {city}.")
+print(f"In 5 years I will be {age + 5}.")
+
+# Simulating input() — in real Python this would wait for your typing
+# user_name = input("What is your name? ")
+user_name = "World"   # Simulated response
+print(f"\nHello, {user_name}! Nice to meet you.")`
+      },
+      {
+        id: 'l4', title: 'Type Conversion',
+        badge: 'Module 1 · Types',
+        subtitle: 'Learn how to convert data between types — an essential skill for real programs.',
+        content: `
+<div class="section-title">Why Type Conversion?</div>
+<p class="prose">Python is strict about types. You <strong>cannot add a number to a string</strong> directly — it will cause a <code>TypeError</code>. Type conversion (also called <em>casting</em>) lets you manually change a value from one type to another.</p>
+
+<div class="concept-grid">
+  <div class="concept-card">
+    <div class="concept-type">int()</div>
+    <div class="concept-name">To Integer</div>
+    <div class="concept-desc">Converts strings like "42" or floats like 3.9 to whole numbers. Truncates decimals (does not round).</div>
+    <div class="concept-example">int("42") → 42</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">float()</div>
+    <div class="concept-name">To Float</div>
+    <div class="concept-desc">Converts integers or numeric strings to decimal numbers.</div>
+    <div class="concept-example">float("3.14") → 3.14</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">str()</div>
+    <div class="concept-name">To String</div>
+    <div class="concept-desc">Converts any value to text. Essential before concatenating numbers with strings.</div>
+    <div class="concept-example">str(100) → "100"</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">bool()</div>
+    <div class="concept-name">To Boolean</div>
+    <div class="concept-desc">0, empty string, None, and empty lists are False. Everything else is True.</div>
+    <div class="concept-example">bool(0) → False</div>
+  </div>
+</div>
+
+<div class="callout">
+  <div class="callout-label">📌 Truthy & Falsy</div>
+  In Python, these values are <strong>Falsy</strong>: <code>0</code>, <code>0.0</code>, <code>""</code>, <code>None</code>, <code>[]</code>, <code>{}</code>. Everything else is <strong>Truthy</strong>. This matters a lot in if-statements.
+</div>`,
+        code: `# Converting between types
+text_number = "42"
+actual_number = int(text_number)
+print(f"String '42' + 8 after conversion: {actual_number + 8}")
+
+# Float to int (cuts the decimal, doesn't round)
+pi = 3.99
+print(f"int(3.99) = {int(pi)}")   # Result: 3, not 4!
+
+# Int to string (for concatenation)
+score = 100
+message = "Your score is: " + str(score)
+print(message)
+
+# Booleans from other types
+print(f"\nbool(0)    = {bool(0)}")
+print(f"bool(1)    = {bool(1)}")
+print(f"bool('')   = {bool('')}")
+print(f"bool('hi') = {bool('hi')}")
+print(f"bool([])   = {bool([])}")
+
+# Practical example: calculating from user-typed numbers
+age_str = "24"     # This is what input() would give you
+age_int = int(age_str)
+print(f"\nIn 10 years: {age_int + 10}")`
+      }
+    ]
+  },
+  {
+    id: 'm2', icon: '⚡', title: 'Operators',
+    lessons: [
+      {
+        id: 'l5', title: 'Arithmetic Operators',
+        badge: 'Module 2 · Math',
+        subtitle: 'Python as a powerful calculator — from basic arithmetic to integer division and exponents.',
+        content: `
+<div class="section-title">Python's Math Operators</div>
+<p class="prose">Python supports all standard math operations, plus a few powerful extras like integer division and exponentiation.</p>
+
+<table class="data-table">
+  <tr><th>Operator</th><th>Name</th><th>Example</th><th>Result</th></tr>
+  <tr><td><code>+</code></td><td>Addition</td><td><code>10 + 3</code></td><td>13</td></tr>
+  <tr><td><code>-</code></td><td>Subtraction</td><td><code>10 - 3</code></td><td>7</td></tr>
+  <tr><td><code>*</code></td><td>Multiplication</td><td><code>10 * 3</code></td><td>30</td></tr>
+  <tr><td><code>/</code></td><td>Division</td><td><code>10 / 3</code></td><td>3.333…</td></tr>
+  <tr><td><code>//</code></td><td>Floor Division</td><td><code>10 // 3</code></td><td>3 (drops decimal)</td></tr>
+  <tr><td><code>%</code></td><td>Modulo (Remainder)</td><td><code>10 % 3</code></td><td>1</td></tr>
+  <tr><td><code>**</code></td><td>Exponent (Power)</td><td><code>2 ** 8</code></td><td>256</td></tr>
+</table>
+
+<div class="callout tip">
+  <div class="callout-label">💡 Modulo Trick</div>
+  The <code>%</code> operator is incredibly useful. <code>n % 2 == 0</code> tells you if n is even. <code>n % 5 == 0</code> tells you if n is divisible by 5. You'll use this constantly in real code.
+</div>
+
+<div class="section-title">Augmented Assignment</div>
+<p class="prose">Instead of writing <code>x = x + 5</code>, Python lets you write <code>x += 5</code>. This works for all operators: <code>+=</code>, <code>-=</code>, <code>*=</code>, <code>/=</code>, <code>**=</code>, <code>%=</code>.</p>`,
+        code: `# Basic arithmetic
+a = 17
+b = 5
+
+print(f"{a} + {b}  = {a + b}")
+print(f"{a} - {b}  = {a - b}")
+print(f"{a} * {b}  = {a * b}")
+print(f"{a} / {b}  = {a / b}")      # Always a float
+print(f"{a} // {b} = {a // b}")     # Integer division
+print(f"{a} % {b}  = {a % b}")      # Remainder
+print(f"2 ** 10 = {2 ** 10}")       # 2 to the power 10
+
+# Augmented assignment
+count = 0
+count += 1   # same as: count = count + 1
+count += 1
+count += 1
+print(f"\nCounter: {count}")
+
+# Practical: Is 48 divisible by 6?
+n = 48
+if n % 6 == 0:
+    print(f"{n} is divisible by 6")
+
+# Area of a circle
+import math
+radius = 7
+area = math.pi * radius ** 2
+print(f"\nCircle area (r={radius}): {area:.2f}")`
+      },
+      {
+        id: 'l6', title: 'Comparison & Logical Operators',
+        badge: 'Module 2 · Logic',
+        subtitle: 'Ask Python true/false questions to make decisions in your programs.',
+        content: `
+<div class="section-title">Comparison Operators</div>
+<p class="prose">These compare two values and always return <code>True</code> or <code>False</code> (a boolean). They are the foundation of all decisions in your code.</p>
+
+<table class="data-table">
+  <tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr>
+  <tr><td><code>==</code></td><td>Equal to</td><td><code>5 == 5</code></td><td>True</td></tr>
+  <tr><td><code>!=</code></td><td>Not equal to</td><td><code>5 != 3</code></td><td>True</td></tr>
+  <tr><td><code>&gt;</code></td><td>Greater than</td><td><code>7 &gt; 3</code></td><td>True</td></tr>
+  <tr><td><code>&lt;</code></td><td>Less than</td><td><code>2 &lt; 9</code></td><td>True</td></tr>
+  <tr><td><code>&gt;=</code></td><td>Greater or equal</td><td><code>5 &gt;= 5</code></td><td>True</td></tr>
+  <tr><td><code>&lt;=</code></td><td>Less or equal</td><td><code>3 &lt;= 4</code></td><td>True</td></tr>
+</table>
+
+<div class="section-title">Logical Operators</div>
+<p class="prose">Combine multiple conditions using <code>and</code>, <code>or</code>, and <code>not</code>.</p>
+
+<div class="concept-grid">
+  <div class="concept-card">
+    <div class="concept-type">and</div>
+    <div class="concept-name">Both must be True</div>
+    <div class="concept-desc">Returns True only if <em>both</em> conditions are True.</div>
+    <div class="concept-example">age > 18 and has_id</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">or</div>
+    <div class="concept-name">At least one True</div>
+    <div class="concept-desc">Returns True if <em>either</em> condition is True.</div>
+    <div class="concept-example">has_cash or has_card</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">not</div>
+    <div class="concept-name">Flips the result</div>
+    <div class="concept-desc">Turns True into False and False into True.</div>
+    <div class="concept-example">not is_empty</div>
+  </div>
+</div>
+
+<div class="callout warn">
+  <div class="callout-label">⚠️ Common Mistake</div>
+  Don't confuse <code>=</code> (assignment) with <code>==</code> (comparison). Writing <code>if x = 5</code> is a syntax error. Always use <code>==</code> when comparing.
+</div>`,
+        code: `age = 20
+has_id = True
+score = 85
+
+# Comparison operators
+print("age == 20 :", age == 20)
+print("age != 21 :", age != 21)
+print("score > 90:", score > 90)
+print("score >= 85:", score >= 85)
+
+print()
+# Logical operators
+print("Can enter club (age>=18 AND has_id):", age >= 18 and has_id)
+print("Grade A or B (>= 80):", score >= 80 or score >= 70)
+print("Not a minor:", not (age < 18))
+
+# Chained comparisons (Python-specific feature!)
+temperature = 22
+print()
+print(f"Is temperature comfortable (18-26°C)? {18 <= temperature <= 26}")
+
+# String comparisons
+name = "Python"
+print()
+print(f"'Python' == 'python' : {'Python' == 'python'}")   # Case-sensitive!
+print(f"'Python' == 'Python' : {'Python' == 'Python'}")`
+      }
+    ]
+  },
+  {
+    id: 'm3', icon: '🔀', title: 'Control Flow',
+    lessons: [
+      {
+        id: 'l7', title: 'if / elif / else',
+        badge: 'Module 3 · Decisions',
+        subtitle: 'Make your program smart — teach it to make decisions based on conditions.',
+        content: `
+<div class="section-title">Making Decisions</div>
+<p class="prose">An <code>if</code> statement checks a condition. If it's <code>True</code>, the indented block of code runs. If it's <code>False</code>, it's skipped. This is how programs make choices.</p>
+
+<p class="prose"><strong>Indentation is critical in Python.</strong> Unlike many languages that use braces <code>{}</code>, Python uses indentation (4 spaces or 1 tab) to define code blocks. Wrong indentation = error.</p>
+
+<div class="callout">
+  <div class="callout-label">📌 The Structure</div>
+  <code>if condition1:</code> → runs if True<br>
+  <code>elif condition2:</code> → checked if condition1 was False<br>
+  <code>else:</code> → runs if all conditions above were False<br>
+  You can have any number of <code>elif</code> branches.
+</div>
+
+<div class="section-title">Ternary (One-line) if</div>
+<p class="prose">For simple cases, Python has a compact one-line version:<br><code>value = "yes" if condition else "no"</code></p>`,
+        code: `# Basic if / elif / else
+score = 73
+
+if score >= 90:
+    grade = "A"
+    print("Excellent!")
+elif score >= 80:
+    grade = "B"
+    print("Great job!")
+elif score >= 70:
+    grade = "C"
+    print("Good work.")
+elif score >= 60:
+    grade = "D"
+    print("Needs improvement.")
+else:
+    grade = "F"
+    print("Please study more.")
+
+print(f"Score: {score} → Grade: {grade}")
+
+# Ternary (one-line) if
+age = 20
+status = "adult" if age >= 18 else "minor"
+print(f"\nAge {age} → {status}")
+
+# Nested if
+balance = 500
+amount = 200
+if balance > 0:
+    if balance >= amount:
+        print(f"\nTransaction approved. Remaining: {balance - amount}")
+    else:
+        print("Insufficient funds.")
+else:
+    print("Account is empty.")`
+      },
+      {
+        id: 'l8', title: 'for Loops',
+        badge: 'Module 3 · Loops',
+        subtitle: 'Repeat actions automatically — iterate over sequences without repeating yourself.',
+        content: `
+<div class="section-title">The for Loop</div>
+<p class="prose">A <code>for</code> loop repeats a block of code <strong>for each item in a sequence</strong>. The sequence can be a list, a string, a range of numbers, or any iterable object.</p>
+
+<div class="section-title">range() — The Number Generator</div>
+<p class="prose"><code>range()</code> generates a sequence of numbers. It's the most common tool used with for loops.</p>
+
+<table class="data-table">
+  <tr><th>Usage</th><th>Generates</th></tr>
+  <tr><td><code>range(5)</code></td><td>0, 1, 2, 3, 4</td></tr>
+  <tr><td><code>range(1, 6)</code></td><td>1, 2, 3, 4, 5</td></tr>
+  <tr><td><code>range(0, 10, 2)</code></td><td>0, 2, 4, 6, 8 (step of 2)</td></tr>
+  <tr><td><code>range(10, 0, -1)</code></td><td>10, 9, 8, … 1 (countdown)</td></tr>
+</table>
+
+<div class="section-title">enumerate() — Index + Value Together</div>
+<p class="prose">When you need both the <em>position</em> and the <em>value</em> while looping, use <code>enumerate()</code>. It's cleaner than manually tracking an index.</p>`,
+        code: `# Loop through a range of numbers
+print("Counting 1 to 5:")
+for i in range(1, 6):
+    print(f"  {i}")
+
+# Loop through a list
+fruits = ["apple", "banana", "cherry", "mango"]
+print("\nFruits:")
+for fruit in fruits:
+    print(f"  🍎 {fruit}")
+
+# Loop through a string (each character)
+word = "Python"
+print("\nLetters in 'Python':")
+for letter in word:
+    print(letter, end=" ")
+print()
+
+# enumerate() — get index and value
+print("\nFruits with index:")
+for index, fruit in enumerate(fruits, start=1):
+    print(f"  {index}. {fruit}")
+
+# Sum numbers using a loop
+total = 0
+for num in range(1, 11):
+    total += num
+print(f"\nSum of 1 to 10: {total}")`
+      },
+      {
+        id: 'l9', title: 'while Loops',
+        badge: 'Module 3 · Loops',
+        subtitle: 'Repeat as long as a condition is true — perfect when you don\'t know the count in advance.',
+        content: `
+<div class="section-title">The while Loop</div>
+<p class="prose">A <code>while</code> loop keeps running its block of code <strong>as long as the condition is True</strong>. Unlike a for loop (which iterates a known sequence), a while loop is used when you don't know exactly how many times you need to repeat.</p>
+
+<div class="callout warn">
+  <div class="callout-label">⚠️ Infinite Loop Warning</div>
+  If the condition never becomes False, your program runs forever! Always make sure something inside the loop eventually makes the condition False. Use <code>break</code> as a safety net.
+</div>
+
+<div class="section-title">break and continue</div>
+<div class="concept-grid">
+  <div class="concept-card">
+    <div class="concept-type">break</div>
+    <div class="concept-name">Exit the Loop</div>
+    <div class="concept-desc">Immediately stops the loop, no matter the condition.</div>
+    <div class="concept-example">if x == 5: break</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">continue</div>
+    <div class="concept-name">Skip This Iteration</div>
+    <div class="concept-desc">Skips the rest of the current loop body and goes to the next iteration.</div>
+    <div class="concept-example">if x % 2 == 0: continue</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">pass</div>
+    <div class="concept-name">Do Nothing</div>
+    <div class="concept-desc">A placeholder when Python requires a statement but you have nothing to write yet.</div>
+    <div class="concept-example">if x: pass</div>
+  </div>
+</div>`,
+        code: `# Basic while loop
+countdown = 5
+print("Countdown:")
+while countdown > 0:
+    print(f"  {countdown}...")
+    countdown -= 1   # IMPORTANT: decrement to avoid infinite loop
+print("  🚀 Liftoff!")
+
+# while with break
+print("\nSearching for a number divisible by 7:")
+n = 1
+while True:        # This would loop forever...
+    if n % 7 == 0:
+        print(f"  Found it: {n}")
+        break      # ...but break stops it
+    n += 1
+
+# continue — skip even numbers, only print odds
+print("\nOdd numbers from 1-10:")
+i = 0
+while i < 10:
+    i += 1
+    if i % 2 == 0:
+        continue   # skip even numbers
+    print(i, end=" ")
+print()
+
+# Practical: keep asking until valid (simulated)
+passwords = ["wrong", "wrong", "secret123"]
+attempts = 0
+for attempt in passwords:
+    attempts += 1
+    if attempt == "secret123":
+        print(f"\n✅ Logged in after {attempts} attempt(s)!")
+        break
+    print(f"❌ Attempt {attempts}: Wrong password")`
+      }
+    ]
+  },
+  {
+    id: 'm4', icon: '🔧', title: 'Functions',
+    lessons: [
+      {
+        id: 'l10', title: 'Defining Functions',
+        badge: 'Module 4 · Functions',
+        subtitle: 'Package reusable logic into named blocks — the cornerstone of organized code.',
+        content: `
+<div class="section-title">What is a Function?</div>
+<p class="prose">A function is a <strong>named, reusable block of code</strong> that performs a specific task. Instead of writing the same code multiple times, you define it once and call it by name whenever needed.</p>
+<p class="prose">Functions make your code <em>organized</em>, <em>readable</em>, and <em>maintainable</em>. A good function does <strong>one thing well</strong>.</p>
+
+<div class="callout">
+  <div class="callout-label">📌 Anatomy of a Function</div>
+  <code>def function_name(parameters):</code><br>
+  &nbsp;&nbsp;&nbsp;&nbsp;<code>"""Docstring: what this function does"""</code><br>
+  &nbsp;&nbsp;&nbsp;&nbsp;<code># function body</code><br>
+  &nbsp;&nbsp;&nbsp;&nbsp;<code>return result</code>
+</div>
+
+<div class="section-title">Parameters vs Arguments</div>
+<p class="prose"><strong>Parameters</strong> are the variable names listed in the function definition. <strong>Arguments</strong> are the actual values you pass when calling the function. The distinction is subtle but important.</p>
+
+<div class="section-title">Default Parameters</div>
+<p class="prose">You can give parameters a <em>default value</em>. If no argument is passed for that parameter, the default is used. Parameters with defaults must come <strong>after</strong> required parameters.</p>`,
+        code: `# Defining a simple function
+def greet(name):
+    """Say hello to someone."""
+    print(f"Hello, {name}! 👋")
+
+# Calling it
+greet("Klaus")
+greet("World")
+
+# Function with return value
+def add(a, b):
+    """Return the sum of two numbers."""
+    return a + b
+
+result = add(15, 27)
+print(f"\n15 + 27 = {result}")
+
+# Default parameters
+def greet_user(name, greeting="Hello"):
+    """Greet a user with a customizable greeting."""
+    print(f"{greeting}, {name}!")
+
+greet_user("Klaus")                    # Uses default
+greet_user("Klaus", "Good morning")   # Custom greeting
+
+# Multiple return values
+def min_max(numbers):
+    """Return both min and max of a list."""
+    return min(numbers), max(numbers)
+
+data = [4, 7, 2, 9, 1, 5]
+low, high = min_max(data)
+print(f"\nList: {data}")
+print(f"Min: {low}, Max: {high}")`
+      },
+      {
+        id: 'l11', title: 'Scope & Lambda',
+        badge: 'Module 4 · Functions',
+        subtitle: 'Understand variable visibility and create compact one-line functions.',
+        content: `
+<div class="section-title">Variable Scope</div>
+<p class="prose"><strong>Scope</strong> determines where a variable is visible in your code. Python uses the <em>LEGB rule</em> to look up variables: Local → Enclosing → Global → Built-in.</p>
+
+<div class="concept-grid">
+  <div class="concept-card">
+    <div class="concept-type">Local</div>
+    <div class="concept-name">Inside a Function</div>
+    <div class="concept-desc">Variables created inside a function. Only visible within that function.</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">Global</div>
+    <div class="concept-name">Module Level</div>
+    <div class="concept-desc">Variables created at the top level of a script. Visible everywhere in the module.</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">Built-in</div>
+    <div class="concept-name">Python's Own</div>
+    <div class="concept-desc">Names like print, len, range. Always available everywhere.</div>
+  </div>
+</div>
+
+<div class="section-title">Lambda Functions</div>
+<p class="prose">A <code>lambda</code> is an <strong>anonymous one-line function</strong>. It's compact and often used for quick operations passed to other functions like <code>sorted()</code> or <code>map()</code>.</p>
+<p class="prose">Syntax: <code>lambda parameters: expression</code></p>
+
+<div class="callout tip">
+  <div class="callout-label">💡 When to use lambda</div>
+  Use lambdas for short, simple operations. For anything more complex (multi-line logic), define a proper <code>def</code> function. Readability matters!
+</div>`,
+        code: `# Scope demonstration
+message = "I am global"   # global variable
+
+def show_scope():
+    message = "I am local"  # local variable (different from global!)
+    print("Inside function:", message)
+
+show_scope()
+print("Outside function:", message)   # Global unchanged
+
+# Accessing global inside function
+counter = 0
+def increment():
+    global counter     # tell Python to use the global one
+    counter += 1
+
+increment()
+increment()
+increment()
+print(f"\nCounter after 3 increments: {counter}")
+
+# Lambda functions
+square = lambda x: x ** 2
+double = lambda x: x * 2
+add = lambda a, b: a + b
+
+print(f"\nsquare(7) = {square(7)}")
+print(f"double(9) = {double(9)}")
+print(f"add(4, 5) = {add(4, 5)}")
+
+# Lambda with sorted()
+students = [("Alice", 85), ("Bob", 92), ("Charlie", 78)]
+sorted_students = sorted(students, key=lambda s: s[1], reverse=True)
+print("\nStudents by score (highest first):")
+for name, score in sorted_students:
+    print(f"  {name}: {score}")`
+      }
+    ]
+  },
+  {
+    id: 'm5', icon: '📦', title: 'Data Structures',
+    lessons: [
+      {
+        id: 'l12', title: 'Lists',
+        badge: 'Module 5 · Collections',
+        subtitle: 'Python\'s most versatile data structure — ordered, mutable, and powerful.',
+        content: `
+<div class="section-title">What is a List?</div>
+<p class="prose">A list is an <strong>ordered, mutable collection</strong> of items. "Ordered" means items have a fixed position (index). "Mutable" means you can add, remove, or change items after creation. Items don't need to be the same type.</p>
+
+<div class="section-title">Indexing & Slicing</div>
+<p class="prose">Access items by their position. Python uses <strong>zero-based indexing</strong> — the first item is at index 0. Use negative indices to count from the end: <code>-1</code> is the last item.</p>
+
+<table class="data-table">
+  <tr><th>Operation</th><th>Syntax</th><th>Result</th></tr>
+  <tr><td>Get first</td><td><code>list[0]</code></td><td>First item</td></tr>
+  <tr><td>Get last</td><td><code>list[-1]</code></td><td>Last item</td></tr>
+  <tr><td>Slice</td><td><code>list[1:4]</code></td><td>Items at index 1, 2, 3</td></tr>
+  <tr><td>Every 2nd</td><td><code>list[::2]</code></td><td>Items at 0, 2, 4...</td></tr>
+  <tr><td>Reversed</td><td><code>list[::-1]</code></td><td>All items reversed</td></tr>
+</table>
+
+<div class="section-title">Essential List Methods</div>
+<p class="prose">Lists come with many built-in methods. The most important ones:</p>
+<div style="display:flex; flex-wrap:wrap; gap:6px; margin: 12px 0;">
+  <span class="tag">.append(x)</span><span class="tag">.insert(i,x)</span><span class="tag">.remove(x)</span>
+  <span class="tag">.pop(i)</span><span class="tag">.sort()</span><span class="tag">.reverse()</span>
+  <span class="tag">.index(x)</span><span class="tag">.count(x)</span><span class="tag">len(list)</span>
+</div>`,
+        code: `# Creating a list
+fruits = ["apple", "banana", "cherry", "mango", "grape"]
+
+# Indexing
+print("First:", fruits[0])
+print("Last:", fruits[-1])
+print("Second to fourth:", fruits[1:4])
+print("Reversed:", fruits[::-1])
+
+# Modifying lists
+fruits.append("orange")          # Add to end
+fruits.insert(1, "blueberry")    # Add at index 1
+print(f"\nAfter adding: {fruits}")
+
+fruits.remove("banana")          # Remove by value
+popped = fruits.pop()            # Remove last item
+print(f"Removed 'banana' and popped '{popped}': {fruits}")
+
+# Useful list operations
+numbers = [5, 2, 8, 1, 9, 3, 7]
+print(f"\nOriginal: {numbers}")
+numbers.sort()
+print(f"Sorted: {numbers}")
+print(f"Max: {max(numbers)}, Min: {min(numbers)}, Sum: {sum(numbers)}")
+
+# Check membership
+if "apple" in fruits:
+    print("\n'apple' is in the list ✅")
+
+# List comprehension (powerful!)
+squares = [x**2 for x in range(1, 6)]
+print(f"\nSquares: {squares}")`
+      },
+      {
+        id: 'l13', title: 'Dictionaries',
+        badge: 'Module 5 · Collections',
+        subtitle: 'Store data as key-value pairs — Python\'s most powerful lookup structure.',
+        content: `
+<div class="section-title">What is a Dictionary?</div>
+<p class="prose">A dictionary (or <em>dict</em>) stores data as <strong>key-value pairs</strong>. Instead of accessing items by index (like a list), you access them by a unique <em>key</em>. Think of it like a real dictionary: you look up a word (key) to get its definition (value).</p>
+<p class="prose">As of Python 3.7+, dictionaries are <strong>ordered by insertion order</strong>. Keys must be unique and immutable (strings, numbers, tuples).</p>
+
+<div class="callout">
+  <div class="callout-label">📌 When to use a dict vs a list</div>
+  Use a <strong>list</strong> when you have a sequence of similar items and access by position.<br>
+  Use a <strong>dict</strong> when each item has a label (key) and you look up by that label.
+</div>
+
+<div class="section-title">Essential Dictionary Methods</div>
+<div style="display:flex; flex-wrap:wrap; gap:6px; margin: 12px 0;">
+  <span class="tag">.get(key, default)</span><span class="tag">.keys()</span><span class="tag">.values()</span>
+  <span class="tag">.items()</span><span class="tag">.update()</span><span class="tag">.pop(key)</span>
+  <span class="tag">key in dict</span>
+</div>`,
+        code: `# Creating a dictionary
+person = {
+    "name": "Klaus",
+    "age": 24,
+    "city": "Busan",
+    "is_student": True,
+    "languages": ["Uzbek", "English", "Turkish"]
+}
+
+# Accessing values
+print("Name:", person["name"])
+print("Age:", person["age"])
+print("Languages:", person["languages"])
+
+# Safe access with .get() — returns None (or a default) if key missing
+print("GPA:", person.get("gpa", "Not set"))
+
+# Adding and modifying
+person["university"] = "Dong-A University"
+person["age"] = 25
+print(f"\nUpdated person: {person}")
+
+# Iterating
+print("\nAll information:")
+for key, value in person.items():
+    print(f"  {key}: {value}")
+
+# Check if key exists
+if "city" in person:
+    print(f"\nCity found: {person['city']}")
+
+# Dictionary comprehension
+squares = {n: n**2 for n in range(1, 6)}
+print(f"\nSquares dict: {squares}")`
+      },
+      {
+        id: 'l14', title: 'Tuples & Sets',
+        badge: 'Module 5 · Collections',
+        subtitle: 'Two more essential data structures with unique properties.',
+        content: `
+<div class="section-title">Tuples — Immutable Sequences</div>
+<p class="prose">A <code>tuple</code> is like a list, but <strong>immutable</strong> — once created, its contents cannot be changed. Tuples use parentheses <code>()</code> instead of square brackets.</p>
+<p class="prose">Use tuples for data that should not change: coordinates, RGB colors, database records, function return values.</p>
+
+<div class="section-title">Sets — Unique Items Only</div>
+<p class="prose">A <code>set</code> is an <strong>unordered collection of unique items</strong>. Duplicate values are automatically removed. Sets are incredibly fast for checking membership and performing mathematical set operations.</p>
+
+<div class="concept-grid">
+  <div class="concept-card">
+    <div class="concept-type">union</div>
+    <div class="concept-name">A | B</div>
+    <div class="concept-desc">All items from both sets</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">intersection</div>
+    <div class="concept-name">A & B</div>
+    <div class="concept-desc">Only items in BOTH sets</div>
+  </div>
+  <div class="concept-card">
+    <div class="concept-type">difference</div>
+    <div class="concept-name">A - B</div>
+    <div class="concept-desc">Items in A but NOT in B</div>
+  </div>
+</div>`,
+        code: `# TUPLES
+coordinates = (35.1796, 129.0756)   # Busan latitude, longitude
+rgb_red = (255, 0, 0)
+
+print("Busan coordinates:", coordinates)
+print("Red color:", rgb_red)
+print("Latitude:", coordinates[0])
+
+# Tuple unpacking
+lat, lon = coordinates
+print(f"Lat: {lat}, Lon: {lon}")
+
+# Tuples are immutable — this would cause an error:
+# coordinates[0] = 0  ← TypeError!
+
+print()
+# SETS
+fruits = {"apple", "banana", "cherry", "apple", "banana"}
+print("Set (duplicates removed):", fruits)
+
+fruits.add("mango")
+fruits.discard("banana")
+print("After modifications:", fruits)
+
+# Set operations
+python_fans = {"Alice", "Bob", "Charlie", "Diana"}
+java_fans   = {"Bob", "Diana", "Eve", "Frank"}
+
+print(f"\nPython fans: {python_fans}")
+print(f"Java fans: {java_fans}")
+print(f"Both:        {python_fans & java_fans}")
+print(f"Either:      {python_fans | java_fans}")
+print(f"Python only: {python_fans - java_fans}")
+
+# Fast membership check
+big_set = set(range(1000000))
+print(f"\n999999 in set: {999999 in big_set}")  # Very fast!`
+      }
+    ]
+  },
+  {
+    id: 'm6', icon: '📝', title: 'Strings',
+    lessons: [
+      {
+        id: 'l15', title: 'String Methods',
+        badge: 'Module 6 · Strings',
+        subtitle: 'Slice, search, replace, and transform text with Python\'s rich string toolkit.',
+        content: `
+<div class="section-title">Strings are Sequences</div>
+<p class="prose">A string is an <strong>immutable sequence of characters</strong>. Every character has an index. You can slice strings exactly like lists — but you cannot change individual characters.</p>
+
+<div class="section-title">Essential String Methods</div>
+<table class="data-table">
+  <tr><th>Method</th><th>What it does</th><th>Example</th></tr>
+  <tr><td><code>.upper()</code></td><td>All uppercase</td><td>"hello".upper() → "HELLO"</td></tr>
+  <tr><td><code>.lower()</code></td><td>All lowercase</td><td>"HELLO".lower() → "hello"</td></tr>
+  <tr><td><code>.strip()</code></td><td>Remove leading/trailing whitespace</td><td>"  hi  ".strip() → "hi"</td></tr>
+  <tr><td><code>.replace(a,b)</code></td><td>Replace all a with b</td><td>"cat".replace("c","b") → "bat"</td></tr>
+  <tr><td><code>.split(sep)</code></td><td>Split into a list</td><td>"a,b,c".split(",") → ["a","b","c"]</td></tr>
+  <tr><td><code>.join(list)</code></td><td>Join list into string</td><td>"-".join(["a","b"]) → "a-b"</td></tr>
+  <tr><td><code>.find(sub)</code></td><td>Index of first match (-1 if not found)</td><td>"hello".find("ll") → 2</td></tr>
+  <tr><td><code>.startswith()</code></td><td>True if string starts with prefix</td><td>"Python".startswith("Py") → True</td></tr>
+  <tr><td><code>.count(sub)</code></td><td>Count occurrences</td><td>"banana".count("a") → 3</td></tr>
+</table>`,
+        code: `text = "  Hello, World! Welcome to Python.  "
+
+# Cleaning
+clean = text.strip()
+print("Stripped:", repr(clean))
+
+# Case transformation
+print("Upper:", clean.upper())
+print("Lower:", clean.lower())
+print("Title:", clean.title())
+
+# Searching
+sentence = "Python is easy. Python is powerful. Python is fun."
+print(f"\n'Python' appears {sentence.count('Python')} times")
+print(f"First 'Python' at index: {sentence.find('Python')}")
+
+# Replacing
+new_sentence = sentence.replace("Python", "🐍 Python")
+print("Replaced:", new_sentence)
+
+# Splitting and joining
+csv_line = "Klaus,24,Busan,Student"
+fields = csv_line.split(",")
+print(f"\nSplit: {fields}")
+rejoined = " | ".join(fields)
+print(f"Joined: {rejoined}")
+
+# Checking content
+email = "user@example.com"
+print(f"\nIs valid-ish email: {'@' in email and '.' in email}")
+print(f"Starts with 'user': {email.startswith('user')}")
+print(f"Ends with '.com': {email.endswith('.com')}")`
+      },
+      {
+        id: 'l16', title: 'f-Strings & Formatting',
+        badge: 'Module 6 · Strings',
+        subtitle: 'Format output elegantly with f-strings — Python\'s modern and powerful string interpolation.',
+        content: `
+<div class="section-title">f-Strings (Formatted String Literals)</div>
+<p class="prose">Introduced in Python 3.6, f-strings are the <strong>fastest and most readable</strong> way to embed expressions inside strings. Just prefix with <code>f</code> and put expressions in curly braces <code>{}</code>.</p>
+<p class="prose">You can put any valid Python expression inside the braces — variables, math, function calls, even conditionals.</p>
+
+<div class="section-title">Format Specifiers</div>
+<p class="prose">Inside the curly braces, add a <code>:</code> followed by a format code to control how the value is displayed.</p>
+
+<table class="data-table">
+  <tr><th>Format code</th><th>Meaning</th><th>Example</th></tr>
+  <tr><td><code>:.2f</code></td><td>2 decimal places</td><td>f"{3.14159:.2f}" → "3.14"</td></tr>
+  <tr><td><code>:,</code></td><td>Thousand separator</td><td>f"{1000000:,}" → "1,000,000"</td></tr>
+  <tr><td><code>:>10</code></td><td>Right-align in 10 chars</td><td>f"{'hi':>10}"</td></tr>
+  <tr><td><code>:<10</code></td><td>Left-align in 10 chars</td><td>f"{'hi':<10}"</td></tr>
+  <tr><td><code>:^10</code></td><td>Center in 10 chars</td><td>f"{'hi':^10}"</td></tr>
+  <tr><td><code>:05d</code></td><td>Zero-pad to 5 digits</td><td>f"{7:05d}" → "00007"</td></tr>
+  <tr><td><code>:.0%</code></td><td>Percentage</td><td>f"{0.75:.0%}" → "75%"</td></tr>
+</table>`,
+        code: `name = "Klaus"
+score = 95.678
+population = 51744876  # South Korea
+
+# Basic f-string
+print(f"Hello, {name}!")
+print(f"Your score: {score}")
+
+# Expressions inside f-strings
+age = 24
+print(f"In 10 years you will be {age + 10}")
+print(f"Name uppercase: {name.upper()}")
+print(f"Score is {'A' if score >= 90 else 'B'}")
+
+# Format specifiers
+print(f"\nScore (2 decimals): {score:.2f}")
+print(f"Score (0 decimals): {score:.0f}")
+print(f"Population: {population:,}")
+print(f"Fraction: {score/100:.1%}")
+
+# Alignment (great for tables)
+print("\n--- Report Card ---")
+subjects = [("Math", 92.5), ("Python", 98.0), ("Statistics", 87.3)]
+for subject, grade in subjects:
+    bar = "█" * int(grade / 10)
+    print(f"  {subject:<12} {grade:>5.1f}  {bar}")
+
+# Zero padding
+for i in range(1, 6):
+    print(f"File_{i:03d}.txt", end="  ")
+print()`
+      }
+    ]
+  },
+  {
+    id: 'm7', icon: '🛡️', title: 'Error Handling',
+    lessons: [
+      {
+        id: 'l17', title: 'try / except / finally',
+        badge: 'Module 7 · Errors',
+        subtitle: 'Write robust code that handles errors gracefully instead of crashing.',
+        content: `
+<div class="section-title">What are Exceptions?</div>
+<p class="prose">When Python encounters an error during execution, it <strong>raises an exception</strong> — an object describing what went wrong. If unhandled, it crashes your program. With <code>try/except</code>, you can <em>catch</em> the exception and respond gracefully.</p>
+
+<div class="section-title">Common Built-in Exceptions</div>
+<div class="concept-grid">
+  <div class="concept-card"><div class="concept-type">TypeError</div><div class="concept-name">Wrong Type</div><div class="concept-desc">Mixing incompatible types: "5" + 5</div></div>
+  <div class="concept-card"><div class="concept-type">ValueError</div><div class="concept-name">Wrong Value</div><div class="concept-desc">int("hello") — can't convert</div></div>
+  <div class="concept-card"><div class="concept-type">ZeroDivisionError</div><div class="concept-name">Divide by Zero</div><div class="concept-desc">10 / 0</div></div>
+  <div class="concept-card"><div class="concept-type">IndexError</div><div class="concept-name">Bad Index</div><div class="concept-desc">list[99] when list has 3 items</div></div>
+  <div class="concept-card"><div class="concept-type">KeyError</div><div class="concept-name">Missing Key</div><div class="concept-desc">dict["missing_key"]</div></div>
+  <div class="concept-card"><div class="concept-type">NameError</div><div class="concept-name">Undefined Variable</div><div class="concept-desc">Using a variable not yet defined</div></div>
+</div>
+
+<div class="callout tip">
+  <div class="callout-label">✅ finally Block</div>
+  The <code>finally</code> block <strong>always runs</strong>, whether or not an exception occurred. Use it for cleanup tasks like closing files or database connections.
+</div>`,
+        code: `# Basic try/except
+try:
+    result = 10 / 0
+except ZeroDivisionError:
+    print("❌ Cannot divide by zero!")
+
+# Catching multiple exception types
+def safe_convert(value):
+    try:
+        number = int(value)
+        result = 100 / number
+        return result
+    except ValueError:
+        print(f"  ❌ '{value}' is not a valid number")
+    except ZeroDivisionError:
+        print(f"  ❌ Cannot divide by zero!")
+    return None
+
+print("Testing safe_convert():")
+print("  100 / 5 =", safe_convert("5"))
+safe_convert("hello")
+safe_convert("0")
+
+# Catching any exception + getting error message
+try:
+    colors = ["red", "green", "blue"]
+    print(colors[10])
+except Exception as e:
+    print(f"\n⚠️ Error: {e}")
+    print(f"   Type: {type(e).__name__}")
+
+# try / except / else / finally
+print("\n--- File simulation ---")
+try:
+    data = int("42")
+    print(f"Parsed successfully: {data}")
+except ValueError as e:
+    print(f"Parse failed: {e}")
+else:
+    print("No errors occurred!")   # runs only if no exception
+finally:
+    print("Cleanup done.")         # always runs`
+      },
+      {
+        id: 'l18', title: 'Raising Custom Errors',
+        badge: 'Module 7 · Errors',
+        subtitle: 'Create your own exceptions to make your code self-documenting and robust.',
+        content: `
+<div class="section-title">Raising Exceptions</div>
+<p class="prose">You can <strong>raise your own exceptions</strong> using the <code>raise</code> keyword. This is useful for input validation — when a function receives invalid data, raising a descriptive error is much better than silently returning wrong results.</p>
+
+<div class="section-title">Custom Exception Classes</div>
+<p class="prose">Create your own exception types by inheriting from <code>Exception</code>. This lets you define domain-specific errors with meaningful names that make your code self-documenting.</p>
+
+<div class="callout">
+  <div class="callout-label">📌 Best Practice</div>
+  Always raise a <em>specific</em> exception type (not just <code>Exception</code>). This lets callers handle different errors differently. Name your custom exceptions clearly: <code>InvalidAgeError</code>, <code>InsufficientFundsError</code>, etc.
+</div>`,
+        code: `# Raising built-in exceptions for validation
+def set_age(age):
+    if not isinstance(age, int):
+        raise TypeError(f"Age must be an integer, got {type(age).__name__}")
+    if age < 0 or age > 150:
+        raise ValueError(f"Age must be between 0 and 150, got {age}")
+    return age
+
+# Test the function
+for test_age in [25, -5, 200, "twenty"]:
+    try:
+        result = set_age(test_age)
+        print(f"✅ set_age({test_age!r}) = {result}")
+    except (ValueError, TypeError) as e:
+        print(f"❌ set_age({test_age!r}): {e}")
+
+# Custom exception class
+class InsufficientFundsError(Exception):
+    """Raised when a withdrawal exceeds the account balance."""
+    def __init__(self, balance, amount):
+        self.balance = balance
+        self.amount = amount
+        super().__init__(f"Cannot withdraw {amount}. Balance is only {balance}.")
+
+class BankAccount:
+    def __init__(self, owner, balance):
+        self.owner = owner
+        self.balance = balance
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            raise InsufficientFundsError(self.balance, amount)
+        self.balance -= amount
+        return f"Withdrew {amount}. New balance: {self.balance}"
+
+# Use it
+account = BankAccount("Klaus", 500)
+print(f"\n{account.owner}'s account: ${account.balance}")
+try:
+    print(account.withdraw(200))
+    print(account.withdraw(400))   # Will fail
+except InsufficientFundsError as e:
+    print(f"❌ {e}")`
+      }
+    ]
+  },
+  {
+    id: 'm8', icon: '🏗️', title: 'OOP',
+    lessons: [
+      {
+        id: 'l19', title: 'Classes & Objects',
+        badge: 'Module 8 · OOP',
+        subtitle: 'Model real-world entities as objects — the paradigm used in most serious Python projects.',
+        content: `
+<div class="section-title">Object-Oriented Programming</div>
+<p class="prose">OOP is a way of organizing code by grouping related <strong>data (attributes)</strong> and <strong>behavior (methods)</strong> into a single unit called a <em>class</em>. A class is a blueprint; an <em>object</em> (or instance) is a concrete thing built from that blueprint.</p>
+
+<div class="callout">
+  <div class="callout-label">📌 Class Anatomy</div>
+  <code>__init__(self, ...)</code> — the constructor, runs when an object is created<br>
+  <code>self</code> — refers to the current object instance<br>
+  <strong>Attributes</strong> — variables stored on the object (e.g., <code>self.name</code>)<br>
+  <strong>Methods</strong> — functions that belong to the class
+</div>
+
+<div class="section-title">Why OOP?</div>
+<div class="concept-grid">
+  <div class="concept-card"><div class="concept-type">Encapsulation</div><div class="concept-name">Bundle Data + Logic</div><div class="concept-desc">Keep related things together. Hide internal details.</div></div>
+  <div class="concept-card"><div class="concept-type">Reusability</div><div class="concept-name">Write Once</div><div class="concept-desc">Create many objects from one class. Extend with inheritance.</div></div>
+  <div class="concept-card"><div class="concept-type">Modeling</div><div class="concept-name">Real World</div><div class="concept-desc">Code mirrors real concepts: User, Product, BankAccount.</div></div>
+</div>`,
+        code: `# Define a class
+class Dog:
+    """A class representing a dog."""
+    
+    species = "Canis lupus familiaris"  # class attribute (shared by all dogs)
+    
+    def __init__(self, name, breed, age):
+        # Instance attributes (unique to each dog)
+        self.name = name
+        self.breed = breed
+        self.age = age
+    
+    def bark(self):
+        return f"{self.name} says: Woof! 🐕"
+    
+    def describe(self):
+        return f"{self.name} is a {self.age}-year-old {self.breed}."
+    
+    def birthday(self):
+        self.age += 1
+        return f"Happy birthday, {self.name}! Now {self.age} years old."
+    
+    def __str__(self):    # What print(dog) shows
+        return f"Dog({self.name}, {self.breed}, {self.age}yo)"
+
+# Create objects (instances)
+dog1 = Dog("Buddy", "Golden Retriever", 3)
+dog2 = Dog("Luna", "Siberian Husky", 5)
+
+# Use them
+print(dog1.describe())
+print(dog2.describe())
+print(dog1.bark())
+print(dog2.bark())
+print(dog1.birthday())
+print(f"\nSpecies: {Dog.species}")
+print(f"dog1: {dog1}")
+print(f"dog2: {dog2}")`
+      },
+      {
+        id: 'l20', title: 'Inheritance',
+        badge: 'Module 8 · OOP',
+        subtitle: 'Build new classes on top of existing ones — code reuse at its finest.',
+        content: `
+<div class="section-title">What is Inheritance?</div>
+<p class="prose">Inheritance lets a new class (<em>child</em>) <strong>inherit all attributes and methods</strong> from an existing class (<em>parent</em>). The child can then add new features or override existing ones. This is the <em>is-a</em> relationship: a <code>Dog</code> is an <code>Animal</code>.</p>
+
+<div class="section-title">super()</div>
+<p class="prose">The <code>super()</code> function calls the parent class's version of a method. Use it in <code>__init__</code> to make sure the parent's initialization still happens when you override it.</p>
+
+<div class="section-title">Method Overriding</div>
+<p class="prose">When a child class defines a method with the same name as a parent's method, the child's version <strong>overrides</strong> the parent's. This is called <em>polymorphism</em> — different classes can have the same method name but different behavior.</p>`,
+        code: `# Parent class
+class Animal:
+    def __init__(self, name, sound):
+        self.name = name
+        self.sound = sound
+    
+    def speak(self):
+        return f"{self.name} says: {self.sound}"
+    
+    def eat(self, food):
+        return f"{self.name} is eating {food}."
+
+# Child classes (inherit from Animal)
+class Dog(Animal):
+    def __init__(self, name, breed):
+        super().__init__(name, "Woof")   # call parent __init__
+        self.breed = breed
+    
+    def fetch(self, item):
+        return f"{self.name} fetches the {item}! 🎾"
+
+class Cat(Animal):
+    def __init__(self, name, indoor):
+        super().__init__(name, "Meow")
+        self.indoor = indoor
+    
+    def speak(self):     # Override parent method
+        return f"{self.name} says: Purrr~ 😸"
+
+class Bird(Animal):
+    def __init__(self, name, can_fly):
+        super().__init__(name, "Tweet")
+        self.can_fly = can_fly
+    
+    def describe(self):
+        fly_status = "can fly" if self.can_fly else "cannot fly"
+        return f"{self.name} is a bird that {fly_status}."
+
+# Create instances
+dog = Dog("Buddy", "Labrador")
+cat = Cat("Whiskers", indoor=True)
+bird = Bird("Tweety", can_fly=True)
+
+# Polymorphism — same method, different behavior
+animals = [dog, cat, bird]
+for animal in animals:
+    print(animal.speak())
+
+print()
+print(dog.fetch("ball"))
+print(bird.describe())
+print(cat.eat("tuna"))`
+      }
+    ]
+  },
+  {
+    id: 'm9', icon: '📚', title: 'Standard Library',
+    lessons: [
+      {
+        id: 'l21', title: 'Useful Modules',
+        badge: 'Module 9 · Stdlib',
+        subtitle: 'Python\'s batteries-included library gives you powerful tools ready to import.',
+        content: `
+<div class="section-title">Python's Standard Library</div>
+<p class="prose">Python comes with a huge collection of built-in modules — no installation needed, just <code>import</code> and use. These cover math, dates, randomness, file handling, networking, JSON, and much more.</p>
+
+<div class="concept-grid">
+  <div class="concept-card"><div class="concept-type">math</div><div class="concept-name">Mathematics</div><div class="concept-desc">sqrt, floor, ceil, pi, factorial, log, sin, cos...</div></div>
+  <div class="concept-card"><div class="concept-type">random</div><div class="concept-name">Randomness</div><div class="concept-desc">Random numbers, shuffling, sampling, choices...</div></div>
+  <div class="concept-card"><div class="concept-type">datetime</div><div class="concept-name">Date & Time</div><div class="concept-desc">Current time, date arithmetic, formatting...</div></div>
+  <div class="concept-card"><div class="concept-type">collections</div><div class="concept-name">Advanced Structures</div><div class="concept-desc">Counter, defaultdict, namedtuple, deque...</div></div>
+  <div class="concept-card"><div class="concept-type">os / sys</div><div class="concept-name">System</div><div class="concept-desc">File system, paths, environment variables...</div></div>
+  <div class="concept-card"><div class="concept-type">json</div><div class="concept-name">JSON</div><div class="concept-desc">Parse and generate JSON data format...</div></div>
+</div>
+
+<div class="callout tip">
+  <div class="callout-label">💡 Import styles</div>
+  <code>import math</code> → use as <code>math.sqrt()</code><br>
+  <code>from math import sqrt</code> → use as <code>sqrt()</code> directly<br>
+  <code>from math import sqrt, pi, floor</code> → import specific names<br>
+  <code>import math as m</code> → alias it as <code>m.sqrt()</code>
+</div>`,
+        code: `import math
+import random
+from datetime import datetime, date
+from collections import Counter
+
+# ── math module ──
+print("=== math ===")
+print(f"pi: {math.pi:.6f}")
+print(f"sqrt(144): {math.sqrt(144)}")
+print(f"2^10: {math.pow(2, 10)}")
+print(f"ceil(4.1): {math.ceil(4.1)}")
+print(f"floor(4.9): {math.floor(4.9)}")
+print(f"factorial(6): {math.factorial(6)}")
+
+# ── random module ──
+print("\n=== random ===")
+print(f"Random int 1-10: {random.randint(1, 10)}")
+print(f"Random float: {random.random():.4f}")
+
+colors = ["red", "green", "blue", "yellow", "purple"]
+print(f"Random choice: {random.choice(colors)}")
+sample = random.sample(colors, 3)
+print(f"Random sample: {sample}")
+
+# ── datetime ──
+print("\n=== datetime ===")
+now = datetime.now()
+print(f"Now: {now.strftime('%Y-%m-%d %H:%M:%S')}")
+today = date.today()
+print(f"Today: {today}")
+print(f"Year: {today.year}, Month: {today.month}, Day: {today.day}")
+
+# ── collections.Counter ──
+print("\n=== Counter ===")
+words = ["python", "java", "python", "c", "python", "java", "rust"]
+freq = Counter(words)
+print(f"Word counts: {dict(freq)}")
+print(f"Most common: {freq.most_common(2)}")`
+      }
+    ]
+  },
+  {
+    id: 'm10', icon: '🎯', title: 'Comprehensions',
+    lessons: [
+      {
+        id: 'l22', title: 'List & Dict Comprehensions',
+        badge: 'Module 10 · Advanced',
+        subtitle: 'Write elegant, Pythonic one-liners that replace verbose loops.',
+        content: `
+<div class="section-title">What are Comprehensions?</div>
+<p class="prose">Comprehensions are a concise, elegant Python syntax for creating lists, dictionaries, and sets from existing iterables. They replace verbose for-loops with readable one-liners that the Python community considers the <em>"Pythonic"</em> way to write code.</p>
+
+<div class="callout">
+  <div class="callout-label">📌 The Pattern</div>
+  <strong>List:</strong> <code>[expression for item in iterable if condition]</code><br>
+  <strong>Dict:</strong> <code>{key: value for item in iterable if condition}</code><br>
+  <strong>Set:</strong> <code>{expression for item in iterable if condition}</code><br>
+  The <code>if condition</code> part is optional — it filters items.
+</div>
+
+<div class="section-title">When to Use Them</div>
+<p class="prose">Comprehensions are best for <strong>simple transformations and filters</strong>. If you need complex logic (nested conditions, multiple statements), use a regular for-loop for clarity. Readability always wins.</p>`,
+        code: `# Basic list comprehension
+squares = [x**2 for x in range(1, 11)]
+print("Squares:", squares)
+
+# With a filter (only even squares)
+even_squares = [x**2 for x in range(1, 11) if x % 2 == 0]
+print("Even squares:", even_squares)
+
+# String transformation
+words = ["hello", "world", "python", "rocks"]
+upper_words = [w.upper() for w in words]
+long_words = [w for w in words if len(w) > 5]
+print("Upper:", upper_words)
+print("Long words (>5 chars):", long_words)
+
+# Dict comprehension
+# Square number → name mapping
+number_names = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
+doubled = {k: v.upper() for k, v in number_names.items()}
+print("\nDoubled dict:", doubled)
+
+# Invert a dict (swap keys and values)
+inverted = {v: k for k, v in number_names.items()}
+print("Inverted:", inverted)
+
+# Set comprehension (unique values only)
+data = [1, 2, 2, 3, 3, 3, 4, 4, 4, 4]
+unique_set = {x * 10 for x in data}
+print("\nUnique * 10:", unique_set)
+
+# Nested comprehension — multiplication table
+table = [[i * j for j in range(1, 6)] for i in range(1, 4)]
+print("\nMini multiplication table:")
+for row in table:
+    print(" ", row)`
+      }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════════════════
+//   STATE
+// ═══════════════════════════════════════════════════════
+let pyodide = null;
+let currentLesson = null;
+let completedLessons = new Set(JSON.parse(localStorage.getItem('pycore_done') || '[]'));
+let editors = {};   // lessonId → CodeMirror instance
+let originalCodes = {};
+
+function saveProgress() {
+  localStorage.setItem('pycore_done', JSON.stringify([...completedLessons]));
+}
+
+function getTotalLessons() {
+  return MODULES.reduce((sum, m) => sum + m.lessons.length, 0);
+}
+
+function updateProgressBar() {
+  const total = getTotalLessons();
+  const done = completedLessons.size;
+  const pct = total > 0 ? (done / total * 100) : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${done} / ${total} complete`;
+}
+
+// ═══════════════════════════════════════════════════════
+//   PYODIDE
+// ═══════════════════════════════════════════════════════
+async function loadPyodideRuntime() {
+  try {
+    pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v0.24.1/full/" });
+    document.getElementById('status-dot').classList.add('ready');
+    document.getElementById('status-text').textContent = 'Python Ready';
+    // Enable all run buttons
+    document.querySelectorAll('.btn-run').forEach(b => b.disabled = false);
+  } catch (e) {
+    document.getElementById('status-text').textContent = 'Error loading Python';
+    console.error(e);
+  }
+}
+
+async function runCode(editorId, outputId) {
+  if (!pyodide) { alert("Python is still loading, please wait..."); return; }
+  const editor = editors[editorId];
+  if (!editor) return;
+  const code = editor.getValue();
+  const outEl = document.getElementById(outputId);
+  outEl.textContent = '';
+  outEl.className = 'output-area';
+
+  // Capture stdout
+  let output = '';
+  pyodide.setStdout({ batched: (text) => { output += text + '\n'; } });
+  pyodide.setStderr({ batched: (text) => { output += '[stderr] ' + text + '\n'; } });
+
+  try {
+    await pyodide.runPythonAsync(code);
+    outEl.textContent = output || '(no output)';
+    outEl.className = 'output-area' + (output ? ' success' : '');
+  } catch (err) {
+    const errMsg = err.message || String(err);
+    outEl.textContent = errMsg;
+    outEl.className = 'output-area error';
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//   SIDEBAR
+// ═══════════════════════════════════════════════════════
+function buildSidebar() {
+  const nav = document.getElementById('sidebar');
+  nav.innerHTML = '';
+  MODULES.forEach(mod => {
+    const header = document.createElement('div');
+    header.className = 'module-header';
+    header.innerHTML = `<span class="mod-icon">${mod.icon}</span>${mod.title}<span class="mod-arrow">▾</span>`;
+    const lessonList = document.createElement('div');
+    lessonList.className = 'module-lessons';
+
+    mod.lessons.forEach((lesson, idx) => {
+      const item = document.createElement('div');
+      item.className = 'lesson-item' +
+        (currentLesson && currentLesson.id === lesson.id ? ' active' : '') +
+        (completedLessons.has(lesson.id) ? ' done' : '');
+      item.innerHTML = `<span class="lesson-num">${String(idx + 1).padStart(2,'0')}</span>${lesson.title}`;
+      item.addEventListener('click', () => loadLesson(lesson));
+      lessonList.appendChild(item);
+    });
+
+    header.addEventListener('click', () => {
+      header.classList.toggle('collapsed');
+      lessonList.classList.toggle('collapsed');
+    });
+    nav.appendChild(header);
+    nav.appendChild(lessonList);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//   LESSON RENDERING
+// ═══════════════════════════════════════════════════════
+function getAllLessons() {
+  return MODULES.flatMap(m => m.lessons);
+}
+
+function loadLesson(lesson) {
+  currentLesson = lesson;
+  buildSidebar();
+  const all = getAllLessons();
+  const idx = all.findIndex(l => l.id === lesson.id);
+  const prev = all[idx - 1];
+  const next = all[idx + 1];
+
+  const editorId = 'editor-' + lesson.id;
+  const outputId = 'output-' + lesson.id;
+  originalCodes[lesson.id] = lesson.code;
+
+  const content = document.getElementById('content-area');
+  content.scrollTop = 0;
+  content.innerHTML = `
+    <div class="lesson-page">
+      <div class="lesson-badge">${lesson.badge}</div>
+      <h1 class="lesson-title">${lesson.title}</h1>
+      <p class="lesson-subtitle">${lesson.subtitle}</p>
+      ${lesson.content}
+      <div class="section-title">Try it — Edit & Run Real Python</div>
+      <div class="editor-block">
+        <div class="editor-topbar">
+          <div class="editor-dots"><span></span><span></span><span></span></div>
+          <div class="editor-label">lesson_${lesson.id}.py</div>
+          <button class="btn-reset" onclick="resetCode('${lesson.id}')">↺ Reset</button>
+          <button class="btn-run" id="run-${lesson.id}" onclick="runCode('${editorId}','${outputId}')" ${!pyodide ? 'disabled' : ''}>
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 2l10 6-10 6z"/></svg>
+            Run ▶
+          </button>
+        </div>
+        <textarea id="${editorId}">${lesson.code.trim()}</textarea>
+        <div class="output-label">Output</div>
+        <div id="${outputId}" class="output-area empty">Press Run ▶ to execute</div>
+      </div>
+      <div class="nav-buttons">
+        <button class="nav-btn" onclick="navLesson(-1)" ${!prev ? 'disabled' : ''}>← Previous</button>
+        <button class="nav-btn primary" onclick="markDoneAndNext()">
+          ${completedLessons.has(lesson.id) ? (next ? 'Next →' : '✓ Done') : (next ? 'Mark Done & Next →' : '✓ Mark Complete')}
+        </button>
+        <button class="nav-btn" onclick="navLesson(1)" ${!next ? 'disabled' : ''}>Next →</button>
+      </div>
+    </div>`;
+
+  // Initialize CodeMirror
+  const textarea = document.getElementById(editorId);
+  editors[editorId] = CodeMirror.fromTextArea(textarea, {
+    mode: 'python',
+    theme: 'dracula',
+    lineNumbers: true,
+    indentUnit: 4,
+    tabSize: 4,
+    lineWrapping: false,
+    autofocus: false,
+    extraKeys: {
+      "Tab": cm => cm.replaceSelection("    "),
+      "Ctrl-Enter": () => runCode(editorId, outputId),
+      "Cmd-Enter": () => runCode(editorId, outputId)
+    }
+  });
+}
+
+function resetCode(lessonId) {
+  const editorId = 'editor-' + lessonId;
+  editors[editorId]?.setValue(originalCodes[lessonId].trim());
+  const out = document.getElementById('output-' + lessonId);
+  if (out) { out.textContent = 'Press Run ▶ to execute'; out.className = 'output-area empty'; }
+}
+
+function markDoneAndNext() {
+  if (currentLesson) {
+    completedLessons.add(currentLesson.id);
+    saveProgress();
+    updateProgressBar();
+  }
+  navLesson(1);
+}
+
+function navLesson(dir) {
+  const all = getAllLessons();
+  const idx = all.findIndex(l => l.id === currentLesson?.id);
+  const target = all[idx + dir];
+  if (target) loadLesson(target);
+  else if (dir === 1) showComplete();
+}
+
+// ═══════════════════════════════════════════════════════
+//   WELCOME SCREEN
+// ═══════════════════════════════════════════════════════
+function showWelcome() {
+  currentLesson = null;
+  buildSidebar();
+  const total = getTotalLessons();
+  document.getElementById('content-area').innerHTML = `
+    <div id="welcome-screen">
+      <div class="welcome-kicker">● Python · From Scratch · Real Code</div>
+      <h1 class="welcome-title">Learn Pure<br><em>Python</em>.<br>The Right Way.</h1>
+      <p class="welcome-sub">A complete beginner's course. Not data science, not web dev — just Python itself, from the ground up. Every lesson runs real code in your browser.</p>
+      <div class="welcome-stats">
+        <div class="stat"><div class="stat-num">${MODULES.length}</div><div class="stat-label">Modules</div></div>
+        <div class="stat"><div class="stat-num">${total}</div><div class="stat-label">Lessons</div></div>
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Interactive</div></div>
+        <div class="stat"><div class="stat-num">0</div><div class="stat-label">Setup needed</div></div>
+      </div>
+      <button class="btn-start" onclick="loadLesson(getAllLessons()[0])">
+        Start Learning Python →
+      </button>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🐍</div>
+          <div class="feature-title">Real Python</div>
+          <div class="feature-desc">Powered by Pyodide — actual CPython running in your browser. No fake simulators.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✏️</div>
+          <div class="feature-title">Edit & Run</div>
+          <div class="feature-desc">Every lesson has a live editor. Change the code, break things, learn by doing.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <div class="feature-title">Progress Tracking</div>
+          <div class="feature-desc">Mark lessons as complete. Your progress is saved automatically.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎓</div>
+          <div class="feature-title">Structured Path</div>
+          <div class="feature-desc">10 modules, logically ordered. From "Hello World" to OOP and beyond.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📖</div>
+          <div class="feature-title">Concept-First</div>
+          <div class="feature-desc">Every lesson explains the concept clearly before showing the code.</div>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <div class="feature-title">Reset Anytime</div>
+          <div class="feature-desc">Made a mess of the editor? Hit Reset to restore the original example.</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function showComplete() {
+  const total = getTotalLessons();
+  document.getElementById('content-area').innerHTML = `
+    <div id="welcome-screen">
+      <div class="welcome-kicker">🎉 Course Complete</div>
+      <h1 class="welcome-title">You Did It,<br><em>Pythonista</em>!</h1>
+      <p class="welcome-sub">You've completed all ${total} lessons across ${MODULES.length} modules. You now have a solid foundation in core Python.</p>
+      <div class="welcome-stats">
+        <div class="stat"><div class="stat-num">${total}</div><div class="stat-label">Lessons done</div></div>
+        <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Complete</div></div>
+      </div>
+      <button class="btn-start" onclick="showWelcome()">← Back to Start</button>
+      <div class="callout tip" style="margin-top:32px">
+        <div class="callout-label">What's next?</div>
+        Now that you know Python itself, you can go deeper into: Data Science (pandas, numpy), Web Development (FastAPI, Django), Automation (scripts, bots), or Algorithms & Data Structures. The foundation you built here will serve you everywhere.
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//   INIT
+// ═══════════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', async () => {
+  buildSidebar();
+  showWelcome();
+  updateProgressBar();
+
+  // Logo click → home
+  document.getElementById('logo').style.cursor = 'pointer';
+  document.getElementById('logo').addEventListener('click', showWelcome);
+
+  // Load Pyodide in background
+  const overlay = document.getElementById('loading-overlay');
+  setTimeout(() => {
+    overlay.classList.add('hidden');
+    setTimeout(() => overlay.remove(), 600);
+  }, 2000);
+
+  loadPyodideRuntime();
+});
+</script>
+</body>
+</html>

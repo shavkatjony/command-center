@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SQL Course Intelligence Report — Shavkatjon</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Spectral:ital,wght@0,300;0,400;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #141720;
+    --surface2: #1b1f2e;
+    --border: #252a3a;
+    --border2: #2f3550;
+    --text: #e8eaf2;
+    --text-muted: #7a82a0;
+    --text-dim: #4a5270;
+    --gold: #d4a843;
+    --gold-dim: #8a6b28;
+    --gold-glow: rgba(212, 168, 67, 0.12);
+    --red: #e05c5c;
+    --red-dim: rgba(224, 92, 92, 0.1);
+    --green: #4caf82;
+    --green-dim: rgba(76, 175, 130, 0.1);
+    --blue: #5b8dde;
+    --blue-dim: rgba(91, 141, 222, 0.1);
+    --orange: #e0894a;
+    --orange-dim: rgba(224, 137, 74, 0.1);
+    --purple: #9b72d4;
+    --purple-dim: rgba(155, 114, 212, 0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Spectral', Georgia, serif;
+    font-size: 16px;
+    line-height: 1.7;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: relative;
+    padding: 56px 48px 40px;
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: -60px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(212,168,67,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .header-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+  header h1 span { color: var(--gold); }
+  .header-sub {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-bottom: 28px;
+  }
+  .header-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    color: var(--text-muted);
+    background: var(--surface);
+  }
+  .meta-pill b { color: var(--gold); font-weight: 500; }
+
+  /* ── LAYOUT ── */
+  main { max-width: 1200px; margin: 0 auto; padding: 0 48px 80px; }
+  @media (max-width: 700px) { main, header { padding-left: 20px; padding-right: 20px; } }
+
+  /* ── SECTION TITLES ── */
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 56px 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, var(--border2), transparent);
+  }
+
+  /* ── VERDICT LEGEND ── */
+  .legend-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .legend-card {
+    padding: 14px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .legend-text { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; }
+  .legend-text b { display: block; font-size: 12px; margin-bottom: 2px; }
+
+  /* ── COURSE TABLE ── */
+  .course-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+  .course-table thead th {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    padding: 8px 14px;
+    text-align: left;
+    font-weight: 400;
+  }
+  .course-table tbody tr {
+    background: var(--surface);
+    transition: background 0.15s;
+  }
+  .course-table tbody tr:hover { background: var(--surface2); }
+  .course-table td {
+    padding: 14px;
+    border-top: 1px solid transparent;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    font-size: 14.5px;
+  }
+  .course-table td:first-child {
+    border-left: 3px solid transparent;
+    border-radius: 6px 0 0 6px;
+    padding-left: 16px;
+  }
+  .course-table td:last-child { border-radius: 0 6px 6px 0; }
+
+  .row-solid td:first-child  { border-left-color: var(--gold); }
+  .row-know  td:first-child  { border-left-color: var(--blue); }
+  .row-skim  td:first-child  { border-left-color: var(--orange); }
+  .row-skip  td:first-child  { border-left-color: var(--red); }
+  .row-current td:first-child { border-left-color: var(--green); }
+
+  .badge {
+    display: inline-block;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 9px;
+    border-radius: 4px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+  .badge-solid  { background: rgba(212,168,67,0.15);  color: var(--gold);   border: 1px solid rgba(212,168,67,0.3); }
+  .badge-know   { background: rgba(91,141,222,0.15);  color: var(--blue);   border: 1px solid rgba(91,141,222,0.3); }
+  .badge-skim   { background: rgba(224,137,74,0.15);  color: var(--orange); border: 1px solid rgba(224,137,74,0.3); }
+  .badge-skip   { background: rgba(224,92,92,0.15);   color: var(--red);    border: 1px solid rgba(224,92,92,0.3); }
+  .badge-current { background: rgba(76,175,130,0.15);  color: var(--green);  border: 1px solid rgba(76,175,130,0.3); }
+  .badge-warn   { background: rgba(155,114,212,0.15); color: var(--purple); border: 1px solid rgba(155,114,212,0.3); }
+
+  .section-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-right: 6px;
+  }
+  .section-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    display: block;
+    margin-bottom: 3px;
+  }
+  .note-text {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+    font-family: 'Spectral', serif;
+  }
+  .time-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  /* ── WHERE AM I ── */
+  .current-banner {
+    background: linear-gradient(135deg, rgba(76,175,130,0.08) 0%, rgba(76,175,130,0.02) 100%);
+    border: 1px solid rgba(76,175,130,0.25);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .current-banner .icon { font-size: 22px; }
+  .current-banner p { font-size: 14px; color: var(--text-muted); margin-top: 2px; }
+  .current-banner b { color: var(--green); font-family: 'Syne', sans-serif; }
+
+  /* ── PRIORITY MATRIX ── */
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 600px) { .matrix-grid { grid-template-columns: 1fr; } }
+
+  .matrix-card {
+    padding: 22px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .matrix-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .matrix-card ul { list-style: none; }
+  .matrix-card li {
+    font-size: 13.5px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-muted);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .matrix-card li:last-child { border-bottom: none; }
+  .matrix-card li::before {
+    content: '→';
+    color: var(--text-dim);
+    font-family: monospace;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .card-gold  { border-color: rgba(212,168,67,0.25);  background: linear-gradient(135deg, rgba(212,168,67,0.05), var(--surface)); }
+  .card-red   { border-color: rgba(224,92,92,0.25);   background: linear-gradient(135deg, rgba(224,92,92,0.05), var(--surface)); }
+  .card-blue  { border-color: rgba(91,141,222,0.25);  background: linear-gradient(135deg, rgba(91,141,222,0.05), var(--surface)); }
+  .card-purple{ border-color: rgba(155,114,212,0.25); background: linear-gradient(135deg, rgba(155,114,212,0.05), var(--surface)); }
+
+  /* ── EXERCISES BREAKDOWN ── */
+  .ex-grid { display: flex; flex-direction: column; gap: 10px; }
+  .ex-row {
+    display: grid;
+    grid-template-columns: 2fr 80px 1fr;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--surface);
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    font-size: 13.5px;
+  }
+  .ex-name { font-family: 'Syne', sans-serif; font-weight: 600; font-size: 13px; }
+  .ex-note { color: var(--text-muted); font-size: 12.5px; font-style: italic; }
+
+  /* ── TIME PLAN ── */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .timeline-item {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 0;
+    position: relative;
+  }
+  .tl-left {
+    padding: 20px 24px 20px 0;
+    text-align: right;
+    border-right: 2px solid var(--border2);
+    position: relative;
+  }
+  .tl-left::after {
+    content: '';
+    position: absolute;
+    right: -6px; top: 26px;
+    width: 10px; height: 10px;
+    background: var(--bg);
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+  }
+  .tl-right {
+    padding: 20px 0 20px 24px;
+  }
+  .tl-phase {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .tl-time {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 2px;
+  }
+  .tl-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .tl-desc {
+    font-size: 13.5px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  .tl-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .topic-chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10.5px;
+    padding: 3px 9px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--text-muted);
+  }
+
+  /* ── MISSING GAPS ── */
+  .gap-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+  }
+  .gap-card {
+    padding: 20px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .gap-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .gap-card p { font-size: 13px; color: var(--text-muted); }
+  .gap-urgency {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    margin-bottom: 10px;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  /* ── VERDICT SUMMARY ── */
+  .verdict-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 6px;
+    overflow: hidden;
+    margin: 20px 0 10px;
+  }
+  .vb-solid  { background: var(--gold);   flex: 5; }
+  .vb-know   { background: var(--blue);   flex: 4; }
+  .vb-skim   { background: var(--orange); flex: 3; }
+  .vb-skip   { background: var(--red);    flex: 2; }
+  .vb-labels {
+    display: flex;
+    gap: 20px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  /* ── CALLOUT ── */
+  .callout {
+    padding: 18px 22px;
+    border-radius: 8px;
+    margin: 20px 0;
+    font-size: 14px;
+    line-height: 1.7;
+    border-left: 3px solid;
+  }
+  .callout-gold  { background: var(--gold-glow);   border-color: var(--gold);   color: var(--text-muted); }
+  .callout-red   { background: var(--red-dim);     border-color: var(--red);    color: var(--text-muted); }
+  .callout-green { background: var(--green-dim);   border-color: var(--green);  color: var(--text-muted); }
+  .callout-blue  { background: var(--blue-dim);    border-color: var(--blue);   color: var(--text-muted); }
+  .callout b { color: var(--text); font-family: 'Syne', sans-serif; }
+
+  /* ── DEEP DIVE CARDS ── */
+  .deep-grid { display: flex; flex-direction: column; gap: 14px; }
+  .deep-card {
+    padding: 22px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .deep-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .deep-card p { font-size: 13.5px; color: var(--text-muted); margin-bottom: 12px; }
+  .must-know-list {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+  .mk-chip {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 4px;
+    color: var(--text-muted);
+  }
+  .mk-chip.hot { border-color: rgba(212,168,67,0.4); color: var(--gold); background: rgba(212,168,67,0.08); }
+
+  /* ── FOOTER ── */
+  footer {
+    margin-top: 60px;
+    padding: 24px 48px;
+    border-top: 1px solid var(--border);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  @media (max-width: 700px) { footer { padding: 24px 20px; } }
+
+  /* ── MISC ── */
+  .highlight { color: var(--gold); font-weight: 600; }
+  strong { color: var(--text); }
+  code {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.88em;
+    background: var(--surface2);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: #aab4d4;
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════ HEADER ═══════ -->
+<header>
+  <div class="header-tag">Intelligence Report · SQL Course Audit</div>
+  <h1>Colt Steele's MySQL Bootcamp<br><span>Through a Data Professional's Lens</span></h1>
+  <div class="header-sub">The Ultimate MySQL Bootcamp: Go from SQL Beginner to Expert — Strategic Analysis</div>
+  <div class="header-meta">
+    <div class="meta-pill">Analyst: <b>Shavkatjon</b></div>
+    <div class="meta-pill">Target Role: <b>Data Scientist / Data Engineer / AI Engineer</b></div>
+    <div class="meta-pill">Current: <b>Section 7 — String Functions</b></div>
+    <div class="meta-pill">Course Duration: <b>~20 hrs raw</b></div>
+    <div class="meta-pill">Effective Hours (filtered): <b>~11–13 hrs</b></div>
+  </div>
+</header>
+
+<main>
+
+<!-- ═══════ LEGEND ═══════ -->
+<div class="section-title">Verdict Legend</div>
+<div class="legend-grid">
+  <div class="legend-card">
+    <div class="legend-dot" style="background:var(--gold)"></div>
+    <div class="legend-text"><b style="color:var(--gold)">MASTER SOLID</b>Deep expertise required. You will use this every day on the job.</div>
+  </div>
+  <div class="legend-card">
+    <div class="legend-dot" style="background:var(--blue)"></div>
+    <div class="legend-text"><b style="color:var(--blue)">LEARN & KNOW</b>Important context. Learn it properly, but not obsess over every edge case.</div>
+  </div>
+  <div class="legend-card">
+    <div class="legend-dot" style="background:var(--orange)"></div>
+    <div class="legend-text"><b style="color:var(--orange)">SKIM & MOVE</b>Light familiarity only. Know it exists; look it up when needed.</div>
+  </div>
+  <div class="legend-card">
+    <div class="legend-dot" style="background:var(--red)"></div>
+    <div class="legend-text"><b style="color:var(--red)">SKIP</b>Web-developer content. Not your world. Do not invest time here.</div>
+  </div>
+</div>
+
+<!-- ═══════ WHERE YOU ARE ═══════ -->
+<div class="section-title">Your Current Position</div>
+<div class="current-banner">
+  <div class="icon">📍</div>
+  <div>
+    <b>You are at Section 7 — String Functions</b>
+    <p>You have already completed Sections 1–6. The foundation is solid. The critical sections ahead of you (Sections 8–16) are exactly where the real data professional value lives. You are about to enter the most important territory of the course.</p>
+  </div>
+</div>
+
+<!-- ═══════ FULL COURSE TABLE ═══════ -->
+<div class="section-title">Complete Course Section-by-Section Verdict</div>
+
+<div class="callout callout-gold">
+  <b>Reading Note:</b> "Time Estimate" = actual time to invest <em>after filtering</em>. This is not the raw video length — it accounts for skipping irrelevant exercises and doubling down on practice where needed.
+</div>
+
+<table class="course-table">
+  <thead>
+    <tr>
+      <th style="width:32%">Section</th>
+      <th>Verdict</th>
+      <th style="width:18%">Your Time</th>
+      <th>Strategic Note</th>
+    </tr>
+  </thead>
+  <tbody>
+
+    <!-- S1 -->
+    <tr class="row-skim">
+      <td>
+        <span class="section-num">§01</span>
+        <span class="section-name">Introduction & Course Overview</span>
+      </td>
+      <td><span class="badge badge-skim">SKIM</span></td>
+      <td class="time-tag">15 min</td>
+      <td class="note-text">Watch at 1.5×. Just orientation. The "why SQL matters" framing is fine but you already know why.</td>
+    </tr>
+
+    <!-- S2 -->
+    <tr class="row-skim">
+      <td>
+        <span class="section-num">§02</span>
+        <span class="section-name">Getting Started: Overview & Installation</span>
+      </td>
+      <td><span class="badge badge-skim">SKIM</span></td>
+      <td class="time-tag">Done</td>
+      <td class="note-text">Already completed. If MySQL is running — ignore this entirely. The browser-based sandbox is a beginner crutch; you should be working in a real client (MySQL Workbench or DBeaver).</td>
+    </tr>
+
+    <!-- S3 -->
+    <tr class="row-know">
+      <td>
+        <span class="section-num">§03</span>
+        <span class="section-name">Creating Databases & Tables (DDL)</span>
+      </td>
+      <td><span class="badge badge-know">LEARN & KNOW</span></td>
+      <td class="time-tag">Done / Review</td>
+      <td class="note-text">CREATE TABLE, DROP, USE, SHOW. You need DDL competence for data engineering pipelines. Know it well but no need to re-do unless unclear.</td>
+    </tr>
+
+    <!-- S4 -->
+    <tr class="row-know">
+      <td>
+        <span class="section-num">§04</span>
+        <span class="section-name">Inserting Data (DML Basics)</span>
+      </td>
+      <td><span class="badge badge-know">LEARN & KNOW</span></td>
+      <td class="time-tag">Done</td>
+      <td class="note-text">INSERT INTO, NULL handling, DEFAULT. Solid foundation. In data engineering, bulk inserts and LOAD DATA matter more — note this gap.</td>
+    </tr>
+
+    <!-- S5 -->
+    <tr class="row-solid">
+      <td>
+        <span class="section-num">§05</span>
+        <span class="section-name">CRUD Basics (SELECT, WHERE, UPDATE, DELETE)</span>
+      </td>
+      <td><span class="badge badge-solid">MASTER SOLID</span></td>
+      <td class="time-tag">Done / Rock-solid?</td>
+      <td class="note-text">This is your atomic unit. SELECT + WHERE + UPDATE + DELETE. You will write SELECT queries literally every hour of your data career. Make sure this is effortless muscle memory.</td>
+    </tr>
+
+    <!-- S6 -->
+    <tr class="row-skim">
+      <td>
+        <span class="section-num">§06</span>
+        <span class="section-name">CRUD Challenge Section (pure exercises)</span>
+      </td>
+      <td><span class="badge badge-skim">SKIM</span></td>
+      <td class="time-tag">Done / Skip</td>
+      <td class="note-text">If you felt confident in S5, skip these review exercises. They are repetition for beginners. You're past this.</td>
+    </tr>
+
+    <!-- S7 — CURRENT -->
+    <tr class="row-current">
+      <td>
+        <span class="section-num">§07</span>
+        <span class="section-name">String Functions ← YOU ARE HERE</span>
+        <span class="badge badge-current" style="margin-top:4px">CURRENT</span>
+      </td>
+      <td><span class="badge badge-know">LEARN & KNOW</span></td>
+      <td class="time-tag">2–3 hrs</td>
+      <td class="note-text">CONCAT, SUBSTRING, REPLACE, REVERSE, CHAR_LENGTH, UPPER/LOWER, TRIM, LIKE. Know them — you'll use them in data cleaning. But do NOT get trapped here. This is not where you build your career edge. Learn the patterns, move on.</td>
+    </tr>
+
+    <!-- S8 -->
+    <tr class="row-solid">
+      <td>
+        <span class="section-num">§08</span>
+        <span class="section-name">Refining Selections (ORDER BY, LIMIT, DISTINCT, LIKE, wildcards)</span>
+      </td>
+      <td><span class="badge badge-solid">MASTER SOLID</span></td>
+      <td class="time-tag">2–3 hrs</td>
+      <td class="note-text">This is the daily bread of every analyst. ORDER BY (ASC/DESC), LIMIT + OFFSET, DISTINCT, LIKE with wildcards. Every data query you write will use these. Do all exercises. This cannot be "sort of understood."</td>
+    </tr>
+
+    <!-- S9 -->
+    <tr class="row-solid">
+      <td>
+        <span class="section-num">§09</span>
+        <span class="section-name">Aggregate Functions (COUNT, SUM, AVG, MIN, MAX, GROUP BY, HAVING)</span>
+      </td>
+      <td><span class="badge badge-solid">MASTER SOLID</span></td>
+      <td class="time-tag">4–5 hrs</td>
+      <td class="note-text">THE most important section in the entire course for your career. GROUP BY + aggregates is how you derive every business insight. HAVING vs WHERE distinction is a classic interview trap. Spend extra time. Write your own queries beyond the exercises. This section alone justifies the entire course purchase.</td>
+    </tr>
+
+    <!-- S10 -->
+    <tr class="row-know">
+      <td>
+        <span class="section-num">§10</span>
+        <span class="section-name">Revisiting Data Types (INT, DECIMAL, FLOAT, DATE, DATETIME, etc.)</span>
+      </td>
+      <td><span class="badge badge-know">LEARN & KNOW</span></td>
+      <td class="time-tag">2 hrs</td>
+      <td class="note-text">Critical for data modeling and schema design in data engineering. DECIMAL vs FLOAT matters for financial accuracy. DATE/DATETIME/TIMESTAMP are extremely common in time-series data. Know the differences — don't just memorize, understand <em>why</em> each type exists.</td>
+    </tr>
+
+    <!-- S11 -->
+    <tr class="row-solid">
+      <td>
+        <span class="section-num">§11</span>
+        <span class="section-name">Comparison & Logical Operators (BETWEEN, IN, NOT IN, AND, OR, IS NULL, CASE)</span>
+      </td>
+      <td><span class="badge badge-solid">MASTER SOLID</span></td>
+      <td class="time-tag">2–3 hrs</td>
+      <td class="note-text">CASE WHEN...THEN is your conditional column generator — used constantly in analytics. IS NULL / IS NOT NULL, BETWEEN for ranges, IN for sets. These are in virtually every non-trivial query. Especially master CASE — it replaces if-else logic inside SQL and is critical for feature engineering in SQL-based ML pipelines.</td>
+    </tr>
+
+    <!-- S12 -->
+    <tr class="row-know">
+      <td>
+        <span class="section-num">§12</span>
+        <span class="section-name">Constraints & ALTER TABLE</span>
+      </td>
+      <td><span class="badge badge-know">LEARN & KNOW</span></td>
+      <td class="time-tag">1.5 hrs</td>
+      <td class="note-text">NOT NULL, UNIQUE, DEFAULT, CHECK, PRIMARY KEY, FOREIGN KEY, AUTO_INCREMENT. Essential for data engineering schema design. You won't write these every day, but when building pipelines and data models, you need this. ALTER TABLE is also common in migrations.</td>
+    </tr>
+
+    <!-- S13 -->
+    <tr class="row-solid">
+      <td>
+        <span class="section-num">§13</span>
+        <span class="section-name">One-to-Many Relationships & Joins (INNER, LEFT, RIGHT, CROSS)</span>
+      </td>
+      <td><span class="badge badge-solid">MASTER SOLID</span></td>
+      <td class="time-tag">4–5 hrs</td>
+      <td class="note-text">JOINS are the most-tested SQL skill in every data interview. INNER JOIN, LEFT JOIN are daily tools. Understanding NULL behavior in LEFT JOINs is critical. Self-joins, multi-table joins, join conditions — this section deserves maximum time investment. Build your own multi-table schema and query it after finishing.</td>
+    </tr>
+
+    <!-- S14 -->
+    <tr class="row-solid">
+      <td>
+        <span class="section-num">§14</span>
+        <span class="section-name">Many-to-Many Relationships & Complex Joins</span>
+      </td>
+      <td><span class="badge badge-solid">MASTER SOLID</span></td>
+      <td class="time-tag">2–3 hrs</td>
+      <td class="note-text">Junction/bridge tables, many-to-many modeling. This is real-world schema design. Every product database has M:M — users&lt;→products, orders&lt;→items. Also introduces subqueries here — critical for nested logic in analytics.</td>
+    </tr>
+
+    <!-- S15 -->
+    <tr class="row-know">
+      <td>
+        <span class="section-num">§15</span>
+        <span class="section-name">Views, Modes & More</span>
+      </td>
+      <td><span class="badge badge-know">LEARN & KNOW</span></td>
+      <td class="time-tag">1.5 hrs</td>
+      <td class="note-text">CREATE VIEW is heavily used in data warehouses and BI tooling (dbt, Looker, Metabase all build on SQL views). SQL Modes are MySQL-specific — understand them conceptually but don't over-invest. Views: solid. Modes: skim.</td>
+    </tr>
+
+    <!-- S16 -->
+    <tr class="row-solid">
+      <td>
+        <span class="section-num">§16</span>
+        <span class="section-name">Window Functions (RANK, DENSE_RANK, ROW_NUMBER, LAG, LEAD, NTILE, PARTITION BY)</span>
+      </td>
+      <td><span class="badge badge-solid">MASTER SOLID</span></td>
+      <td class="time-tag">4–5 hrs</td>
+      <td class="note-text">This is where you go from "SQL user" to "SQL professional." Window functions are the #1 differentiated skill in data analytics interviews and data engineering roles. RANK() for leaderboards, LAG/LEAD for time-series comparisons, PARTITION BY for group-level calculations without collapsing rows. Every serious analytics query at companies like Airbnb, Uber, Netflix uses these. Invest maximum time here. This section alone separates junior from senior.</td>
+    </tr>
+
+    <!-- S17 -->
+    <tr class="row-skim">
+      <td>
+        <span class="section-num">§17</span>
+        <span class="section-name">Other Data Types (JSON, SET, ENUM, Spatial Types)</span>
+      </td>
+      <td><span class="badge badge-skim">SKIM</span></td>
+      <td class="time-tag">1 hr</td>
+      <td class="note-text">JSON in SQL is increasingly relevant for data engineering (semi-structured data pipelines). Know JSON_EXTRACT, JSON_VALUE basics. SET/ENUM are MySQL-specific quirks — know they exist, move on. Spatial: skip unless you're doing geospatial work.</td>
+    </tr>
+
+    <!-- S18 -->
+    <tr class="row-skim">
+      <td>
+        <span class="section-num">§18</span>
+        <span class="section-name">Database Triggers</span>
+      </td>
+      <td><span class="badge badge-skim">SKIM</span></td>
+      <td class="time-tag">30–45 min</td>
+      <td class="note-text">Know conceptually: triggers fire automatically on INSERT/UPDATE/DELETE. Rarely written by data scientists directly. Data engineers encounter them in legacy systems. Watch 1–2 videos, understand the concept, move on. Do NOT invest in exercises here.</td>
+    </tr>
+
+    <!-- S19 -->
+    <tr class="row-skip">
+      <td>
+        <span class="section-num">§19</span>
+        <span class="section-name">Working with Node.js / Building a Full App with MySQL</span>
+      </td>
+      <td><span class="badge badge-skip">SKIP</span></td>
+      <td class="time-tag">0</td>
+      <td class="note-text">100% web-developer content. Connecting MySQL to a Node.js Express application is irrelevant to your career path. Completely skip. Your Python ecosystem (SQLAlchemy, pandas read_sql, PyMySQL, psycopg2) serves this purpose and is covered elsewhere.</td>
+    </tr>
+
+  </tbody>
+</table>
+
+<!-- ═══════ VERDICT BAR ═══════ -->
+<div class="section-title">Time Distribution Visual</div>
+<div class="verdict-bar">
+  <div class="vb-solid"></div>
+  <div class="vb-know"></div>
+  <div class="vb-skim"></div>
+  <div class="vb-skip"></div>
+</div>
+<div class="vb-labels">
+  <span>🟡 MASTER SOLID ~11 hrs</span>
+  <span>🔵 LEARN & KNOW ~5 hrs</span>
+  <span>🟠 SKIM ~2 hrs</span>
+  <span>🔴 SKIP ~3 hrs (Node.js / pure-beginner review)</span>
+</div>
+
+<!-- ═══════ PRIORITY MATRIX ═══════ -->
+<div class="section-title">Priority Matrix — What to Do With Your Energy</div>
+<div class="matrix-grid">
+  <div class="matrix-card card-gold">
+    <h3 style="color:var(--gold)">🔥 Master These Completely</h3>
+    <ul>
+      <li>SELECT + WHERE + ORDER BY + LIMIT (unconscious competence)</li>
+      <li>GROUP BY + HAVING + all aggregate functions</li>
+      <li>INNER JOIN + LEFT JOIN across 3+ tables</li>
+      <li>CASE WHEN...THEN...ELSE...END</li>
+      <li>Window Functions: RANK, DENSE_RANK, ROW_NUMBER, LAG, LEAD, PARTITION BY OVER</li>
+      <li>Subqueries (correlated + scalar)</li>
+      <li>NULL handling (IS NULL, COALESCE, IFNULL)</li>
+    </ul>
+  </div>
+  <div class="matrix-card card-blue">
+    <h3 style="color:var(--blue)">📘 Learn Properly, Don't Obsess</h3>
+    <ul>
+      <li>String functions (CONCAT, SUBSTRING, TRIM, LIKE)</li>
+      <li>Data types (DECIMAL vs FLOAT, DATE/DATETIME)</li>
+      <li>Constraints (PK, FK, UNIQUE, NOT NULL)</li>
+      <li>CREATE VIEW and view-based querying</li>
+      <li>ALTER TABLE and schema modification</li>
+      <li>JSON data type basics (JSON_EXTRACT)</li>
+    </ul>
+  </div>
+  <div class="matrix-card card-purple">
+    <h3 style="color:var(--purple)">⚡ Quick Awareness Only</h3>
+    <ul>
+      <li>Database Triggers (concept-only)</li>
+      <li>SQL Modes (MySQL-specific quirk)</li>
+      <li>SET / ENUM types</li>
+      <li>CROSS JOIN (rare in analytics)</li>
+      <li>Spatial data types</li>
+      <li>REVERSE(), LPAD(), RPAD() string functions</li>
+    </ul>
+  </div>
+  <div class="matrix-card card-red">
+    <h3 style="color:var(--red)">🚫 Do Not Touch</h3>
+    <ul>
+      <li>ALL Node.js integration content (Section 19)</li>
+      <li>Building Express.js routes with MySQL</li>
+      <li>Web app architecture discussions</li>
+      <li>Browser-based SQL sandbox (use a real client)</li>
+      <li>Repetition exercises if concept is already clear</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════ DEEP DIVE — TOP SECTIONS ═══════ -->
+<div class="section-title">Deep Dive — The 4 Sections That Define Your Career Edge</div>
+<div class="deep-grid">
+
+  <div class="deep-card" style="border-color:rgba(212,168,67,0.3)">
+    <h3><span class="badge badge-solid">§09</span> Aggregate Functions + GROUP BY + HAVING</h3>
+    <p>This is the core of data analysis in SQL. Every KPI, every metric, every report you generate as a data scientist starts here. The GROUP BY → aggregate → HAVING filter pipeline is how business questions become query answers. HAVING vs WHERE is one of the most common interview questions.</p>
+    <div class="must-know-list">
+      <span class="mk-chip hot">COUNT(*)</span>
+      <span class="mk-chip hot">SUM(col)</span>
+      <span class="mk-chip hot">AVG(col)</span>
+      <span class="mk-chip hot">GROUP BY</span>
+      <span class="mk-chip hot">HAVING</span>
+      <span class="mk-chip hot">MIN / MAX</span>
+      <span class="mk-chip">COUNT(DISTINCT)</span>
+      <span class="mk-chip">GROUP BY multiple cols</span>
+      <span class="mk-chip">WITH ROLLUP</span>
+    </div>
+  </div>
+
+  <div class="deep-card" style="border-color:rgba(91,141,222,0.3)">
+    <h3><span class="badge badge-solid">§13–14</span> Joins (One-to-Many + Many-to-Many)</h3>
+    <p>Every real database has multiple tables. If you can't JOIN fluently, you cannot work with real data. INNER JOIN gives only matching rows. LEFT JOIN preserves all left-table rows (critical for finding missing data — e.g., "users who never made a purchase"). Multi-table joins and self-joins come up in complex analytics.</p>
+    <div class="must-know-list">
+      <span class="mk-chip hot">INNER JOIN</span>
+      <span class="mk-chip hot">LEFT JOIN</span>
+      <span class="mk-chip hot">RIGHT JOIN</span>
+      <span class="mk-chip hot">Multi-table JOIN</span>
+      <span class="mk-chip hot">NULL after LEFT JOIN</span>
+      <span class="mk-chip">Self JOIN</span>
+      <span class="mk-chip">Subqueries</span>
+      <span class="mk-chip">ON vs USING</span>
+    </div>
+  </div>
+
+  <div class="deep-card" style="border-color:rgba(155,114,212,0.3)">
+    <h3><span class="badge badge-solid">§16</span> Window Functions — The Pro-Level Separator</h3>
+    <p>This is the section that makes you competitive. Window functions calculate across a "window" of rows without collapsing them like GROUP BY does. They are used in every serious analytics query: ranking customers, calculating running totals, comparing current-to-previous period, dividing users into percentile buckets. If interviews ask one advanced SQL topic — it is this.</p>
+    <div class="must-know-list">
+      <span class="mk-chip hot">RANK() OVER</span>
+      <span class="mk-chip hot">DENSE_RANK()</span>
+      <span class="mk-chip hot">ROW_NUMBER()</span>
+      <span class="mk-chip hot">LAG() / LEAD()</span>
+      <span class="mk-chip hot">PARTITION BY</span>
+      <span class="mk-chip hot">ORDER BY in OVER()</span>
+      <span class="mk-chip">NTILE(n)</span>
+      <span class="mk-chip">FIRST_VALUE / LAST_VALUE</span>
+      <span class="mk-chip">Running SUM</span>
+      <span class="mk-chip">Running AVG</span>
+    </div>
+  </div>
+
+  <div class="deep-card" style="border-color:rgba(76,175,130,0.3)">
+    <h3><span class="badge badge-solid">§11</span> Comparison Operators + CASE WHEN</h3>
+    <p>CASE WHEN is how you build conditional columns inside SQL — equivalent to Python's np.where() or pd.cut(). It's used in feature engineering for ML pipelines, segmenting users into buckets, and generating derived metrics. IS NULL / COALESCE / IFNULL are essential for handling dirty data, which is 90% of real data work.</p>
+    <div class="must-know-list">
+      <span class="mk-chip hot">CASE WHEN...THEN</span>
+      <span class="mk-chip hot">IS NULL / IS NOT NULL</span>
+      <span class="mk-chip hot">COALESCE()</span>
+      <span class="mk-chip hot">BETWEEN</span>
+      <span class="mk-chip hot">IN / NOT IN</span>
+      <span class="mk-chip">IFNULL()</span>
+      <span class="mk-chip">AND / OR / NOT</span>
+      <span class="mk-chip">Nested CASE</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════ EXERCISES BREAKDOWN ═══════ -->
+<div class="section-title">Exercise Verdict — Do / Skip / Modify</div>
+
+<div class="callout callout-blue">
+  <b>General Rule:</b> The course exercises are designed for web developers building social apps. Many use schemas like "Instagram clone" or "Twitter-style tables." You should <em>do the SQL mechanics</em> but mentally re-apply them to data-relevant scenarios (sales tables, user event logs, sensor data).
+</div>
+
+<div class="ex-grid">
+
+  <div class="ex-row">
+    <div><span class="ex-name">CRUD exercises (§05–06)</span><span class="ex-note">Basic insert/update/delete on simple tables</span></div>
+    <span class="badge badge-skim">SKIP most</span>
+    <span style="font-size:12.5px;color:var(--text-muted)">Done. If confident, skip all repeats.</span>
+  </div>
+
+  <div class="ex-row">
+    <div><span class="ex-name">String Function exercises (§07)</span><span class="ex-note">CONCAT, SUBSTRING, REPLACE drills</span></div>
+    <span class="badge badge-know">DO</span>
+    <span style="font-size:12.5px;color:var(--text-muted)">Do 1–2 per function. Not all. Move fast.</span>
+  </div>
+
+  <div class="ex-row">
+    <div><span class="ex-name">Refining Selections exercises (§08)</span><span class="ex-note">ORDER BY, LIMIT, LIKE drills</span></div>
+    <span class="badge badge-solid">DO ALL</span>
+    <span style="font-size:12.5px;color:var(--text-muted)">These are fundamental. Do every one.</span>
+  </div>
+
+  <div class="ex-row">
+    <div><span class="ex-name">Aggregate + GROUP BY exercises (§09)</span><span class="ex-note">COUNT, SUM, AVG on real data</span></div>
+    <span class="badge badge-solid">DO ALL + MORE</span>
+    <span style="font-size:12.5px;color:var(--text-muted)">Do all, then invent 3 new questions and answer them yourself.</span>
+  </div>
+
+  <div class="ex-row">
+    <div><span class="ex-name">Data Types challenges (§10)</span><span class="ex-note">Schema design with correct types</span></div>
+    <span class="badge badge-know">DO</span>
+    <span style="font-size:12.5px;color:var(--text-muted)">Focus on DATE/DATETIME and DECIMAL challenges specifically.</span>
+  </div>
+
+  <div class="ex-row">
+    <div><span class="ex-name">JOIN exercises (§13–14)</span><span class="ex-note">Multi-table joins on instagram/bookstore schemas</span></div>
+    <span class="badge badge-solid">DO ALL + MORE</span>
+    <span style="font-size:12.5px;color:var(--text-muted)">Critical. Do every exercise. Then re-do joins from memory without looking at code.</span>
+  </div>
+
+  <div class="ex-row">
+    <div><span class="ex-name">Instagram Clone Project (§ varies)</span><span class="ex-note">Full social-app schema analysis exercise</span></div>
+    <span class="badge badge-know">PARTIAL</span>
+    <span style="font-size:12.5px;color:var(--text-muted)">Do the SQL queries. Ignore the web-app framing. "Find power users" = valid analytics. "Build signup form" = skip.</span>
+  </div>
+
+  <div class="ex-row">
+    <div><span class="ex-name">Window Function exercises (§16)</span><span class="ex-note">RANK, LAG, LEAD drills</span></div>
+    <span class="badge badge-solid">DO ALL + MORE</span>
+    <span style="font-size:12.5px;color:var(--text-muted)">Do every single one. Then find LeetCode SQL medium problems on window functions and do 5 extra.</span>
+  </div>
+
+  <div class="ex-row">
+    <div><span class="ex-name">Trigger exercises (§18)</span><span class="ex-note">Writing AFTER INSERT triggers</span></div>
+    <span class="badge badge-skip">SKIP</span>
+    <span style="font-size:12.5px;color:var(--text-muted)">Concept-understand only. Don't code triggers unless curious.</span>
+  </div>
+
+  <div class="ex-row">
+    <div><span class="ex-name">Node.js exercises (§19)</span><span class="ex-note">Connecting MySQL to Express.js, building routes</span></div>
+    <span class="badge badge-skip">SKIP ALL</span>
+    <span style="font-size:12.5px;color:var(--text-muted)">Zero relevance. Your Python+SQL stack handles this entirely differently.</span>
+  </div>
+
+</div>
+
+<!-- ═══════ TIME PLAN ═══════ -->
+<div class="section-title">Completion Roadmap — How to Finish Fast & Right</div>
+
+<div class="callout callout-green">
+  <b>Total Effective Time Remaining:</b> Since you're at Section 7, you have approximately <b style="color:var(--green)">11–14 focused hours</b> left to complete everything that matters. At 2–2.5 hours/day of solid work, <b style="color:var(--green)">you can finish in 5–7 days.</b>
+</div>
+
+<div class="timeline">
+
+  <div class="timeline-item">
+    <div class="tl-left">
+      <div class="tl-phase">Now</div>
+      <div class="tl-time">Day 1</div>
+    </div>
+    <div class="tl-right">
+      <div class="tl-title">Finish String Functions + Refining Selections</div>
+      <div class="tl-desc">Complete §07 (2 hrs at most — 1.5× speed, do 1–2 exercises per function). Then hammer §08 fully: ORDER BY, LIMIT, OFFSET, DISTINCT, LIKE with wildcards. Do all §08 exercises.</div>
+      <div class="tl-topics">
+        <span class="topic-chip">CONCAT / SUBSTRING</span>
+        <span class="topic-chip">UPPER / LOWER / TRIM</span>
+        <span class="topic-chip">ORDER BY ASC/DESC</span>
+        <span class="topic-chip">LIMIT + OFFSET</span>
+        <span class="topic-chip">DISTINCT</span>
+        <span class="topic-chip">LIKE + wildcards</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline-item">
+    <div class="tl-left">
+      <div class="tl-phase">Priority 1</div>
+      <div class="tl-time">Days 2–3</div>
+    </div>
+    <div class="tl-right">
+      <div class="tl-title">Aggregate Functions + Logical Operators (MOST IMPORTANT BLOCK)</div>
+      <div class="tl-desc">Dedicate full 2 days to §09 and §11. Do every exercise in §09. Invent your own queries. Then §11: CASE WHEN, IS NULL, BETWEEN, IN. These two sections are the foundation of all analytics work. Slow down here intentionally — this is where the investment pays off.</div>
+      <div class="tl-topics">
+        <span class="topic-chip">COUNT / SUM / AVG / MIN / MAX</span>
+        <span class="topic-chip">GROUP BY</span>
+        <span class="topic-chip">HAVING vs WHERE</span>
+        <span class="topic-chip">CASE WHEN</span>
+        <span class="topic-chip">COALESCE / IFNULL</span>
+        <span class="topic-chip">BETWEEN / IN</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline-item">
+    <div class="tl-left">
+      <div class="tl-phase">Priority 2</div>
+      <div class="tl-time">Day 4</div>
+    </div>
+    <div class="tl-right">
+      <div class="tl-title">Data Types + Constraints + Views</div>
+      <div class="tl-desc">Complete §10 (focus on DATE/DATETIME/DECIMAL), §12 (PK/FK/UNIQUE/NOT NULL), and §15 (CREATE VIEW). These support your data engineering instincts. One session, ~3 hours total. No need to linger.</div>
+      <div class="tl-topics">
+        <span class="topic-chip">DECIMAL precision</span>
+        <span class="topic-chip">DATE / DATETIME / NOW()</span>
+        <span class="topic-chip">FK constraints</span>
+        <span class="topic-chip">CREATE VIEW</span>
+        <span class="topic-chip">ALTER TABLE</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline-item">
+    <div class="tl-left">
+      <div class="tl-phase">Priority 3</div>
+      <div class="tl-time">Days 5–6</div>
+    </div>
+    <div class="tl-right">
+      <div class="tl-title">Joins — Full Mastery Block</div>
+      <div class="tl-desc">§13 + §14. This is non-negotiable for interviews. Don't rush. INNER, LEFT, RIGHT, multi-table, self-join. Build your own 3-table schema and write 10 different JOIN queries from scratch. Then do the course exercises. Join understanding must be reflexive — not "let me think about this."</div>
+      <div class="tl-topics">
+        <span class="topic-chip">INNER JOIN</span>
+        <span class="topic-chip">LEFT JOIN + NULLs</span>
+        <span class="topic-chip">Multi-table JOIN</span>
+        <span class="topic-chip">Subqueries</span>
+        <span class="topic-chip">Bridge/junction tables</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline-item">
+    <div class="tl-left">
+      <div class="tl-phase">Priority 4</div>
+      <div class="tl-time">Day 7</div>
+    </div>
+    <div class="tl-right">
+      <div class="tl-title">Window Functions — Elite SQL Day</div>
+      <div class="tl-desc">§16 deserves a full dedicated session. Watch all videos at normal speed (not 1.5×). Do every exercise. Then immediately go to LeetCode SQL and solve 3–5 medium window function problems to verify real competence. This is your differentiator skill.</div>
+      <div class="tl-topics">
+        <span class="topic-chip">RANK() / DENSE_RANK()</span>
+        <span class="topic-chip">ROW_NUMBER()</span>
+        <span class="topic-chip">LAG() / LEAD()</span>
+        <span class="topic-chip">PARTITION BY ... ORDER BY</span>
+        <span class="topic-chip">NTILE()</span>
+        <span class="topic-chip">Running totals</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="timeline-item">
+    <div class="tl-left">
+      <div class="tl-phase">Cleanup</div>
+      <div class="tl-time">+1 Day</div>
+    </div>
+    <div class="tl-right">
+      <div class="tl-title">Skim Remaining + Start Project</div>
+      <div class="tl-desc">Skim §17 (30 min: JSON basics only), skim §18 (20 min: trigger concept), skip §19 entirely. Then immediately start your first SQL portfolio project — don't wait. Apply everything on a real dataset (Kaggle, government open data, or your own data science project databases).</div>
+      <div class="tl-topics">
+        <span class="topic-chip">JSON_EXTRACT basics</span>
+        <span class="topic-chip">Trigger concept</span>
+        <span class="topic-chip">→ Start Project</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════ WHAT THE COURSE MISSES ═══════ -->
+<div class="section-title">Critical Gaps — What The Course Doesn't Teach You</div>
+<div class="callout callout-red">
+  <b>Important:</b> This course is excellent for foundations but has significant blind spots for your target roles. After finishing, these are the gaps you MUST fill from other sources.
+</div>
+
+<div class="gap-grid">
+
+  <div class="gap-card">
+    <div class="gap-urgency"><span class="badge badge-solid">URGENT</span> After completing course</div>
+    <h4>📊 CTEs (WITH clause)</h4>
+    <p>Common Table Expressions are how senior analysts write readable, maintainable queries. The course barely covers CTEs. Every dbt model, every complex analytics query uses WITH ... AS. Learn this immediately after finishing the course — it replaces deeply nested subqueries.</p>
+  </div>
+
+  <div class="gap-card">
+    <div class="gap-urgency"><span class="badge badge-solid">URGENT</span> For data engineering</div>
+    <h4>⚙️ Query Optimization & EXPLAIN</h4>
+    <p>The course teaches <em>what</em> queries do, not <em>how fast</em> they run. In data engineering, query performance matters critically. EXPLAIN plans, indexes (CREATE INDEX), covering indexes, avoiding full table scans — none of this is covered. Essential for your DE career.</p>
+  </div>
+
+  <div class="gap-card">
+    <div class="gap-urgency"><span class="badge badge-know">LEARN NEXT</span> For data science</div>
+    <h4>🔗 SQL + Python Integration</h4>
+    <p>The course shows Node.js (irrelevant to you). Learn SQLAlchemy, pandas <code>read_sql()</code>, and PyMySQL/psycopg2 instead. How to pass query results directly into DataFrames is your actual workflow.</p>
+  </div>
+
+  <div class="gap-card">
+    <div class="gap-urgency"><span class="badge badge-know">LEARN NEXT</span> For analytics</div>
+    <h4>🏗️ Stored Procedures & Functions</h4>
+    <p>Creating reusable SQL functions and stored procedures is common in data warehousing and enterprise analytics. The course touches this minimally. Not urgent — but part of becoming a complete SQL professional.</p>
+  </div>
+
+  <div class="gap-card">
+    <div class="gap-urgency"><span class="badge badge-know">AWARENESS</span> Cross-platform</div>
+    <h4>🔄 MySQL vs PostgreSQL Differences</h4>
+    <p>The course is MySQL-specific. In data science roles, PostgreSQL is often preferred. Key differences: ILIKE, ARRAY types, JSON handling, sequence vs AUTO_INCREMENT. After finishing, read a "MySQL vs Postgres" cheat sheet — 95% transfers, but the 5% matters in real projects.</p>
+  </div>
+
+  <div class="gap-card">
+    <div class="gap-urgency"><span class="badge badge-skim">AWARENESS</span> Modern data stack</div>
+    <h4>🌐 Cloud SQL & Data Warehouses</h4>
+    <p>Real data engineering runs on BigQuery, Snowflake, Redshift — not local MySQL. These have SQL dialects with differences. After the course, spend a day on BigQuery's free tier applying the same skills to understand the modern data stack context.</p>
+  </div>
+
+</div>
+
+<!-- ═══════ AFTER THE COURSE ═══════ -->
+<div class="section-title">After The Course — Immediate Next Steps</div>
+
+<div class="callout callout-gold">
+  <b>The #1 mistake after finishing a SQL course:</b> Waiting before applying it. The moment you finish Section 16, open a real dataset and write 20 queries. Do not watch more videos. Start building.
+</div>
+
+<div class="matrix-grid">
+  <div class="matrix-card">
+    <h3 style="color:var(--text)">🎯 Immediate Actions (Week 1 After Finish)</h3>
+    <ul>
+      <li>Load a Kaggle dataset into MySQL and write 15 analytical queries using all the skills</li>
+      <li>Solve 10 LeetCode SQL Easy + 5 Medium problems — validates real competence</li>
+      <li>Learn CTEs (WITH clause) — 2-hour self-study fills the biggest course gap</li>
+      <li>Connect MySQL to Python via pandas <code>read_sql()</code> — your actual workflow</li>
+    </ul>
+  </div>
+  <div class="matrix-card">
+    <h3 style="color:var(--text)">📁 Portfolio Project Ideas (Your Context)</h3>
+    <ul>
+      <li><strong>Sales Analytics Dashboard</strong> — GROUP BY + Window Functions + CTEs on a retail dataset</li>
+      <li><strong>User Behavior Cohort Analysis</strong> — LAG/LEAD + PARTITION BY on event log data</li>
+      <li><strong>GPA Prediction Feature Store</strong> — SQL feature engineering feeding your ML models</li>
+      <li><strong>Bank Marketing SQL Analysis</strong> — ties to your existing logistic regression project</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════ HONEST COURSE ASSESSMENT ═══════ -->
+<div class="section-title">Honest Assessment of This Course</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+  <div class="callout callout-green" style="margin:0">
+    <b>What Colt Steele Does Well</b><br>
+    Teaching style is genuinely excellent — clear explanations, good examples, progressive complexity. The coverage of Window Functions (rare in beginner courses) is a real advantage. The Instagram clone exercises, despite being web-focused, teach real analytical patterns. The course structure is logical and well-paced for the first 16 sections.
+  </div>
+  <div class="callout callout-red" style="margin:0">
+    <b>Where It Falls Short (For You)</b><br>
+    Built for web developers, not data professionals. Node.js section is dead weight. No query optimization. No CTEs taught properly. No coverage of modern data stack (BigQuery, dbt). "Expert" in the title is an overstatement — it's actually beginner-to-intermediate. You'll need supplemental material for true professional SQL competence.
+  </div>
+</div>
+
+<div style="margin-top:20px" class="callout callout-gold">
+  <b>Bottom Line Verdict:</b> This is a <span class="highlight">7.5/10 course for your profile</span>. Excellent foundations, good pedagogy, covers the right mechanics — but it's written for a web developer audience and stops short of the depth a data professional needs. Finish it efficiently using this roadmap, then supplement with LeetCode SQL, CTEs, and EXPLAIN/optimization content. Do not let the course's pace slow you down — you are capable of moving faster than its intended beginner audience.
+</div>
+
+</main>
+
+<footer>
+  <span>Strategic SQL Course Analysis · Built for Shavkatjon Yuldashev</span>
+  <span>Target: Data Scientist / Data Engineer / AI Engineer · Dong-A University</span>
+</footer>
+
+</body>
+</html>

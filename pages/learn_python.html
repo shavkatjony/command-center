@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Learn Python — Complete Beginner Course</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #1e1e2e;
+  color: #cdd6f4;
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+  font-size: 15px;
+}
+
+/* ── SIDEBAR ── */
+#sidebar {
+  width: 260px;
+  min-width: 260px;
+  background: #181825;
+  border-right: 1px solid #313244;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#sidebar-logo {
+  padding: 18px 16px 14px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #cdd6f4;
+  border-bottom: 1px solid #313244;
+  cursor: pointer;
+  user-select: none;
+  flex-shrink: 0;
+}
+#sidebar-logo span { color: #f9e2af; }
+#prog-wrap {
+  padding: 10px 16px 12px;
+  border-bottom: 1px solid #313244;
+  flex-shrink: 0;
+}
+#prog-text { font-size: 11px; color: #6c7086; margin-bottom: 5px; }
+#prog-bar-bg {
+  height: 4px;
+  background: #313244;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#prog-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #89b4fa, #cba6f7);
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+#nav-list { overflow-y: auto; flex: 1; padding: 8px 0; }
+#nav-list::-webkit-scrollbar { width: 4px; }
+#nav-list::-webkit-scrollbar-thumb { background: #313244; border-radius: 4px; }
+
+.mod-label {
+  padding: 10px 16px 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #585b70;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 16px 7px 24px;
+  cursor: pointer;
+  font-size: 13px;
+  color: #9399b2;
+  border-left: 2px solid transparent;
+  transition: all 0.15s;
+  line-height: 1.3;
+}
+.nav-item:hover { color: #cdd6f4; background: rgba(255,255,255,0.04); }
+.nav-item.active {
+  color: #f9e2af;
+  background: rgba(249,226,175,0.08);
+  border-left-color: #f9e2af;
+  font-weight: 600;
+}
+.nav-item.done { color: #a6e3a1; }
+.nav-item.done .nav-check { color: #a6e3a1; }
+.nav-check { margin-left: auto; font-size: 11px; color: #585b70; flex-shrink: 0; }
+
+/* ── MAIN ── */
+#main {
+  flex: 1;
+  overflow-y: auto;
+  padding: 40px 52px;
+  background: #1e1e2e;
+}
+#main::-webkit-scrollbar { width: 5px; }
+#main::-webkit-scrollbar-thumb { background: #313244; border-radius: 4px; }
+
+/* ── WELCOME ── */
+#welcome { max-width: 640px; }
+.welcome-title {
+  font-size: 36px;
+  font-weight: 700;
+  color: #cdd6f4;
+  line-height: 1.15;
+  margin-bottom: 12px;
+  letter-spacing: -0.5px;
+}
+.welcome-title em { color: #f9e2af; font-style: normal; }
+.welcome-sub {
+  font-size: 15px;
+  color: #6c7086;
+  margin-bottom: 28px;
+  line-height: 1.7;
+  max-width: 520px;
+}
+.stats-row { display: flex; gap: 28px; margin-bottom: 28px; }
+.stat-box { text-align: center; }
+.stat-n { font-size: 26px; font-weight: 700; color: #89b4fa; font-family: monospace; }
+.stat-l { font-size: 11px; color: #6c7086; margin-top: 2px; }
+.btn-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  background: #f9e2af;
+  color: #1e1e2e;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-start:hover { background: #f5c842; transform: translateY(-1px); }
+.topics-box {
+  margin-top: 32px;
+  background: #181825;
+  border: 1px solid #313244;
+  border-radius: 10px;
+  padding: 20px;
+}
+.topics-title { font-size: 11px; color: #6c7086; letter-spacing: 1px; text-transform: uppercase; font-weight: 700; margin-bottom: 14px; }
+.topic-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 0;
+  border-bottom: 1px solid #313244;
+  font-size: 13px;
+}
+.topic-row:last-child { border-bottom: none; }
+.topic-name { color: #cdd6f4; display: flex; align-items: center; gap: 8px; }
+.topic-count { font-family: monospace; font-size: 11px; color: #6c7086; }
+
+/* ── LESSON PAGE ── */
+#lesson-page { max-width: 780px; display: none; }
+.lesson-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  background: rgba(137,180,250,0.12);
+  border: 1px solid rgba(137,180,250,0.25);
+  border-radius: 20px;
+  font-size: 11px;
+  color: #89b4fa;
+  font-weight: 600;
+  margin-bottom: 12px;
+  letter-spacing: 0.3px;
+}
+.lesson-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: #cdd6f4;
+  margin-bottom: 6px;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+.lesson-subtitle {
+  font-size: 14px;
+  color: #6c7086;
+  margin-bottom: 28px;
+  line-height: 1.6;
+}
+
+/* sections */
+.section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #6c7086;
+  margin-bottom: 12px;
+  margin-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-label::before {
+  content: '';
+  display: block;
+  width: 3px;
+  height: 12px;
+  background: #f9e2af;
+  border-radius: 2px;
+}
+
+/* concept list */
+.concept-list { list-style: none; margin-bottom: 20px; }
+.concept-item {
+  display: flex;
+  gap: 10px;
+  padding: 6px 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  border-bottom: 1px solid #1e1e2e;
+}
+.concept-bullet { color: #89b4fa; flex-shrink: 0; margin-top: 2px; font-size: 12px; }
+.concept-item strong { color: #f9e2af; font-weight: 600; }
+.concept-item code {
+  font-family: 'Courier New', monospace;
+  font-size: 12.5px;
+  background: rgba(203,166,247,0.12);
+  color: #cba6f7;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+/* table */
+.info-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin-bottom: 20px;
+  border: 1px solid #313244;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.info-table th {
+  background: #11111b;
+  color: #cdd6f4;
+  padding: 9px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border-bottom: 1px solid #313244;
+}
+.info-table td {
+  padding: 8px 14px;
+  border-bottom: 1px solid #1e1e2e;
+  color: #cdd6f4;
+  vertical-align: top;
+  line-height: 1.6;
+}
+.info-table tr:last-child td { border-bottom: none; }
+.info-table td code {
+  font-family: 'Courier New', monospace;
+  font-size: 12px;
+  background: rgba(203,166,247,0.12);
+  color: #cba6f7;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+.info-table td.green { color: #a6e3a1; }
+.info-table td.red { color: #f38ba8; }
+
+/* callout */
+.callout {
+  background: rgba(249,226,175,0.07);
+  border: 1px solid rgba(249,226,175,0.2);
+  border-left: 3px solid #f9e2af;
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  margin: 14px 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+  color: #cdd6f4;
+}
+.callout.tip { border-left-color: #a6e3a1; background: rgba(166,227,161,0.06); }
+.callout.warn { border-left-color: #f38ba8; background: rgba(243,139,168,0.06); }
+.callout b { color: #f9e2af; }
+.callout.tip b { color: #a6e3a1; }
+.callout.warn b { color: #f38ba8; }
+.callout code {
+  font-family: 'Courier New', monospace;
+  font-size: 12.5px;
+  background: rgba(203,166,247,0.12);
+  color: #cba6f7;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+/* code + output block */
+.code-block-wrap {
+  border: 1px solid #313244;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.code-topbar {
+  display: flex;
+  align-items: center;
+  padding: 9px 14px;
+  background: #11111b;
+  border-bottom: 1px solid #313244;
+  gap: 10px;
+}
+.code-dots { display: flex; gap: 5px; }
+.code-dots span { width: 10px; height: 10px; border-radius: 50%; }
+.code-dots span:nth-child(1) { background: #ff5f56; }
+.code-dots span:nth-child(2) { background: #ffbd2e; }
+.code-dots span:nth-child(3) { background: #27c93f; }
+.code-filename { font-family: 'Courier New', monospace; font-size: 11px; color: #6c7086; flex: 1; text-align: center; }
+
+pre.code {
+  background: #11111b;
+  padding: 16px 18px;
+  font-family: 'Courier New', monospace;
+  font-size: 13.5px;
+  line-height: 1.75;
+  overflow-x: auto;
+  white-space: pre;
+  color: #cdd6f4;
+}
+/* syntax coloring */
+pre.code .kw  { color: #cba6f7; }   /* keywords */
+pre.code .fn  { color: #89b4fa; }   /* functions */
+pre.code .st  { color: #a6e3a1; }   /* strings */
+pre.code .cm  { color: #585b70; font-style: italic; } /* comments */
+pre.code .nm  { color: #fab387; }   /* numbers */
+pre.code .op  { color: #89dceb; }   /* operators */
+pre.code .cn  { color: #f9e2af; }   /* class names / True/False/None */
+
+.output-label {
+  background: #13131f;
+  border-top: 1px solid #313244;
+  padding: 5px 14px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #6c7086;
+  text-transform: uppercase;
+}
+pre.output {
+  background: #0f0f1a;
+  padding: 12px 18px;
+  font-family: 'Courier New', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #a6e3a1;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* nav buttons */
+.nav-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid #313244;
+}
+.nav-btn {
+  padding: 10px 22px;
+  border-radius: 7px;
+  border: 1px solid #313244;
+  background: #181825;
+  color: #cdd6f4;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.nav-btn:hover { border-color: #89b4fa; color: #89b4fa; }
+.nav-btn.primary { background: #f9e2af; color: #1e1e2e; border-color: #f9e2af; }
+.nav-btn.primary:hover { background: #f5c842; border-color: #f5c842; }
+.nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.nav-btn:disabled:hover { border-color: #313244; color: #cdd6f4; }
+
+/* done screen */
+#done-page { max-width: 540px; display: none; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div id="sidebar-logo" onclick="showWelcome()">🐍 Learn <span>Python</span></div>
+  <div id="prog-wrap">
+    <div id="prog-text">0 / 0 complete</div>
+    <div id="prog-bar-bg"><div id="prog-bar-fill"></div></div>
+  </div>
+  <div id="nav-list"></div>
+</nav>
+
+<!-- MAIN AREA -->
+<div id="main">
+
+  <!-- WELCOME -->
+  <div id="welcome">
+    <div class="welcome-title">Learn Pure <em>Python</em><br>From Scratch.</div>
+    <div class="welcome-sub">
+      22 lessons, 7 topics. Not data science, not web dev — just Python itself,
+      from the ground up. Every lesson has a clear explanation, full code example,
+      and the exact output. Download once, works completely offline.
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-n">22</div><div class="stat-l">Lessons</div></div>
+      <div class="stat-box"><div class="stat-n">7</div><div class="stat-l">Topics</div></div>
+      <div class="stat-box"><div class="stat-n">0</div><div class="stat-l">Setup needed</div></div>
+      <div class="stat-box"><div class="stat-n">100%</div><div class="stat-l">Offline</div></div>
+    </div>
+    <button class="btn-start" onclick="goLesson(0)">Start Learning →</button>
+    <div class="topics-box">
+      <div class="topics-title">Course Topics</div>
+      <div class="topic-row"><div class="topic-name">🚀 Basics</div><div class="topic-count">4 lessons</div></div>
+      <div class="topic-row"><div class="topic-name">⚡ Operators</div><div class="topic-count">2 lessons</div></div>
+      <div class="topic-row"><div class="topic-name">🔀 Control Flow</div><div class="topic-count">3 lessons</div></div>
+      <div class="topic-row"><div class="topic-name">🔧 Functions</div><div class="topic-count">2 lessons</div></div>
+      <div class="topic-row"><div class="topic-name">📦 Data Structures</div><div class="topic-count">4 lessons</div></div>
+      <div class="topic-row"><div class="topic-name">📝 Strings</div><div class="topic-count">2 lessons</div></div>
+      <div class="topic-row"><div class="topic-name">🛡️ Error Handling</div><div class="topic-count">2 lessons</div></div>
+      <div class="topic-row"><div class="topic-name">🏗️ OOP</div><div class="topic-count">2 lessons</div></div>
+      <div class="topic-row"><div class="topic-name">📚 Standard Library</div><div class="topic-count">1 lesson</div></div>
+    </div>
+  </div>
+
+  <!-- LESSON PAGE (filled by JS) -->
+  <div id="lesson-page"></div>
+
+  <!-- DONE PAGE -->
+  <div id="done-page">
+    <div class="welcome-title">🎉 You Did It!</div>
+    <div class="welcome-sub">You've completed all 22 lessons. You now have a solid foundation in core Python. The same syntax you learned here is used in data science, automation, AI — everywhere Python is used.</div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-n">22</div><div class="stat-l">Lessons done</div></div>
+      <div class="stat-box"><div class="stat-n">100%</div><div class="stat-l">Complete</div></div>
+    </div>
+    <button class="btn-start" onclick="showWelcome()">← Back to Start</button>
+    <div class="topics-box" style="margin-top:24px">
+      <div class="topics-title">What to learn next</div>
+      <div class="topic-row"><div class="topic-name">→ Data Structures & Algorithms</div></div>
+      <div class="topic-row"><div class="topic-name">→ File handling (open, read, write)</div></div>
+      <div class="topic-row"><div class="topic-name">→ Python packages: pip, venv</div></div>
+      <div class="topic-row"><div class="topic-name">→ Data Science: pandas, numpy</div></div>
+      <div class="topic-row"><div class="topic-name">→ Web: FastAPI or Django</div></div>
+      <div class="topic-row"><div class="topic-name">→ Automation: scripts, bots</div></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  COURSE DATA — every lesson is fully written here
+// ═══════════════════════════════════════════════════════════════
+var LESSONS = [
+
+// ── MODULE 1: BASICS ──────────────────────────────────────────
+{
+  mod:"🚀 Basics", title:"Hello World & Comments",
+  badge:"Module 1 · Lesson 1",
+  subtitle:"Your very first Python program. Understand how Python displays output and what comments are.",
+  body:`
+<div class="section-label">What You Will Learn</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><strong>print()</strong> is the most basic Python function — it displays text or values on the screen.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>A <strong>comment</strong> starts with <code>#</code>. Python completely ignores it. Comments are notes for humans reading the code.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Python executes code <strong>line by line</strong>, from top to bottom. Each <code>print()</code> outputs on a new line.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><strong>Text</strong> must be wrapped in quotes: <code>"Hello"</code> or <code>'Hello'</code> — both work the same.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>You can also print the result of <strong>math</strong> directly: <code>print(2 + 2)</code> outputs <code>4</code>.</span></li>
+</ul>
+
+<div class="callout tip"><b>Why "Hello World"?</b><br>
+Every programmer writes this as their very first program. It's a tradition that started in 1978 and is used to confirm your environment is working correctly.
+</div>`,
+  code:`<span class="cm"># This is a comment — Python completely ignores this line</span>
+<span class="cm"># Use comments to explain your code to yourself and others</span>
+
+<span class="fn">print</span>(<span class="st">"Hello, World!"</span>)
+<span class="fn">print</span>(<span class="st">"I am learning Python!"</span>)
+<span class="fn">print</span>(<span class="st">"Python is fun."</span>)
+
+<span class="cm"># print() can also show the result of math</span>
+<span class="fn">print</span>(<span class="nm">2</span> <span class="op">+</span> <span class="nm">2</span>)
+<span class="fn">print</span>(<span class="nm">10</span> <span class="op">*</span> <span class="nm">5</span>)
+<span class="fn">print</span>(<span class="nm">100</span> <span class="op">-</span> <span class="nm">37</span>)
+
+<span class="cm"># print() with multiple items — separates them with a space</span>
+<span class="fn">print</span>(<span class="st">"Answer:"</span>, <span class="nm">2</span> <span class="op">+</span> <span class="nm">2</span>)`,
+  output:`Hello, World!
+I am learning Python!
+Python is fun.
+4
+50
+63
+Answer: 4`
+},
+
+{
+  mod:"🚀 Basics", title:"Variables & Data Types",
+  badge:"Module 1 · Lesson 2",
+  subtitle:"Store information in variables. Understand the 4 core types of data Python uses.",
+  body:`
+<div class="section-label">What is a Variable?</div>
+<p class="concept-item" style="border-bottom:none; padding-bottom:0;"><span class="concept-bullet"></span><span>A variable is a <strong>named storage box</strong> in memory. You give it a name, store a value, and refer to it by name later. Syntax: <code>name = value</code></span></p>
+<p class="concept-item" style="border-bottom:none; padding-bottom:4px;"><span class="concept-bullet"></span><span>Python automatically detects the type — you do NOT need to declare it like in C or Java. This is called <strong>dynamic typing</strong>.</span></p>
+
+<div class="section-label">The 4 Core Data Types</div>
+<table class="info-table">
+  <tr><th>Type</th><th>Name</th><th>Example</th><th>What it holds</th></tr>
+  <tr><td><code>int</code></td><td>Integer</td><td><code>age = 24</code></td><td>Whole numbers, no decimal</td></tr>
+  <tr><td><code>float</code></td><td>Float</td><td><code>height = 1.78</code></td><td>Numbers with a decimal point</td></tr>
+  <tr><td><code>str</code></td><td>String</td><td><code>name = "Klaus"</code></td><td>Text, always in quotes</td></tr>
+  <tr><td><code>bool</code></td><td>Boolean</td><td><code>ok = True</code></td><td>Only <code>True</code> or <code>False</code></td></tr>
+</table>
+
+<div class="callout"><b>Naming rules:</b> Use <code>snake_case</code> — lowercase words joined by underscores. Examples: <code>my_age</code>, <code>user_name</code>, <code>total_score</code>. Variable names are <strong>case-sensitive</strong>: <code>Name</code> and <code>name</code> are two different variables!</div>
+<div class="callout tip"><b>Tip:</b> Use <code>type()</code> to check what type a variable is. Very useful for debugging.</div>`,
+  code:`<span class="cm"># Creating variables — one per type</span>
+name       <span class="op">=</span> <span class="st">"Klaus"</span>         <span class="cm"># str   — text</span>
+age        <span class="op">=</span> <span class="nm">24</span>              <span class="cm"># int   — whole number</span>
+height     <span class="op">=</span> <span class="nm">1.78</span>            <span class="cm"># float — decimal number</span>
+is_student <span class="op">=</span> <span class="cn">True</span>            <span class="cm"># bool  — True or False</span>
+
+<span class="cm"># Print them</span>
+<span class="fn">print</span>(name)
+<span class="fn">print</span>(age)
+<span class="fn">print</span>(height)
+<span class="fn">print</span>(is_student)
+
+<span class="cm"># Check the type of each variable</span>
+<span class="fn">print</span>(<span class="fn">type</span>(name))
+<span class="fn">print</span>(<span class="fn">type</span>(age))
+<span class="fn">print</span>(<span class="fn">type</span>(height))
+<span class="fn">print</span>(<span class="fn">type</span>(is_student))
+
+<span class="cm"># You can reassign a variable at any time</span>
+age <span class="op">=</span> <span class="nm">25</span>
+<span class="fn">print</span>(<span class="st">"Next year:"</span>, age)`,
+  output:`Klaus
+24
+1.78
+True
+<class 'str'>
+<class 'int'>
+<class 'float'>
+<class 'bool'>
+Next year: 25`
+},
+
+{
+  mod:"🚀 Basics", title:"print() & f-strings",
+  badge:"Module 1 · Lesson 3",
+  subtitle:"Master Python's most used function and the modern way to format output with f-strings.",
+  body:`
+<div class="section-label">The print() Function — Full Details</div>
+<table class="info-table">
+  <tr><th>Usage</th><th>Code</th><th>Output</th></tr>
+  <tr><td>Single value</td><td><code>print("Hi")</code></td><td>Hi</td></tr>
+  <tr><td>Multiple values</td><td><code>print("Age:", 25)</code></td><td>Age: 25</td></tr>
+  <tr><td>Custom separator</td><td><code>print(1, 2, 3, sep="-")</code></td><td>1-2-3</td></tr>
+  <tr><td>No newline at end</td><td><code>print("Hi", end=" ")</code></td><td>Hi (stays same line)</td></tr>
+  <tr><td>Print blank line</td><td><code>print()</code></td><td>(empty line)</td></tr>
+</table>
+
+<div class="section-label">f-Strings — The Modern Way</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Put the letter <code>f</code> before the opening quote: <code>f"..."</code></span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Any Python expression inside <code>{ }</code> curly braces is evaluated and inserted into the text.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>You can use variables, math, method calls, even conditions — all inside the curly braces.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Format numbers by adding a colon after the expression: <code>{score:.2f}</code> = 2 decimal places.</span></li>
+</ul>
+<div class="callout"><b>Note:</b> f-strings were introduced in Python 3.6 and are now the recommended standard. Always prefer them over the older <code>%</code> formatting or <code>.format()</code>.</div>`,
+  code:`name  <span class="op">=</span> <span class="st">"Klaus"</span>
+age   <span class="op">=</span> <span class="nm">24</span>
+score <span class="op">=</span> <span class="nm">95.678</span>
+city  <span class="op">=</span> <span class="st">"Busan"</span>
+
+<span class="cm"># Old way — comma-separated items</span>
+<span class="fn">print</span>(<span class="st">"Name:"</span>, name)
+<span class="fn">print</span>(<span class="st">"Age:"</span>, age)
+
+<span class="cm"># f-string — modern and clean</span>
+<span class="fn">print</span>(<span class="st">f"My name is <span class="op">{</span>name<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"I am <span class="op">{</span>age<span class="op">}</span> years old"</span>)
+<span class="fn">print</span>(<span class="st">f"I live in <span class="op">{</span>city<span class="op">}</span>"</span>)
+
+<span class="cm"># Expressions inside the curly braces</span>
+<span class="fn">print</span>(<span class="st">f"In 10 years: <span class="op">{</span>age <span class="op">+</span> <span class="nm">10</span><span class="op">}</span> years old"</span>)
+<span class="fn">print</span>(<span class="st">f"Uppercase: <span class="op">{</span>name.upper()<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Score: <span class="op">{</span>score<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Score (2 decimals): <span class="op">{</span>score<span class="op">:</span>.2f<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Grade: <span class="op">{</span><span class="st">'A'</span> <span class="kw">if</span> score <span class="op">&gt;=</span> <span class="nm">90</span> <span class="kw">else</span> <span class="st">'B'</span><span class="op">}</span>"</span>)
+
+<span class="cm"># sep and end parameters</span>
+<span class="fn">print</span>(<span class="nm">1</span>, <span class="nm">2</span>, <span class="nm">3</span>, sep<span class="op">=</span><span class="st">" | "</span>)
+<span class="fn">print</span>(<span class="st">"no newline"</span>, end<span class="op">=</span><span class="st">" &lt;-- "</span>)
+<span class="fn">print</span>(<span class="st">"same line!"</span>)`,
+  output:`Name: Klaus
+Age: 24
+My name is Klaus
+I am 24 years old
+I live in Busan
+In 10 years: 34 years old
+Uppercase: KLAUS
+Score: 95.678
+Score (2 decimals): 95.68
+Grade: A
+1 | 2 | 3
+no newline <-- same line!`
+},
+
+{
+  mod:"🚀 Basics", title:"Type Conversion",
+  badge:"Module 1 · Lesson 4",
+  subtitle:"Convert data between types — essential when working with user input and mixed data.",
+  body:`
+<div class="section-label">Why Convert Types?</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Python is strict about types. You <strong>cannot add a string and a number</strong> directly — it causes a <code>TypeError</code>.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>When you use <code>input()</code> to get user input, <strong>it always returns a string</strong> — even if the user typed a number. You must convert it.</span></li>
+</ul>
+
+<div class="section-label">The 4 Conversion Functions</div>
+<table class="info-table">
+  <tr><th>Function</th><th>Converts to</th><th>Example</th><th>Result</th></tr>
+  <tr><td><code>int()</code></td><td>Integer</td><td><code>int("42")</code></td><td class="green">42</td></tr>
+  <tr><td><code>float()</code></td><td>Float</td><td><code>float("3.14")</code></td><td class="green">3.14</td></tr>
+  <tr><td><code>str()</code></td><td>String</td><td><code>str(100)</code></td><td class="green">"100"</td></tr>
+  <tr><td><code>bool()</code></td><td>Boolean</td><td><code>bool(0)</code></td><td class="red">False</td></tr>
+</table>
+
+<div class="callout warn"><b>⚠️ int() TRUNCATES, it does NOT round:</b><br>
+<code>int(3.99)</code> gives <code>3</code>, not <code>4</code>. It simply cuts off everything after the decimal point.
+</div>
+
+<div class="callout"><b>Truthy & Falsy values:</b><br>
+These values are <strong>False</strong> when converted to bool: <code>0</code>, <code>0.0</code>, <code>""</code> (empty string), <code>None</code>, <code>[]</code> (empty list), <code>{}</code> (empty dict).<br>
+Everything else is <strong>True</strong>.
+</div>`,
+  code:`<span class="cm"># String → int: now you can do math with it</span>
+text <span class="op">=</span> <span class="st">"42"</span>
+num  <span class="op">=</span> <span class="fn">int</span>(text)
+<span class="fn">print</span>(num <span class="op">+</span> <span class="nm">8</span>)          <span class="cm"># 50  — works because num is now int</span>
+
+<span class="cm"># float → int: TRUNCATES (does NOT round)</span>
+<span class="fn">print</span>(<span class="fn">int</span>(<span class="nm">3.99</span>))         <span class="cm"># 3, not 4!</span>
+<span class="fn">print</span>(<span class="fn">int</span>(<span class="nm">7.1</span>))          <span class="cm"># 7</span>
+
+<span class="cm"># int → string: needed for text concatenation</span>
+score <span class="op">=</span> <span class="nm">100</span>
+msg   <span class="op">=</span> <span class="st">"Your score is: "</span> <span class="op">+</span> <span class="fn">str</span>(score)
+<span class="fn">print</span>(msg)
+
+<span class="cm"># bool() conversion</span>
+<span class="fn">print</span>(<span class="fn">bool</span>(<span class="nm">0</span>))            <span class="cm"># False</span>
+<span class="fn">print</span>(<span class="fn">bool</span>(<span class="nm">1</span>))            <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="fn">bool</span>(<span class="st">""</span>))           <span class="cm"># False — empty string</span>
+<span class="fn">print</span>(<span class="fn">bool</span>(<span class="st">"hello"</span>))      <span class="cm"># True  — non-empty string</span>
+<span class="fn">print</span>(<span class="fn">bool</span>([]))           <span class="cm"># False — empty list</span>
+
+<span class="cm"># Practical: process a number that came from input()</span>
+<span class="cm"># (In real code: age = int(input("Enter age: ")))</span>
+age_as_string <span class="op">=</span> <span class="st">"24"</span>     <span class="cm"># this is what input() gives you</span>
+age           <span class="op">=</span> <span class="fn">int</span>(age_as_string)
+<span class="fn">print</span>(<span class="st">f"In 10 years: <span class="op">{</span>age <span class="op">+</span> <span class="nm">10</span><span class="op">}</span>"</span>)`,
+  output:`50
+3
+7
+Your score is: 100
+False
+True
+False
+True
+False
+In 10 years: 34`
+},
+
+// ── MODULE 2: OPERATORS ───────────────────────────────────────
+{
+  mod:"⚡ Operators", title:"Arithmetic Operators",
+  badge:"Module 2 · Lesson 5",
+  subtitle:"Use Python as a powerful calculator. Learn all math operators including the ones unique to Python.",
+  body:`
+<div class="section-label">All Arithmetic Operators</div>
+<table class="info-table">
+  <tr><th>Operator</th><th>Name</th><th>Example</th><th>Result</th><th>Notes</th></tr>
+  <tr><td><code>+</code></td><td>Addition</td><td><code>10 + 3</code></td><td class="green">13</td><td>—</td></tr>
+  <tr><td><code>-</code></td><td>Subtraction</td><td><code>10 - 3</code></td><td class="green">7</td><td>—</td></tr>
+  <tr><td><code>*</code></td><td>Multiplication</td><td><code>10 * 3</code></td><td class="green">30</td><td>—</td></tr>
+  <tr><td><code>/</code></td><td>Division</td><td><code>10 / 3</code></td><td class="green">3.333…</td><td>Always returns float</td></tr>
+  <tr><td><code>//</code></td><td>Floor Division</td><td><code>10 // 3</code></td><td class="green">3</td><td>Drops decimal part</td></tr>
+  <tr><td><code>%</code></td><td>Modulo</td><td><code>10 % 3</code></td><td class="green">1</td><td>Remainder after division</td></tr>
+  <tr><td><code>**</code></td><td>Exponent</td><td><code>2 ** 8</code></td><td class="green">256</td><td>2 to the power of 8</td></tr>
+</table>
+
+<div class="callout tip"><b>The % (Modulo) operator is extremely useful:</b><br>
+<code>n % 2 == 0</code> → n is even<br>
+<code>n % 2 != 0</code> → n is odd<br>
+<code>n % 5 == 0</code> → n is divisible by 5<br>
+You will use this constantly in real code!
+</div>
+
+<div class="section-label">Augmented Assignment</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Instead of writing <code>x = x + 5</code>, write <code>x += 5</code>. Shorter and cleaner.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Works for all operators: <code>+=</code> &nbsp; <code>-=</code> &nbsp; <code>*=</code> &nbsp; <code>/=</code> &nbsp; <code>**=</code> &nbsp; <code>%=</code></span></li>
+</ul>`,
+  code:`a <span class="op">=</span> <span class="nm">17</span>
+b <span class="op">=</span> <span class="nm">5</span>
+
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span>a<span class="op">}</span> + <span class="op">{</span>b<span class="op">}</span>  = <span class="op">{</span>a <span class="op">+</span> b<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span>a<span class="op">}</span> - <span class="op">{</span>b<span class="op">}</span>  = <span class="op">{</span>a <span class="op">-</span> b<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span>a<span class="op">}</span> * <span class="op">{</span>b<span class="op">}</span>  = <span class="op">{</span>a <span class="op">*</span> b<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span>a<span class="op">}</span> / <span class="op">{</span>b<span class="op">}</span>  = <span class="op">{</span>a <span class="op">/</span> b<span class="op">}</span>"</span>)   <span class="cm"># always float</span>
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span>a<span class="op">}</span> // <span class="op">{</span>b<span class="op">}</span> = <span class="op">{</span>a <span class="op">//</span> b<span class="op">}</span>"</span>)  <span class="cm"># floor division</span>
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span>a<span class="op">}</span> % <span class="op">{</span>b<span class="op">}</span>  = <span class="op">{</span>a <span class="op">%</span> b<span class="op">}</span>"</span>)   <span class="cm"># remainder</span>
+<span class="fn">print</span>(<span class="st">f"2 ** 10 = <span class="op">{</span><span class="nm">2</span> <span class="op">**</span> <span class="nm">10</span><span class="op">}</span>"</span>)
+
+<span class="cm"># Augmented assignment</span>
+count <span class="op">=</span> <span class="nm">0</span>
+count <span class="op">+=</span> <span class="nm">1</span>    <span class="cm"># same as: count = count + 1</span>
+count <span class="op">+=</span> <span class="nm">1</span>
+count <span class="op">+=</span> <span class="nm">1</span>
+<span class="fn">print</span>(<span class="st">f"Count: <span class="op">{</span>count<span class="op">}</span>"</span>)
+
+<span class="cm"># Modulo: even or odd?</span>
+<span class="kw">for</span> n <span class="kw">in</span> [<span class="nm">4</span>, <span class="nm">7</span>, <span class="nm">12</span>, <span class="nm">9</span>]:
+    <span class="kw">if</span> n <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span>:
+        <span class="fn">print</span>(<span class="st">f"<span class="op">{</span>n<span class="op">}</span> is even"</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="st">f"<span class="op">{</span>n<span class="op">}</span> is odd"</span>)`,
+  output:`17 + 5  = 22
+17 - 5  = 12
+17 * 5  = 85
+17 / 5  = 3.4
+17 // 5 = 3
+17 % 5  = 2
+2 ** 10 = 1024
+Count: 3
+4 is even
+7 is odd
+12 is even
+9 is odd`
+},
+
+{
+  mod:"⚡ Operators", title:"Comparison & Logical Operators",
+  badge:"Module 2 · Lesson 6",
+  subtitle:"Ask Python true-or-false questions. These are the foundation of every decision your code makes.",
+  body:`
+<div class="section-label">Comparison Operators — Always Return True or False</div>
+<table class="info-table">
+  <tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr>
+  <tr><td><code>==</code></td><td>Equal to</td><td><code>5 == 5</code></td><td class="green">True</td></tr>
+  <tr><td><code>!=</code></td><td>Not equal to</td><td><code>5 != 3</code></td><td class="green">True</td></tr>
+  <tr><td><code>&gt;</code></td><td>Greater than</td><td><code>7 &gt; 3</code></td><td class="green">True</td></tr>
+  <tr><td><code>&lt;</code></td><td>Less than</td><td><code>2 &lt; 9</code></td><td class="green">True</td></tr>
+  <tr><td><code>&gt;=</code></td><td>Greater or equal</td><td><code>5 &gt;= 5</code></td><td class="green">True</td></tr>
+  <tr><td><code>&lt;=</code></td><td>Less or equal</td><td><code>3 &lt;= 4</code></td><td class="green">True</td></tr>
+</table>
+
+<div class="section-label">Logical Operators — Combine Conditions</div>
+<table class="info-table">
+  <tr><th>Operator</th><th>Meaning</th><th>Rule</th></tr>
+  <tr><td><code>and</code></td><td>Both must be True</td><td>True only if BOTH sides are True</td></tr>
+  <tr><td><code>or</code></td><td>At least one True</td><td>True if EITHER side is True</td></tr>
+  <tr><td><code>not</code></td><td>Flips the value</td><td>True → False, False → True</td></tr>
+</table>
+
+<div class="callout warn"><b>⚠️ Most common beginner mistake:</b><br>
+<code>=</code> is assignment: <code>x = 5</code> stores 5 in x.<br>
+<code>==</code> is comparison: <code>x == 5</code> asks "is x equal to 5?"<br>
+Using <code>=</code> inside an <code>if</code> causes a <code>SyntaxError</code>.
+</div>
+<div class="callout tip"><b>Python chained comparisons:</b><br>
+Python lets you write <code>18 &lt;= age &lt;= 65</code> directly — no <code>and</code> needed! This is a unique and clean Python feature.</div>`,
+  code:`age   <span class="op">=</span> <span class="nm">20</span>
+score <span class="op">=</span> <span class="nm">85</span>
+has_id <span class="op">=</span> <span class="cn">True</span>
+
+<span class="cm"># Comparison operators</span>
+<span class="fn">print</span>(age <span class="op">==</span> <span class="nm">20</span>)        <span class="cm"># True</span>
+<span class="fn">print</span>(age <span class="op">!=</span> <span class="nm">21</span>)        <span class="cm"># True</span>
+<span class="fn">print</span>(score <span class="op">&gt;</span> <span class="nm">90</span>)      <span class="cm"># False</span>
+<span class="fn">print</span>(score <span class="op">&gt;=</span> <span class="nm">85</span>)     <span class="cm"># True</span>
+
+<span class="cm"># Logical operators</span>
+<span class="fn">print</span>(age <span class="op">&gt;=</span> <span class="nm">18</span> <span class="kw">and</span> has_id)       <span class="cm"># True AND True = True</span>
+<span class="fn">print</span>(score <span class="op">&gt;</span> <span class="nm">90</span> <span class="kw">or</span> score <span class="op">&gt;</span> <span class="nm">80</span>)  <span class="cm"># False OR True = True</span>
+<span class="fn">print</span>(<span class="kw">not</span> (age <span class="op">&lt;</span> <span class="nm">18</span>))             <span class="cm"># not False = True</span>
+
+<span class="cm"># Chained comparison (unique Python feature)</span>
+temp <span class="op">=</span> <span class="nm">22</span>
+<span class="fn">print</span>(<span class="nm">18</span> <span class="op">&lt;=</span> temp <span class="op">&lt;=</span> <span class="nm">26</span>)   <span class="cm"># Is temp between 18 and 26?</span>
+
+<span class="cm"># Strings compare alphabetically, case-sensitive</span>
+<span class="fn">print</span>(<span class="st">"apple"</span> <span class="op">&lt;</span> <span class="st">"banana"</span>)  <span class="cm"># True  — 'a' comes before 'b'</span>
+<span class="fn">print</span>(<span class="st">"Python"</span> <span class="op">==</span> <span class="st">"python"</span>) <span class="cm"># False — capital P vs lowercase p</span>`,
+  output:`True
+True
+False
+True
+True
+True
+True
+True
+True
+False`
+},
+
+// ── MODULE 3: CONTROL FLOW ────────────────────────────────────
+{
+  mod:"🔀 Control Flow", title:"if / elif / else",
+  badge:"Module 3 · Lesson 7",
+  subtitle:"Make your program smart — teach it to take different paths based on conditions.",
+  body:`
+<div class="section-label">Structure of if / elif / else</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>if condition:</code> — runs if condition is True</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>elif condition:</code> — checked only if all previous conditions were False. You can have as many elif as you need.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>else:</code> — runs if ALL conditions above were False. It is optional.</span></li>
+</ul>
+
+<div class="callout warn"><b>⚠️ Indentation is sacred in Python!</b><br>
+Python uses <strong>indentation (4 spaces)</strong> to define code blocks — not curly braces like C or Java. Code with wrong indentation will cause an <code>IndentationError</code>. Always use 4 spaces per level.
+</div>
+
+<div class="section-label">One-Line (Ternary) if</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>For simple yes/no decisions in one line: <code>result = "yes" if condition else "no"</code></span></li>
+</ul>`,
+  code:`score <span class="op">=</span> <span class="nm">73</span>
+
+<span class="kw">if</span> score <span class="op">&gt;=</span> <span class="nm">90</span>:
+    grade <span class="op">=</span> <span class="st">"A"</span>
+    <span class="fn">print</span>(<span class="st">"Excellent!"</span>)
+<span class="kw">elif</span> score <span class="op">&gt;=</span> <span class="nm">80</span>:
+    grade <span class="op">=</span> <span class="st">"B"</span>
+    <span class="fn">print</span>(<span class="st">"Great job!"</span>)
+<span class="kw">elif</span> score <span class="op">&gt;=</span> <span class="nm">70</span>:
+    grade <span class="op">=</span> <span class="st">"C"</span>
+    <span class="fn">print</span>(<span class="st">"Good work."</span>)
+<span class="kw">elif</span> score <span class="op">&gt;=</span> <span class="nm">60</span>:
+    grade <span class="op">=</span> <span class="st">"D"</span>
+    <span class="fn">print</span>(<span class="st">"Needs improvement."</span>)
+<span class="kw">else</span>:
+    grade <span class="op">=</span> <span class="st">"F"</span>
+    <span class="fn">print</span>(<span class="st">"Please study more."</span>)
+
+<span class="fn">print</span>(<span class="st">f"Score <span class="op">{</span>score<span class="op">}</span> → Grade <span class="op">{</span>grade<span class="op">}</span>"</span>)
+
+<span class="cm"># One-line ternary if</span>
+age <span class="op">=</span> <span class="nm">20</span>
+status <span class="op">=</span> <span class="st">"adult"</span> <span class="kw">if</span> age <span class="op">&gt;=</span> <span class="nm">18</span> <span class="kw">else</span> <span class="st">"minor"</span>
+<span class="fn">print</span>(status)
+
+<span class="cm"># Nested if (if inside another if)</span>
+balance <span class="op">=</span> <span class="nm">500</span>
+amount  <span class="op">=</span> <span class="nm">200</span>
+<span class="kw">if</span> balance <span class="op">&gt;</span> <span class="nm">0</span>:
+    <span class="kw">if</span> balance <span class="op">&gt;=</span> amount:
+        <span class="fn">print</span>(<span class="st">f"Approved. Remaining: <span class="op">{</span>balance <span class="op">-</span> amount<span class="op">}</span>"</span>)
+    <span class="kw">else</span>:
+        <span class="fn">print</span>(<span class="st">"Insufficient funds"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"Account is empty"</span>)`,
+  output:`Good work.
+Score 73 → Grade C
+adult
+Approved. Remaining: 300`
+},
+
+{
+  mod:"🔀 Control Flow", title:"for Loops",
+  badge:"Module 3 · Lesson 8",
+  subtitle:"Repeat code automatically for each item in a sequence. The most used loop in Python.",
+  body:`
+<div class="section-label">The for Loop</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Repeats a block of code <strong>for each item in a sequence</strong>. The sequence can be a list, string, range, or any iterable.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Syntax: <code>for variable in sequence:</code> then indented code block below.</span></li>
+</ul>
+
+<div class="section-label">range() — Generate Number Sequences</div>
+<table class="info-table">
+  <tr><th>Usage</th><th>Generates</th></tr>
+  <tr><td><code>range(5)</code></td><td>0, 1, 2, 3, 4 (starts at 0, excludes end)</td></tr>
+  <tr><td><code>range(1, 6)</code></td><td>1, 2, 3, 4, 5</td></tr>
+  <tr><td><code>range(0, 10, 2)</code></td><td>0, 2, 4, 6, 8 (step of 2)</td></tr>
+  <tr><td><code>range(10, 0, -1)</code></td><td>10, 9, 8, 7 … 1 (countdown)</td></tr>
+</table>
+
+<div class="callout tip"><b>enumerate()</b> — when you need both the index and the value:<br>
+<code>for i, item in enumerate(my_list, start=1):</code><br>
+This gives you the position (1, 2, 3…) and the item at the same time.
+</div>`,
+  code:`<span class="cm"># Loop through a range of numbers</span>
+<span class="fn">print</span>(<span class="st">"Counting 1 to 5:"</span>)
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">6</span>):
+    <span class="fn">print</span>(i)
+
+<span class="cm"># Loop through a list</span>
+fruits <span class="op">=</span> [<span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"cherry"</span>]
+<span class="fn">print</span>(<span class="st">"\nFruits:"</span>)
+<span class="kw">for</span> fruit <span class="kw">in</span> fruits:
+    <span class="fn">print</span>(<span class="st">f"  - <span class="op">{</span>fruit<span class="op">}</span>"</span>)
+
+<span class="cm"># Loop through every character in a string</span>
+<span class="fn">print</span>(<span class="st">"\nLetters in 'Hi':"</span>)
+<span class="kw">for</span> ch <span class="kw">in</span> <span class="st">"Hi"</span>:
+    <span class="fn">print</span>(ch, end<span class="op">=</span><span class="st">" "</span>)
+<span class="fn">print</span>()
+
+<span class="cm"># enumerate() — get index AND value</span>
+<span class="fn">print</span>(<span class="st">"\nNumbered list:"</span>)
+<span class="kw">for</span> i, fruit <span class="kw">in</span> <span class="fn">enumerate</span>(fruits, start<span class="op">=</span><span class="nm">1</span>):
+    <span class="fn">print</span>(<span class="st">f"  <span class="op">{</span>i<span class="op">}</span>. <span class="op">{</span>fruit<span class="op">}</span>"</span>)
+
+<span class="cm"># Sum with a loop</span>
+total <span class="op">=</span> <span class="nm">0</span>
+<span class="kw">for</span> n <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">11</span>):
+    total <span class="op">+=</span> n
+<span class="fn">print</span>(<span class="st">f"\nSum 1 to 10 = <span class="op">{</span>total<span class="op">}</span>"</span>)`,
+  output:`Counting 1 to 5:
+1
+2
+3
+4
+5
+
+Fruits:
+  - apple
+  - banana
+  - cherry
+
+Letters in 'Hi':
+H i 
+
+Numbered list:
+  1. apple
+  2. banana
+  3. cherry
+
+Sum 1 to 10 = 55`
+},
+
+{
+  mod:"🔀 Control Flow", title:"while Loops + break + continue",
+  badge:"Module 3 · Lesson 9",
+  subtitle:"Loop based on a condition, not a fixed count. Control loops precisely with break and continue.",
+  body:`
+<div class="section-label">The while Loop</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Keeps running its block <strong>as long as the condition is True</strong>. Use when you don't know in advance how many iterations you need.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><strong>Always make sure something inside the loop changes the condition</strong>, otherwise it runs forever (infinite loop).</span></li>
+</ul>
+
+<div class="section-label">Loop Control Keywords</div>
+<table class="info-table">
+  <tr><th>Keyword</th><th>Effect</th><th>Works in</th></tr>
+  <tr><td><code>break</code></td><td>Exit the loop immediately, no matter what</td><td>for and while</td></tr>
+  <tr><td><code>continue</code></td><td>Skip the rest of this iteration, jump to next</td><td>for and while</td></tr>
+  <tr><td><code>pass</code></td><td>Do nothing — just a placeholder</td><td>anywhere</td></tr>
+</table>
+
+<div class="callout warn"><b>⚠️ Infinite loop danger:</b><br>
+<code>while True:</code> runs forever. This is intentional when paired with <code>break</code>, but if you forget the <code>break</code>, your program freezes. Always double-check your loop condition.
+</div>`,
+  code:`<span class="cm"># Basic while loop — countdown</span>
+countdown <span class="op">=</span> <span class="nm">3</span>
+<span class="kw">while</span> countdown <span class="op">&gt;</span> <span class="nm">0</span>:
+    <span class="fn">print</span>(countdown)
+    countdown <span class="op">-=</span> <span class="nm">1</span>   <span class="cm"># MUST decrement or infinite loop!</span>
+<span class="fn">print</span>(<span class="st">"Go!"</span>)
+
+<span class="cm"># while True with break — search for first multiple of 7</span>
+n <span class="op">=</span> <span class="nm">1</span>
+<span class="kw">while</span> <span class="cn">True</span>:
+    <span class="kw">if</span> n <span class="op">%</span> <span class="nm">7</span> <span class="op">==</span> <span class="nm">0</span>:
+        <span class="fn">print</span>(<span class="st">f"First multiple of 7: <span class="op">{</span>n<span class="op">}</span>"</span>)
+        <span class="kw">break</span>   <span class="cm"># exit the loop when found</span>
+    n <span class="op">+=</span> <span class="nm">1</span>
+
+<span class="cm"># continue — skip even numbers, print only odds</span>
+<span class="fn">print</span>(<span class="st">"Odd numbers 1-10:"</span>)
+<span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">11</span>):
+    <span class="kw">if</span> i <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span>:
+        <span class="kw">continue</span>   <span class="cm"># skip even, go to next iteration</span>
+    <span class="fn">print</span>(i, end<span class="op">=</span><span class="st">" "</span>)
+<span class="fn">print</span>()
+
+<span class="cm"># break also works inside for loops</span>
+<span class="fn">print</span>(<span class="st">"Search: first even number > 14:"</span>)
+<span class="kw">for</span> n <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">10</span>, <span class="nm">25</span>):
+    <span class="kw">if</span> n <span class="op">&gt;</span> <span class="nm">14</span> <span class="kw">and</span> n <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span>:
+        <span class="fn">print</span>(<span class="st">f"Found: <span class="op">{</span>n<span class="op">}</span>"</span>)
+        <span class="kw">break</span>`,
+  output:`3
+2
+1
+Go!
+First multiple of 7: 7
+Odd numbers 1-10:
+1 3 5 7 9 
+Search: first even number > 14:
+Found: 16`
+},
+
+// ── MODULE 4: FUNCTIONS ───────────────────────────────────────
+{
+  mod:"🔧 Functions", title:"Defining & Calling Functions",
+  badge:"Module 4 · Lesson 10",
+  subtitle:"Write reusable blocks of code. The most important skill for organizing any Python program.",
+  body:`
+<div class="section-label">Why Functions?</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><strong>Don't repeat yourself (DRY).</strong> Define logic once, call it anywhere, any number of times.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Makes code <strong>readable</strong> — a well-named function tells you exactly what it does without reading its internals.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Makes code <strong>testable</strong> — you can test each function individually.</span></li>
+</ul>
+
+<div class="section-label">Anatomy of a Function</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>def</code> keyword starts the definition, followed by the function name and parentheses.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><strong>Parameters</strong> = variable names inside the parentheses in the definition.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><strong>Arguments</strong> = actual values you pass when calling the function.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>return</code> sends a value back to the caller. Without it, the function returns <code>None</code>.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><strong>Default parameters</strong>: give a parameter a default value — it becomes optional when calling.</span></li>
+</ul>
+<div class="callout tip"><b>Multiple return values:</b> Python can return multiple values as a tuple: <code>return a, b</code>. Unpack with <code>x, y = my_function()</code></div>`,
+  code:`<span class="cm"># Basic function definition and call</span>
+<span class="kw">def</span> <span class="fn">greet</span>(name):
+    <span class="fn">print</span>(<span class="st">f"Hello, <span class="op">{</span>name<span class="op">}</span>!"</span>)
+
+<span class="fn">greet</span>(<span class="st">"Klaus"</span>)
+<span class="fn">greet</span>(<span class="st">"World"</span>)
+
+<span class="cm"># Function with return value</span>
+<span class="kw">def</span> <span class="fn">add</span>(a, b):
+    <span class="kw">return</span> a <span class="op">+</span> b
+
+result <span class="op">=</span> <span class="fn">add</span>(<span class="nm">10</span>, <span class="nm">25</span>)
+<span class="fn">print</span>(result)
+
+<span class="cm"># Default parameter values</span>
+<span class="kw">def</span> <span class="fn">power</span>(base, exp<span class="op">=</span><span class="nm">2</span>):   <span class="cm"># exp has a default of 2</span>
+    <span class="kw">return</span> base <span class="op">**</span> exp
+
+<span class="fn">print</span>(<span class="fn">power</span>(<span class="nm">5</span>))         <span class="cm"># uses default exp=2 → 25</span>
+<span class="fn">print</span>(<span class="fn">power</span>(<span class="nm">5</span>, <span class="nm">3</span>))      <span class="cm"># overrides default → 125</span>
+<span class="fn">print</span>(<span class="fn">power</span>(<span class="nm">2</span>, <span class="nm">10</span>))     <span class="cm"># 2^10 = 1024</span>
+
+<span class="cm"># Multiple return values</span>
+<span class="kw">def</span> <span class="fn">stats</span>(numbers):
+    <span class="kw">return</span> <span class="fn">min</span>(numbers), <span class="fn">max</span>(numbers), <span class="fn">sum</span>(numbers) <span class="op">/</span> <span class="fn">len</span>(numbers)
+
+data <span class="op">=</span> [<span class="nm">4</span>, <span class="nm">1</span>, <span class="nm">9</span>, <span class="nm">2</span>, <span class="nm">7</span>]
+lo, hi, avg <span class="op">=</span> <span class="fn">stats</span>(data)
+<span class="fn">print</span>(<span class="st">f"Min=<span class="op">{</span>lo<span class="op">}</span>, Max=<span class="op">{</span>hi<span class="op">}</span>, Avg=<span class="op">{</span>avg<span class="op">}</span>"</span>)`,
+  output:`Hello, Klaus!
+Hello, World!
+35
+25
+125
+1024
+Min=1, Max=9, Avg=4.6`
+},
+
+{
+  mod:"🔧 Functions", title:"Scope & Lambda Functions",
+  badge:"Module 4 · Lesson 11",
+  subtitle:"Understand where variables exist, and create compact one-line functions with lambda.",
+  body:`
+<div class="section-label">Variable Scope — Where Variables Exist</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><strong>Local scope:</strong> Variables created inside a function exist only inside that function. They disappear when the function finishes.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><strong>Global scope:</strong> Variables created at the top level of a script exist everywhere in the file.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>A function can freely <strong>read</strong> global variables. But to <strong>modify</strong> a global variable from inside a function, you must use the <code>global</code> keyword.</span></li>
+</ul>
+
+<div class="section-label">Lambda Functions</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>A <strong>lambda</strong> is an anonymous one-line function. Syntax: <code>lambda parameters: expression</code></span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Best used for short, simple operations — especially when passing a function to <code>sorted()</code>, <code>map()</code>, or <code>filter()</code>.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>If the logic is more than one expression, always use a regular <code>def</code> function instead. <strong>Readability wins.</strong></span></li>
+</ul>`,
+  code:`<span class="cm"># Scope: local vs global</span>
+message <span class="op">=</span> <span class="st">"I am GLOBAL"</span>
+
+<span class="kw">def</span> <span class="fn">show</span>():
+    message <span class="op">=</span> <span class="st">"I am LOCAL"</span>   <span class="cm"># different variable!</span>
+    <span class="fn">print</span>(message)
+
+<span class="fn">show</span>()
+<span class="fn">print</span>(message)    <span class="cm"># global is unchanged</span>
+
+<span class="cm"># Modifying a global with the 'global' keyword</span>
+counter <span class="op">=</span> <span class="nm">0</span>
+<span class="kw">def</span> <span class="fn">increment</span>():
+    <span class="kw">global</span> counter
+    counter <span class="op">+=</span> <span class="nm">1</span>
+
+<span class="fn">increment</span>()
+<span class="fn">increment</span>()
+<span class="fn">increment</span>()
+<span class="fn">print</span>(<span class="st">f"Counter: <span class="op">{</span>counter<span class="op">}</span>"</span>)
+
+<span class="cm"># Lambda functions</span>
+square <span class="op">=</span> <span class="kw">lambda</span> x: x <span class="op">**</span> <span class="nm">2</span>
+add    <span class="op">=</span> <span class="kw">lambda</span> a, b: a <span class="op">+</span> b
+greet  <span class="op">=</span> <span class="kw">lambda</span> name: <span class="st">f"Hello, <span class="op">{</span>name<span class="op">}</span>!"</span>
+
+<span class="fn">print</span>(<span class="fn">square</span>(<span class="nm">7</span>))
+<span class="fn">print</span>(<span class="fn">add</span>(<span class="nm">3</span>, <span class="nm">5</span>))
+<span class="fn">print</span>(<span class="fn">greet</span>(<span class="st">"Klaus"</span>))
+
+<span class="cm"># Lambda with sorted() — sort by second element</span>
+students <span class="op">=</span> [(<span class="st">"Alice"</span>, <span class="nm">85</span>), (<span class="st">"Bob"</span>, <span class="nm">92</span>), (<span class="st">"Charlie"</span>, <span class="nm">78</span>)]
+ranked <span class="op">=</span> <span class="fn">sorted</span>(students, key<span class="op">=</span><span class="kw">lambda</span> s: s[<span class="nm">1</span>], reverse<span class="op">=</span><span class="cn">True</span>)
+<span class="kw">for</span> name, score <span class="kw">in</span> ranked:
+    <span class="fn">print</span>(<span class="st">f"  <span class="op">{</span>name<span class="op">}</span>: <span class="op">{</span>score<span class="op">}</span>"</span>)`,
+  output:`I am LOCAL
+I am GLOBAL
+Counter: 3
+49
+8
+Hello, Klaus!
+  Bob: 92
+  Alice: 85
+  Charlie: 78`
+},
+
+// ── MODULE 5: DATA STRUCTURES ─────────────────────────────────
+{
+  mod:"📦 Data Structures", title:"Lists",
+  badge:"Module 5 · Lesson 12",
+  subtitle:"The most used data structure in Python. Ordered, changeable, and packed with useful methods.",
+  body:`
+<div class="section-label">What is a List?</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>An <strong>ordered, mutable</strong> (changeable) collection of items. Create with square brackets: <code>[item1, item2, item3]</code></span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Items can be any type — even mixed: <code>[1, "hello", True, 3.14]</code></span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><strong>Zero-based indexing:</strong> first item is at index <code>0</code>, last item is at index <code>-1</code>.</span></li>
+</ul>
+
+<div class="section-label">Essential List Methods</div>
+<table class="info-table">
+  <tr><th>Method</th><th>What it does</th></tr>
+  <tr><td><code>.append(x)</code></td><td>Add x to the end of the list</td></tr>
+  <tr><td><code>.insert(i, x)</code></td><td>Insert x at index i</td></tr>
+  <tr><td><code>.remove(x)</code></td><td>Remove first occurrence of x</td></tr>
+  <tr><td><code>.pop()</code></td><td>Remove and return the last item</td></tr>
+  <tr><td><code>.sort()</code></td><td>Sort the list in place</td></tr>
+  <tr><td><code>.reverse()</code></td><td>Reverse the list in place</td></tr>
+  <tr><td><code>len(list)</code></td><td>Number of items in the list</td></tr>
+  <tr><td><code>x in list</code></td><td>True if x is in the list</td></tr>
+</table>
+
+<div class="callout tip"><b>List comprehension</b> — the Pythonic way to create lists:<br>
+<code>[expression for x in iterable if condition]</code><br>
+This replaces a verbose for-loop + append pattern in one clean line.
+</div>`,
+  code:`fruits <span class="op">=</span> [<span class="st">"apple"</span>, <span class="st">"banana"</span>, <span class="st">"cherry"</span>, <span class="st">"mango"</span>]
+
+<span class="cm"># Indexing and slicing</span>
+<span class="fn">print</span>(fruits[<span class="nm">0</span>])       <span class="cm"># first item</span>
+<span class="fn">print</span>(fruits[<span class="op">-</span><span class="nm">1</span>])      <span class="cm"># last item</span>
+<span class="fn">print</span>(fruits[<span class="nm">1</span>:<span class="nm">3</span>])     <span class="cm"># items at index 1 and 2</span>
+<span class="fn">print</span>(fruits[::<span class="op">-</span><span class="nm">1</span>])    <span class="cm"># reversed</span>
+
+<span class="cm"># Modifying the list</span>
+fruits.append(<span class="st">"grape"</span>)        <span class="cm"># add to end</span>
+fruits.insert(<span class="nm">1</span>, <span class="st">"blueberry"</span>) <span class="cm"># add at index 1</span>
+fruits.remove(<span class="st">"banana"</span>)       <span class="cm"># remove by value</span>
+last <span class="op">=</span> fruits.pop()            <span class="cm"># remove and get last</span>
+<span class="fn">print</span>(fruits)
+<span class="fn">print</span>(<span class="st">f"Popped: <span class="op">{</span>last<span class="op">}</span>"</span>)
+
+<span class="cm"># Aggregation</span>
+numbers <span class="op">=</span> [<span class="nm">5</span>, <span class="nm">2</span>, <span class="nm">8</span>, <span class="nm">1</span>, <span class="nm">9</span>, <span class="nm">3</span>]
+numbers.sort()
+<span class="fn">print</span>(numbers)
+<span class="fn">print</span>(<span class="fn">len</span>(numbers), <span class="fn">min</span>(numbers), <span class="fn">max</span>(numbers), <span class="fn">sum</span>(numbers))
+
+<span class="cm"># Membership test</span>
+<span class="fn">print</span>(<span class="st">"apple"</span> <span class="kw">in</span> fruits)
+
+<span class="cm"># List comprehension — create list from logic</span>
+squares <span class="op">=</span> [x<span class="op">**</span><span class="nm">2</span> <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">6</span>)]
+evens   <span class="op">=</span> [x <span class="kw">for</span> x <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">10</span>) <span class="kw">if</span> x <span class="op">%</span> <span class="nm">2</span> <span class="op">==</span> <span class="nm">0</span>]
+<span class="fn">print</span>(squares)
+<span class="fn">print</span>(evens)`,
+  output:`apple
+mango
+['banana', 'cherry']
+['mango', 'cherry', 'banana', 'apple']
+['apple', 'blueberry', 'cherry', 'mango']
+Popped: grape
+[1, 2, 3, 5, 8, 9]
+6 1 9 28
+True
+[1, 4, 9, 16, 25]
+[0, 2, 4, 6, 8]`
+},
+
+{
+  mod:"📦 Data Structures", title:"Dictionaries",
+  badge:"Module 5 · Lesson 13",
+  subtitle:"Store labeled data as key-value pairs. Look up any value instantly by its unique key.",
+  body:`
+<div class="section-label">What is a Dictionary?</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Stores data as <strong>key: value pairs</strong>. Like a real dictionary — look up a word (key) to get its definition (value).</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Keys must be <strong>unique</strong> and <strong>immutable</strong> (strings and numbers work; lists do not).</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>As of Python 3.7+, dictionaries <strong>maintain insertion order</strong>.</span></li>
+</ul>
+
+<div class="section-label">Use a Dict When Data Has Labels</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>✅ <code>person = {"name": "Klaus", "age": 24}</code> — clear, labeled data</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>❌ <code>person = ["Klaus", 24]</code> — which index is which? Confusing.</span></li>
+</ul>
+
+<div class="section-label">Key Methods</div>
+<table class="info-table">
+  <tr><th>Method</th><th>What it does</th></tr>
+  <tr><td><code>d[key]</code></td><td>Get value — crashes with KeyError if key missing</td></tr>
+  <tr><td><code>d.get(key, default)</code></td><td>Safe get — returns default if key missing, no crash</td></tr>
+  <tr><td><code>d.keys()</code></td><td>All keys</td></tr>
+  <tr><td><code>d.values()</code></td><td>All values</td></tr>
+  <tr><td><code>d.items()</code></td><td>All (key, value) pairs — used in for loops</td></tr>
+  <tr><td><code>key in d</code></td><td>True if key exists</td></tr>
+</table>`,
+  code:`person <span class="op">=</span> {
+    <span class="st">"name"</span>: <span class="st">"Klaus"</span>,
+    <span class="st">"age"</span>: <span class="nm">24</span>,
+    <span class="st">"city"</span>: <span class="st">"Busan"</span>,
+    <span class="st">"languages"</span>: [<span class="st">"Uzbek"</span>, <span class="st">"English"</span>, <span class="st">"Turkish"</span>]
+}
+
+<span class="cm"># Access values</span>
+<span class="fn">print</span>(person[<span class="st">"name"</span>])
+<span class="fn">print</span>(person[<span class="st">"languages"</span>])
+
+<span class="cm"># Safe access — no crash if key missing</span>
+<span class="fn">print</span>(person.get(<span class="st">"gpa"</span>, <span class="st">"not set"</span>))
+
+<span class="cm"># Add new key, modify existing</span>
+person[<span class="st">"university"</span>] <span class="op">=</span> <span class="st">"Dong-A University"</span>
+person[<span class="st">"age"</span>] <span class="op">=</span> <span class="nm">25</span>
+
+<span class="cm"># Check if key exists</span>
+<span class="kw">if</span> <span class="st">"city"</span> <span class="kw">in</span> person:
+    <span class="fn">print</span>(<span class="st">f"City: <span class="op">{</span>person[<span class="st">'city'</span>]<span class="op">}</span>"</span>)
+
+<span class="cm"># Loop through all items</span>
+<span class="fn">print</span>(<span class="st">"--- Profile ---"</span>)
+<span class="kw">for</span> key, value <span class="kw">in</span> person.items():
+    <span class="fn">print</span>(<span class="st">f"  <span class="op">{</span>key<span class="op">}</span>: <span class="op">{</span>value<span class="op">}</span>"</span>)
+
+<span class="cm"># Dict comprehension</span>
+squares <span class="op">=</span> {n: n<span class="op">**</span><span class="nm">2</span> <span class="kw">for</span> n <span class="kw">in</span> <span class="fn">range</span>(<span class="nm">1</span>, <span class="nm">6</span>)}
+<span class="fn">print</span>(squares)`,
+  output:`Klaus
+['Uzbek', 'English', 'Turkish']
+not set
+City: Busan
+--- Profile ---
+  name: Klaus
+  age: 25
+  city: Busan
+  languages: ['Uzbek', 'English', 'Turkish']
+  university: Dong-A University
+{1: 1, 2: 4, 3: 9, 4: 16, 5: 25}`
+},
+
+{
+  mod:"📦 Data Structures", title:"Tuples",
+  badge:"Module 5 · Lesson 14",
+  subtitle:"Immutable sequences — use when data should never change after it's created.",
+  body:`
+<div class="section-label">What is a Tuple?</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>A tuple is like a list, but <strong>immutable</strong> — once created, its contents cannot be changed, added to, or deleted.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Created with parentheses: <code>(value1, value2, value3)</code></span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>You can still <strong>read</strong> items by index, slice tuples, and loop over them — just not modify them.</span></li>
+</ul>
+
+<div class="section-label">When to Use a Tuple vs a List</div>
+<table class="info-table">
+  <tr><th>Use Tuple when…</th><th>Use List when…</th></tr>
+  <tr><td>Data should NOT change: coordinates, RGB colors, database records</td><td>Data may change: shopping cart, user list, scores</td></tr>
+  <tr><td>Returning multiple values from a function</td><td>Building a collection over time with .append()</td></tr>
+  <tr><td>Using as a dictionary key (tuples are hashable)</td><td>You need .sort(), .reverse(), etc.</td></tr>
+</table>
+
+<div class="callout tip"><b>Tuple unpacking</b> is elegant and widely used:<br>
+<code>lat, lon = (35.18, 129.07)</code><br>
+You can unpack any tuple into individual variables in one line. This is also how functions return multiple values.
+</div>`,
+  code:`<span class="cm"># Creating tuples</span>
+point    <span class="op">=</span> (<span class="nm">3</span>, <span class="nm">7</span>)
+rgb_red  <span class="op">=</span> (<span class="nm">255</span>, <span class="nm">0</span>, <span class="nm">0</span>)
+busan    <span class="op">=</span> (<span class="nm">35.1796</span>, <span class="nm">129.0756</span>)   <span class="cm"># Busan coordinates</span>
+
+<span class="fn">print</span>(point)
+<span class="fn">print</span>(rgb_red)
+<span class="fn">print</span>(busan)
+
+<span class="cm"># Access by index — same as lists</span>
+<span class="fn">print</span>(point[<span class="nm">0</span>])
+<span class="fn">print</span>(rgb_red[<span class="op">-</span><span class="nm">1</span>])
+
+<span class="cm"># Tuple unpacking — assign each value to a variable</span>
+x, y <span class="op">=</span> point
+<span class="fn">print</span>(<span class="st">f"x=<span class="op">{</span>x<span class="op">}</span>, y=<span class="op">{</span>y<span class="op">}</span>"</span>)
+
+lat, lon <span class="op">=</span> busan
+<span class="fn">print</span>(<span class="st">f"Latitude: <span class="op">{</span>lat<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Longitude: <span class="op">{</span>lon<span class="op">}</span>"</span>)
+
+<span class="cm"># Tuples are immutable — this would crash:</span>
+<span class="cm"># point[0] = 10  ← TypeError: 'tuple' object does not support item assignment</span>
+
+<span class="cm"># Looping over a tuple</span>
+colors <span class="op">=</span> (<span class="st">"red"</span>, <span class="st">"green"</span>, <span class="st">"blue"</span>)
+<span class="kw">for</span> color <span class="kw">in</span> colors:
+    <span class="fn">print</span>(color)
+
+<span class="cm"># Function returning a tuple (multiple values)</span>
+<span class="kw">def</span> <span class="fn">divmod_manual</span>(a, b):
+    <span class="kw">return</span> a <span class="op">//</span> b, a <span class="op">%</span> b    <span class="cm"># returns two values</span>
+
+quotient, remainder <span class="op">=</span> <span class="fn">divmod_manual</span>(<span class="nm">17</span>, <span class="nm">5</span>)
+<span class="fn">print</span>(<span class="st">f"17 ÷ 5 = <span class="op">{</span>quotient<span class="op">}</span> remainder <span class="op">{</span>remainder<span class="op">}</span>"</span>)`,
+  output:`(3, 7)
+(255, 0, 0)
+(35.1796, 129.0756)
+3
+0
+x=3, y=7
+Latitude: 35.1796
+Longitude: 129.0756
+red
+green
+blue
+17 ÷ 5 = 3 remainder 2`
+},
+
+{
+  mod:"📦 Data Structures", title:"Sets",
+  badge:"Module 5 · Lesson 15",
+  subtitle:"Collections with no duplicates. Perfect for uniqueness checks and set math operations.",
+  body:`
+<div class="section-label">What is a Set?</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>An <strong>unordered collection of unique items</strong>. Duplicate values are automatically and silently removed.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Created with curly braces: <code>{"apple", "banana", "cherry"}</code></span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Sets are <strong>unordered</strong> — items have no index and may print in any order.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Sets are extremely <strong>fast for membership testing</strong> (<code>x in my_set</code>) — much faster than lists for large collections.</span></li>
+</ul>
+
+<div class="section-label">Set Operations — Mathematical Sets</div>
+<table class="info-table">
+  <tr><th>Operation</th><th>Syntax</th><th>Returns</th></tr>
+  <tr><td>Union</td><td><code>A | B</code></td><td>All items from both sets</td></tr>
+  <tr><td>Intersection</td><td><code>A & B</code></td><td>Only items in BOTH sets</td></tr>
+  <tr><td>Difference</td><td><code>A - B</code></td><td>Items in A but NOT in B</td></tr>
+  <tr><td>Sym. difference</td><td><code>A ^ B</code></td><td>Items in one but NOT both</td></tr>
+</table>`,
+  code:`<span class="cm"># Creating a set — duplicates are removed automatically</span>
+tags <span class="op">=</span> {<span class="st">"python"</span>, <span class="st">"code"</span>, <span class="st">"python"</span>, <span class="st">"learn"</span>, <span class="st">"code"</span>}
+<span class="fn">print</span>(tags)   <span class="cm"># only unique items remain</span>
+
+<span class="cm"># Add and remove items</span>
+tags.add(<span class="st">"beginner"</span>)
+tags.discard(<span class="st">"learn"</span>)   <span class="cm"># discard is safe — no error if not found</span>
+<span class="fn">print</span>(tags)
+
+<span class="cm"># Convert list to set to remove duplicates</span>
+scores <span class="op">=</span> [<span class="nm">90</span>, <span class="nm">85</span>, <span class="nm">90</span>, <span class="nm">78</span>, <span class="nm">85</span>, <span class="nm">90</span>]
+unique_scores <span class="op">=</span> <span class="fn">set</span>(scores)
+<span class="fn">print</span>(<span class="st">f"Original: <span class="op">{</span>scores<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Unique:   <span class="op">{</span>unique_scores<span class="op">}</span>"</span>)
+
+<span class="cm"># Set operations</span>
+python_devs <span class="op">=</span> {<span class="st">"Alice"</span>, <span class="st">"Bob"</span>, <span class="st">"Charlie"</span>}
+java_devs   <span class="op">=</span> {<span class="st">"Bob"</span>, <span class="st">"Diana"</span>, <span class="st">"Charlie"</span>}
+
+<span class="fn">print</span>(<span class="st">f"Both Python and Java: <span class="op">{</span>python_devs <span class="op">&amp;</span> java_devs<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Either language:      <span class="op">{</span>python_devs <span class="op">|</span> java_devs<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Python only:          <span class="op">{</span>python_devs <span class="op">-</span> java_devs<span class="op">}</span>"</span>)`,
+  output:`{'learn', 'python', 'code'}
+{'beginner', 'python', 'code'}
+Original: [90, 85, 90, 78, 85, 90]
+Unique:   {90, 85, 78}
+Both Python and Java: {'Bob', 'Charlie'}
+Either language:      {'Alice', 'Bob', 'Charlie', 'Diana'}
+Python only:          {'Alice'}`
+},
+
+// ── MODULE 6: STRINGS ─────────────────────────────────────────
+{
+  mod:"📝 Strings", title:"String Methods",
+  badge:"Module 6 · Lesson 16",
+  subtitle:"Python has a rich built-in toolkit for processing text. Learn the most important string methods.",
+  body:`
+<div class="section-label">Strings are Immutable Sequences</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Every character has an index. You can access characters and slice strings exactly like lists.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Strings are <strong>immutable</strong> — you cannot change a character in place. Methods always return a <strong>new string</strong>.</span></li>
+</ul>
+
+<div class="section-label">Most Useful String Methods</div>
+<table class="info-table">
+  <tr><th>Method</th><th>What it does</th><th>Example</th></tr>
+  <tr><td><code>.upper()</code></td><td>All uppercase</td><td><code>"hello".upper()</code> → "HELLO"</td></tr>
+  <tr><td><code>.lower()</code></td><td>All lowercase</td><td><code>"HELLO".lower()</code> → "hello"</td></tr>
+  <tr><td><code>.title()</code></td><td>Title Case</td><td><code>"hello world".title()</code> → "Hello World"</td></tr>
+  <tr><td><code>.strip()</code></td><td>Remove edge whitespace</td><td><code>"  hi  ".strip()</code> → "hi"</td></tr>
+  <tr><td><code>.replace(a,b)</code></td><td>Replace all a with b</td><td><code>"cat".replace("c","b")</code> → "bat"</td></tr>
+  <tr><td><code>.split(sep)</code></td><td>Split into a list</td><td><code>"a,b,c".split(",")</code> → ["a","b","c"]</td></tr>
+  <tr><td><code>sep.join(list)</code></td><td>Join list into string</td><td><code>"-".join(["a","b"])</code> → "a-b"</td></tr>
+  <tr><td><code>.find(sub)</code></td><td>Index of first match (-1 if not found)</td><td><code>"hello".find("ll")</code> → 2</td></tr>
+  <tr><td><code>.count(sub)</code></td><td>Count occurrences</td><td><code>"banana".count("a")</code> → 3</td></tr>
+  <tr><td><code>.startswith(p)</code></td><td>True if starts with p</td><td><code>"Python".startswith("Py")</code> → True</td></tr>
+</table>`,
+  code:`s <span class="op">=</span> <span class="st">"  Hello, World! Welcome to Python.  "</span>
+
+<span class="cm"># Clean and transform</span>
+<span class="fn">print</span>(s.strip())
+<span class="fn">print</span>(s.strip().lower())
+<span class="fn">print</span>(s.strip().upper())
+<span class="fn">print</span>(s.strip().title())
+
+<span class="cm"># Searching</span>
+text <span class="op">=</span> <span class="st">"Python is easy. Python is powerful."</span>
+<span class="fn">print</span>(text.count(<span class="st">"Python"</span>))
+<span class="fn">print</span>(text.find(<span class="st">"easy"</span>))
+<span class="fn">print</span>(<span class="st">"easy"</span> <span class="kw">in</span> text)
+
+<span class="cm"># Replacing</span>
+<span class="fn">print</span>(text.replace(<span class="st">"Python"</span>, <span class="st">"Coding"</span>))
+
+<span class="cm"># Split and join</span>
+csv <span class="op">=</span> <span class="st">"Klaus,24,Busan,Student"</span>
+parts <span class="op">=</span> csv.split(<span class="st">","</span>)
+<span class="fn">print</span>(parts)
+<span class="fn">print</span>(<span class="st">" | "</span>.join(parts))
+
+<span class="cm"># Slicing strings (same as lists)</span>
+lang <span class="op">=</span> <span class="st">"Python 3.12"</span>
+<span class="fn">print</span>(lang[:<span class="nm">6</span>])      <span class="cm"># first 6 chars</span>
+<span class="fn">print</span>(lang[<span class="nm">7</span>:])      <span class="cm"># from index 7 onwards</span>
+<span class="fn">print</span>(lang[::<span class="op">-</span><span class="nm">1</span>])    <span class="cm"># reversed</span>`,
+  output:`Hello, World! Welcome to Python.
+hello, world! welcome to python.
+HELLO, WORLD! WELCOME TO PYTHON.
+Hello, World! Welcome To Python.
+2
+10
+True
+Coding is easy. Coding is powerful.
+['Klaus', '24', 'Busan', 'Student']
+Klaus | 24 | Busan | Student
+Python
+3.12
+21.3 nohtyP`
+},
+
+{
+  mod:"📝 Strings", title:"f-String Formatting",
+  badge:"Module 6 · Lesson 17",
+  subtitle:"Control exactly how numbers and text appear — decimal places, alignment, padding, and more.",
+  body:`
+<div class="section-label">Format Specifiers — After the Colon</div>
+<p style="font-size:13.5px; color:#cdd6f4; margin-bottom:12px;">Inside curly braces, add a <code>:</code> followed by a format code to control how the value appears.</p>
+
+<table class="info-table">
+  <tr><th>Code</th><th>Meaning</th><th>Input</th><th>Output</th></tr>
+  <tr><td><code>:.2f</code></td><td>2 decimal places</td><td><code>3.14159</code></td><td class="green">3.14</td></tr>
+  <tr><td><code>:.0f</code></td><td>No decimals (rounds)</td><td><code>3.7</code></td><td class="green">4</td></tr>
+  <tr><td><code>:.1%</code></td><td>Percentage (×100 + %)</td><td><code>0.756</code></td><td class="green">75.6%</td></tr>
+  <tr><td><code>:,</code></td><td>Thousand separator</td><td><code>1000000</code></td><td class="green">1,000,000</td></tr>
+  <tr><td><code>:05d</code></td><td>Zero-pad integer to 5</td><td><code>7</code></td><td class="green">00007</td></tr>
+  <tr><td><code>:&gt;12</code></td><td>Right-align, width 12</td><td><code>"hi"</code></td><td class="green">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hi</td></tr>
+  <tr><td><code>:&lt;12</code></td><td>Left-align, width 12</td><td><code>"hi"</code></td><td class="green">hi&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>
+  <tr><td><code>:^12</code></td><td>Center, width 12</td><td><code>"hi"</code></td><td class="green">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;hi&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</td></tr>
+  <tr><td><code>:.2e</code></td><td>Scientific notation</td><td><code>1234567</code></td><td class="green">1.23e+06</td></tr>
+</table>
+
+<div class="callout tip"><b>Alignment is essential for making clean text tables.</b><br>
+Use <code>&lt;</code> (left), <code>&gt;</code> (right), <code>^</code> (center) with a number for the column width.
+</div>`,
+  code:`score  <span class="op">=</span> <span class="nm">95.678</span>
+salary <span class="op">=</span> <span class="nm">4750000</span>
+pi     <span class="op">=</span> <span class="nm">3.14159265</span>
+
+<span class="cm"># Number formatting</span>
+<span class="fn">print</span>(<span class="st">f"Default:      <span class="op">{</span>score<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"2 decimals:   <span class="op">{</span>score<span class="op">:</span>.2f<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"0 decimals:   <span class="op">{</span>score<span class="op">:</span>.0f<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Percentage:   <span class="op">{</span>score<span class="op">/</span><span class="nm">100</span><span class="op">:</span>.1%<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Salary:       <span class="op">{</span>salary<span class="op">:</span>,<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Scientific:   <span class="op">{</span>salary<span class="op">:</span>.2e<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Zero padded:  <span class="op">{</span><span class="nm">7</span><span class="op">:</span>05d<span class="op">}</span>"</span>)
+
+<span class="cm"># Alignment — great for text tables</span>
+<span class="fn">print</span>(<span class="st">"\n--- Subject Report ---"</span>)
+subjects <span class="op">=</span> [
+    (<span class="st">"Mathematics"</span>, <span class="nm">92.5</span>),
+    (<span class="st">"Python"</span>, <span class="nm">98.0</span>),
+    (<span class="st">"Statistics"</span>, <span class="nm">87.3</span>),
+    (<span class="st">"English"</span>, <span class="nm">91.0</span>),
+]
+<span class="fn">print</span>(<span class="st">f"<span class="op">{</span><span class="st">'Subject'</span><span class="op">:&lt;</span><span class="nm">14</span><span class="op">}</span> <span class="op">{</span><span class="st">'Score'</span><span class="op">:&gt;</span><span class="nm">6</span><span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">"-"</span> <span class="op">*</span> <span class="nm">22</span>)
+<span class="kw">for</span> subject, grade <span class="kw">in</span> subjects:
+    <span class="fn">print</span>(<span class="st">f"<span class="op">{</span>subject<span class="op">:&lt;</span><span class="nm">14</span><span class="op">}</span> <span class="op">{</span>grade<span class="op">:&gt;</span><span class="nm">6</span>.1f<span class="op">}</span>"</span>)`,
+  output:`Default:      95.678
+2 decimals:   95.68
+0 decimals:   96
+Percentage:   95.7%
+Salary:       4,750,000
+Scientific:   4.75e+06
+Zero padded:  00007
+
+--- Subject Report ---
+Subject         Score
+----------------------
+Mathematics      92.5
+Python           98.0
+Statistics       87.3
+English          91.0`
+},
+
+// ── MODULE 7: ERROR HANDLING ──────────────────────────────────
+{
+  mod:"🛡️ Error Handling", title:"try / except / finally",
+  badge:"Module 7 · Lesson 18",
+  subtitle:"Handle errors gracefully so your program doesn't crash when something unexpected happens.",
+  body:`
+<div class="section-label">What are Exceptions?</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>When Python hits a runtime error, it <strong>raises an exception</strong>. Without handling it, your program crashes with a traceback message.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>The <code>try/except</code> structure lets you <strong>catch</strong> exceptions and respond without crashing.</span></li>
+</ul>
+
+<div class="section-label">Common Built-in Exceptions</div>
+<table class="info-table">
+  <tr><th>Exception</th><th>Caused by</th></tr>
+  <tr><td><code>TypeError</code></td><td>Wrong type operation: <code>"5" + 5</code></td></tr>
+  <tr><td><code>ValueError</code></td><td>Right type, wrong value: <code>int("hello")</code></td></tr>
+  <tr><td><code>ZeroDivisionError</code></td><td><code>10 / 0</code></td></tr>
+  <tr><td><code>IndexError</code></td><td><code>my_list[99]</code> when list has 3 items</td></tr>
+  <tr><td><code>KeyError</code></td><td><code>my_dict["missing_key"]</code></td></tr>
+  <tr><td><code>NameError</code></td><td>Using a variable that hasn't been defined</td></tr>
+  <tr><td><code>FileNotFoundError</code></td><td><code>open("nonexistent.txt")</code></td></tr>
+</table>
+
+<div class="section-label">Full try/except Structure</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>try:</code> — put the risky code here</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>except ExceptionType:</code> — runs only if that specific error occurs</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>except Exception as e:</code> — catches any exception; <code>e</code> holds the error message</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>else:</code> — runs only if NO exception occurred</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>finally:</code> — <strong>always runs</strong>, whether or not an exception occurred. Use for cleanup.</span></li>
+</ul>`,
+  code:`<span class="cm"># Basic try/except</span>
+<span class="kw">try</span>:
+    result <span class="op">=</span> <span class="nm">10</span> <span class="op">/</span> <span class="nm">0</span>
+<span class="kw">except</span> ZeroDivisionError:
+    <span class="fn">print</span>(<span class="st">"Cannot divide by zero!"</span>)
+
+<span class="cm"># Multiple exception types in one function</span>
+<span class="kw">def</span> <span class="fn">safe_divide</span>(a, b):
+    <span class="kw">try</span>:
+        <span class="kw">return</span> a <span class="op">/</span> b
+    <span class="kw">except</span> ZeroDivisionError:
+        <span class="kw">return</span> <span class="st">"Error: division by zero"</span>
+    <span class="kw">except</span> TypeError:
+        <span class="kw">return</span> <span class="st">"Error: wrong type"</span>
+
+<span class="fn">print</span>(<span class="fn">safe_divide</span>(<span class="nm">10</span>, <span class="nm">2</span>))
+<span class="fn">print</span>(<span class="fn">safe_divide</span>(<span class="nm">10</span>, <span class="nm">0</span>))
+<span class="fn">print</span>(<span class="fn">safe_divide</span>(<span class="nm">10</span>, <span class="st">"x"</span>))
+
+<span class="cm"># Capturing the error message</span>
+<span class="kw">try</span>:
+    <span class="fn">int</span>(<span class="st">"hello"</span>)
+<span class="kw">except</span> ValueError <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="st">f"Caught: <span class="op">{</span>e<span class="op">}</span>"</span>)
+
+<span class="cm"># Full structure: try / except / else / finally</span>
+<span class="kw">try</span>:
+    value <span class="op">=</span> <span class="fn">int</span>(<span class="st">"42"</span>)
+    <span class="fn">print</span>(<span class="st">f"Parsed: <span class="op">{</span>value<span class="op">}</span>"</span>)
+<span class="kw">except</span> ValueError:
+    <span class="fn">print</span>(<span class="st">"Parse failed"</span>)
+<span class="kw">else</span>:
+    <span class="fn">print</span>(<span class="st">"else: no errors!"</span>)     <span class="cm"># runs because no error occurred</span>
+<span class="kw">finally</span>:
+    <span class="fn">print</span>(<span class="st">"finally: always runs"</span>)   <span class="cm"># always runs</span>`,
+  output:`Cannot divide by zero!
+5.0
+Error: division by zero
+Error: wrong type
+Caught: invalid literal for int() with base 10: 'hello'
+Parsed: 42
+else: no errors!
+finally: always runs`
+},
+
+{
+  mod:"🛡️ Error Handling", title:"Raising Custom Exceptions",
+  badge:"Module 7 · Lesson 19",
+  subtitle:"Throw your own errors for invalid input and create domain-specific exception classes.",
+  body:`
+<div class="section-label">Raising Exceptions with raise</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Use <code>raise ExceptionType("message")</code> to deliberately trigger an error when data is invalid.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>This is called <strong>"fail fast"</strong> — better to crash loudly with a clear message than silently return wrong results.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>isinstance(x, int)</code> checks if <code>x</code> is of type <code>int</code> — useful for input validation.</span></li>
+</ul>
+
+<div class="section-label">Custom Exception Classes</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Create your own exception by inheriting from <code>Exception</code>: <code>class MyError(Exception): pass</code></span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Use descriptive names: <code>InsufficientFundsError</code>, <code>InvalidAgeError</code>, <code>InvalidEmailError</code>.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Custom exceptions make code <strong>self-documenting</strong> — the error name tells you exactly what went wrong.</span></li>
+</ul>
+<div class="callout tip"><b>Best practice:</b> Always raise <em>specific</em> exception types, not just <code>Exception</code>. This lets callers catch and handle each type of error differently.</div>`,
+  code:`<span class="cm"># Raising built-in exceptions for input validation</span>
+<span class="kw">def</span> <span class="fn">set_age</span>(age):
+    <span class="kw">if</span> <span class="kw">not</span> <span class="fn">isinstance</span>(age, <span class="fn">int</span>):
+        <span class="kw">raise</span> TypeError(<span class="st">f"Age must be int, got <span class="op">{</span><span class="fn">type</span>(age).__name__<span class="op">}</span>"</span>)
+    <span class="kw">if</span> age <span class="op">&lt;</span> <span class="nm">0</span> <span class="kw">or</span> age <span class="op">&gt;</span> <span class="nm">150</span>:
+        <span class="kw">raise</span> ValueError(<span class="st">f"Age must be 0-150, got <span class="op">{</span>age<span class="op">}</span>"</span>)
+    <span class="kw">return</span> age
+
+<span class="kw">for</span> val <span class="kw">in</span> [<span class="nm">25</span>, <span class="op">-</span><span class="nm">5</span>, <span class="nm">200</span>, <span class="st">"old"</span>]:
+    <span class="kw">try</span>:
+        <span class="fn">print</span>(<span class="st">f"set_age(<span class="op">{</span>val<span class="op">!r}</span>) = <span class="op">{</span><span class="fn">set_age</span>(val)<span class="op">}</span>"</span>)
+    <span class="kw">except</span> (ValueError, TypeError) <span class="kw">as</span> e:
+        <span class="fn">print</span>(<span class="st">f"Error: <span class="op">{</span>e<span class="op">}</span>"</span>)
+
+<span class="cm"># Custom exception class</span>
+<span class="kw">class</span> <span class="cn">InsufficientFundsError</span>(Exception):
+    <span class="kw">pass</span>
+
+<span class="kw">def</span> <span class="fn">withdraw</span>(balance, amount):
+    <span class="kw">if</span> amount <span class="op">&gt;</span> balance:
+        <span class="kw">raise</span> InsufficientFundsError(
+            <span class="st">f"Need <span class="op">{</span>amount<span class="op">}</span>, but balance is only <span class="op">{</span>balance<span class="op">}</span>"</span>
+        )
+    <span class="kw">return</span> balance <span class="op">-</span> amount
+
+<span class="kw">try</span>:
+    bal <span class="op">=</span> <span class="nm">500</span>
+    bal <span class="op">=</span> <span class="fn">withdraw</span>(bal, <span class="nm">200</span>)
+    <span class="fn">print</span>(<span class="st">f"After withdrawal: <span class="op">{</span>bal<span class="op">}</span>"</span>)
+    bal <span class="op">=</span> <span class="fn">withdraw</span>(bal, <span class="nm">400</span>)    <span class="cm"># will fail</span>
+<span class="kw">except</span> InsufficientFundsError <span class="kw">as</span> e:
+    <span class="fn">print</span>(<span class="st">f"Transaction failed: <span class="op">{</span>e<span class="op">}</span>"</span>)`,
+  output:`set_age(25) = 25
+Error: Age must be 0-150, got -5
+Error: Age must be 0-150, got 200
+Error: Age must be int, got str
+After withdrawal: 300
+Transaction failed: Need 400, but balance is only 300`
+},
+
+// ── MODULE 8: OOP ─────────────────────────────────────────────
+{
+  mod:"🏗️ OOP", title:"Classes & Objects",
+  badge:"Module 8 · Lesson 20",
+  subtitle:"Model real-world things as objects that bundle data and behavior together.",
+  body:`
+<div class="section-label">What is OOP?</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Object-Oriented Programming groups related <strong>data (attributes)</strong> and <strong>behavior (methods)</strong> into a single unit called a <strong>class</strong>.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>A <strong>class</strong> is a blueprint. An <strong>object</strong> (instance) is a concrete thing built from that blueprint.</span></li>
+</ul>
+
+<div class="section-label">Key Terms</div>
+<table class="info-table">
+  <tr><th>Term</th><th>Meaning</th></tr>
+  <tr><td><code>class</code></td><td>The blueprint / template</td></tr>
+  <tr><td>object / instance</td><td>A specific thing created from the class</td></tr>
+  <tr><td><code>__init__</code></td><td>Constructor — runs automatically when creating an object</td></tr>
+  <tr><td><code>self</code></td><td>Always the first parameter — refers to the current object</td></tr>
+  <tr><td>attribute</td><td>Variable stored on the object: <code>self.name</code></td></tr>
+  <tr><td>method</td><td>Function belonging to a class</td></tr>
+  <tr><td>class attribute</td><td>Shared by ALL instances of the class</td></tr>
+  <tr><td>instance attribute</td><td>Unique to each individual object</td></tr>
+</table>
+
+<div class="callout"><b>__str__</b> is a special method that controls what appears when you call <code>print(object)</code>. Always define it — it makes debugging much easier.</div>`,
+  code:`<span class="kw">class</span> <span class="cn">Dog</span>:
+    <span class="cm"># Class attribute — shared by ALL dogs</span>
+    species <span class="op">=</span> <span class="st">"Canis lupus familiaris"</span>
+
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, breed, age):
+        <span class="cm"># Instance attributes — unique to each dog</span>
+        self.name  <span class="op">=</span> name
+        self.breed <span class="op">=</span> breed
+        self.age   <span class="op">=</span> age
+
+    <span class="kw">def</span> <span class="fn">bark</span>(self):
+        <span class="kw">return</span> <span class="st">f"<span class="op">{</span>self.name<span class="op">}</span>: Woof!"</span>
+
+    <span class="kw">def</span> <span class="fn">describe</span>(self):
+        <span class="kw">return</span> <span class="st">f"<span class="op">{</span>self.name<span class="op">}</span> is a <span class="op">{</span>self.age<span class="op">}</span>-year-old <span class="op">{</span>self.breed<span class="op">}</span>."</span>
+
+    <span class="kw">def</span> <span class="fn">birthday</span>(self):
+        self.age <span class="op">+=</span> <span class="nm">1</span>    <span class="cm"># modify instance attribute</span>
+
+    <span class="kw">def</span> <span class="fn">__str__</span>(self):    <span class="cm"># controls print(dog)</span>
+        <span class="kw">return</span> <span class="st">f"Dog({self.name}, {self.breed})"</span>
+
+<span class="cm"># Create two objects from the same class</span>
+dog1 <span class="op">=</span> <span class="cn">Dog</span>(<span class="st">"Buddy"</span>, <span class="st">"Labrador"</span>, <span class="nm">3</span>)
+dog2 <span class="op">=</span> <span class="cn">Dog</span>(<span class="st">"Luna"</span>, <span class="st">"Husky"</span>, <span class="nm">5</span>)
+
+<span class="fn">print</span>(dog1.describe())
+<span class="fn">print</span>(dog2.describe())
+<span class="fn">print</span>(dog1.bark())
+dog1.birthday()
+<span class="fn">print</span>(<span class="st">f"After birthday: <span class="op">{</span>dog1.age<span class="op">}</span>"</span>)
+<span class="fn">print</span>(dog1)                   <span class="cm"># uses __str__</span>
+<span class="fn">print</span>(Dog.species)            <span class="cm"># class attribute</span>`,
+  output:`Buddy is a 3-year-old Labrador.
+Luna is a 5-year-old Husky.
+Buddy: Woof!
+After birthday: 4
+Dog(Buddy, Labrador)
+Canis lupus familiaris`
+},
+
+{
+  mod:"🏗️ OOP", title:"Inheritance & Polymorphism",
+  badge:"Module 8 · Lesson 21",
+  subtitle:"Build new classes on top of existing ones. Write less code by reusing what already works.",
+  body:`
+<div class="section-label">What is Inheritance?</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>A <strong>child class</strong> inherits all methods and attributes from its <strong>parent class</strong>.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Syntax: <code>class Child(Parent):</code></span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>This models the <em>is-a</em> relationship: a Dog <strong>is-a</strong> Animal. A Cat <strong>is-a</strong> Animal.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>super().__init__()</code> calls the parent's constructor — always do this in the child's <code>__init__</code>.</span></li>
+</ul>
+
+<div class="section-label">What is Polymorphism?</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>Different classes can have a method with the <strong>same name</strong> but <strong>different behavior</strong>.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span>A loop can call <code>.speak()</code> on a list of mixed animals — each responds differently. This is polymorphism.</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><strong>Method overriding:</strong> when a child redefines a method from the parent, the child's version is used.</span></li>
+</ul>`,
+  code:`<span class="kw">class</span> <span class="cn">Animal</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, sound):
+        self.name  <span class="op">=</span> name
+        self.sound <span class="op">=</span> sound
+
+    <span class="kw">def</span> <span class="fn">speak</span>(self):
+        <span class="kw">return</span> <span class="st">f"<span class="op">{</span>self.name<span class="op">}</span>: <span class="op">{</span>self.sound<span class="op">}</span>!"</span>
+
+    <span class="kw">def</span> <span class="fn">eat</span>(self, food):
+        <span class="kw">return</span> <span class="st">f"<span class="op">{</span>self.name<span class="op">}</span> eats <span class="op">{</span>food<span class="op">}</span>."</span>
+
+<span class="kw">class</span> <span class="cn">Dog</span>(<span class="cn">Animal</span>):               <span class="cm"># Dog inherits from Animal</span>
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name, breed):
+        <span class="fn">super</span>().__init__(name, <span class="st">"Woof"</span>)   <span class="cm"># call parent __init__</span>
+        self.breed <span class="op">=</span> breed
+
+    <span class="kw">def</span> <span class="fn">fetch</span>(self, item):           <span class="cm"># new method, only for Dog</span>
+        <span class="kw">return</span> <span class="st">f"<span class="op">{</span>self.name<span class="op">}</span> fetches the <span class="op">{</span>item<span class="op">}</span>!"</span>
+
+<span class="kw">class</span> <span class="cn">Cat</span>(<span class="cn">Animal</span>):
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, name):
+        <span class="fn">super</span>().__init__(name, <span class="st">"Meow"</span>)
+
+    <span class="kw">def</span> <span class="fn">speak</span>(self):                  <span class="cm"># OVERRIDE parent method</span>
+        <span class="kw">return</span> <span class="st">f"<span class="op">{</span>self.name<span class="op">}</span>: Purrrr~"</span>
+
+dog <span class="op">=</span> <span class="cn">Dog</span>(<span class="st">"Buddy"</span>, <span class="st">"Labrador"</span>)
+cat <span class="op">=</span> <span class="cn">Cat</span>(<span class="st">"Whiskers"</span>)
+
+<span class="cm"># Polymorphism — same method, different results</span>
+<span class="kw">for</span> animal <span class="kw">in</span> [dog, cat]:
+    <span class="fn">print</span>(animal.speak())
+
+<span class="fn">print</span>(dog.fetch(<span class="st">"ball"</span>))
+<span class="fn">print</span>(cat.eat(<span class="st">"tuna"</span>))
+
+<span class="cm"># isinstance() — check class relationship</span>
+<span class="fn">print</span>(<span class="fn">isinstance</span>(dog, <span class="cn">Dog</span>))      <span class="cm"># True</span>
+<span class="fn">print</span>(<span class="fn">isinstance</span>(dog, <span class="cn">Animal</span>))   <span class="cm"># True — Dog IS-A Animal</span>
+<span class="fn">print</span>(<span class="fn">isinstance</span>(cat, <span class="cn">Dog</span>))      <span class="cm"># False</span>`,
+  output:`Buddy: Woof!
+Whiskers: Purrrr~
+Buddy fetches the ball!
+Whiskers eats tuna.
+True
+True
+False`
+},
+
+// ── MODULE 9: STANDARD LIBRARY ────────────────────────────────
+{
+  mod:"📚 Standard Library", title:"math, random, datetime, collections",
+  badge:"Module 9 · Lesson 22",
+  subtitle:"Python's batteries-included library. Powerful tools you can import with no installation needed.",
+  body:`
+<div class="section-label">Python's Standard Library</div>
+<p style="font-size:13.5px; color:#cdd6f4; margin-bottom:14px;">Python ships with hundreds of useful modules. No <code>pip install</code> needed — just <code>import</code> and use.</p>
+
+<table class="info-table">
+  <tr><th>Module</th><th>What it provides</th></tr>
+  <tr><td><code>math</code></td><td>sqrt, pi, floor, ceil, factorial, log, sin, cos, …</td></tr>
+  <tr><td><code>random</code></td><td>Random numbers, choices, shuffling, sampling</td></tr>
+  <tr><td><code>datetime</code></td><td>Current date/time, date arithmetic, formatting</td></tr>
+  <tr><td><code>collections</code></td><td>Counter, defaultdict, namedtuple, deque</td></tr>
+  <tr><td><code>os</code></td><td>File system, paths, environment variables</td></tr>
+  <tr><td><code>json</code></td><td>Parse and create JSON data format</td></tr>
+  <tr><td><code>re</code></td><td>Regular expressions for pattern matching</td></tr>
+  <tr><td><code>sys</code></td><td>System information, command-line arguments</td></tr>
+</table>
+
+<div class="section-label">Import Styles</div>
+<ul class="concept-list">
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>import math</code> — use as <code>math.sqrt()</code></span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>from math import sqrt</code> — use as <code>sqrt()</code> directly</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>from math import sqrt, pi, floor</code> — import multiple names</span></li>
+  <li class="concept-item"><span class="concept-bullet">▸</span><span><code>import math as m</code> — alias: use as <code>m.sqrt()</code></span></li>
+</ul>`,
+  code:`<span class="kw">import</span> math
+<span class="kw">import</span> random
+<span class="kw">from</span> datetime <span class="kw">import</span> date, timedelta
+<span class="kw">from</span> collections <span class="kw">import</span> Counter
+
+<span class="cm"># ── math ──</span>
+<span class="fn">print</span>(<span class="st">"=== math ==="</span>)
+<span class="fn">print</span>(<span class="st">f"pi:          <span class="op">{</span>math.pi<span class="op">:</span>.6f<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"sqrt(144):   <span class="op">{</span>math.sqrt(<span class="nm">144</span>)<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"floor(4.9):  <span class="op">{</span>math.floor(<span class="nm">4.9</span>)<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"ceil(4.1):   <span class="op">{</span>math.ceil(<span class="nm">4.1</span>)<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"6!:          <span class="op">{</span>math.factorial(<span class="nm">6</span>)<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"log2(1024):  <span class="op">{</span>math.log2(<span class="nm">1024</span>)<span class="op">}</span>"</span>)
+
+<span class="cm"># ── random ──</span>
+<span class="fn">print</span>(<span class="st">"\n=== random ==="</span>)
+random.seed(<span class="nm">42</span>)   <span class="cm"># seed = same results every run</span>
+<span class="fn">print</span>(<span class="st">f"randint(1,10):  <span class="op">{</span>random.randint(<span class="nm">1</span>, <span class="nm">10</span>)<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"random():       <span class="op">{</span>random.random()<span class="op">:</span>.4f<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"choice:         <span class="op">{</span>random.choice([<span class="st">'rock'</span>,<span class="st">'paper'</span>,<span class="st">'scissors'</span>])<span class="op">}</span>"</span>)
+nums <span class="op">=</span> <span class="fn">list</span>(<span class="fn">range</span>(<span class="nm">10</span>))
+random.shuffle(nums)
+<span class="fn">print</span>(<span class="st">f"shuffled:       <span class="op">{</span>nums<span class="op">}</span>"</span>)
+
+<span class="cm"># ── datetime ──</span>
+<span class="fn">print</span>(<span class="st">"\n=== datetime ==="</span>)
+today <span class="op">=</span> date.today()
+<span class="fn">print</span>(<span class="st">f"Today:          <span class="op">{</span>today<span class="op">}</span>"</span>)
+<span class="fn">print</span>(<span class="st">f"Year:           <span class="op">{</span>today.year<span class="op">}</span>"</span>)
+future <span class="op">=</span> today <span class="op">+</span> timedelta(days<span class="op">=</span><span class="nm">30</span>)
+<span class="fn">print</span>(<span class="st">f"30 days later:  <span class="op">{</span>future<span class="op">}</span>"</span>)
+
+<span class="cm"># ── Counter ──</span>
+<span class="fn">print</span>(<span class="st">"\n=== Counter ==="</span>)
+words <span class="op">=</span> [<span class="st">"python"</span>,<span class="st">"java"</span>,<span class="st">"python"</span>,<span class="st">"c"</span>,<span class="st">"python"</span>,<span class="st">"java"</span>]
+freq <span class="op">=</span> Counter(words)
+<span class="fn">print</span>(<span class="fn">dict</span>(freq))
+<span class="fn">print</span>(freq.most_common(<span class="nm">2</span>))`,
+  output:`=== math ===
+pi:          3.141593
+sqrt(144):   12.0
+floor(4.9):  4
+ceil(4.1):   5
+6!:          720
+log2(1024):  10.0
+
+=== random ===
+randint(1,10):  1
+random():       0.6394
+choice:         scissors
+shuffled:       [6, 1, 0, 4, 3, 9, 8, 7, 5, 2]
+
+=== datetime ===
+Today:          2026-03-08
+Year:           2026
+30 days later:  2026-04-07
+
+=== Counter ===
+{'python': 3, 'java': 2, 'c': 1}
+[('python', 3), ('java', 2)]`
+},
+
+]; // end LESSONS
+
+// ═══════════════════════════════════════════════════════════════
+//  STATE & FUNCTIONS
+// ═══════════════════════════════════════════════════════════════
+var current = null;
+var completed = [];
+
+function getTotalLessons() { return LESSONS.length; }
+
+function updateProgress() {
+  var total = getTotalLessons();
+  var done  = completed.length;
+  var pct   = total > 0 ? Math.round(done / total * 100) : 0;
+  document.getElementById('prog-text').textContent  = done + ' / ' + total + ' lessons complete';
+  document.getElementById('prog-bar-fill').style.width = pct + '%';
+}
+
+function buildSidebar() {
+  var list = document.getElementById('nav-list');
+  list.innerHTML = '';
+  var mods = [];
+  LESSONS.forEach(function(l) {
+    if (mods.indexOf(l.mod) === -1) mods.push(l.mod);
+  });
+  mods.forEach(function(mod) {
+    var label = document.createElement('div');
+    label.className = 'mod-label';
+    label.textContent = mod;
+    list.appendChild(label);
+    LESSONS.forEach(function(l, idx) {
+      if (l.mod !== mod) return;
+      var item = document.createElement('div');
+      item.className = 'nav-item' +
+        (current === idx ? ' active' : '') +
+        (completed.indexOf(idx) !== -1 ? ' done' : '');
+      item.innerHTML = '<span>' + (idx + 1) + '. ' + l.title + '</span>' +
+        '<span class="nav-check">' + (completed.indexOf(idx) !== -1 ? '✓' : '') + '</span>';
+      item.onclick = (function(i){ return function(){ goLesson(i); }; })(idx);
+      list.appendChild(item);
+    });
+  });
+}
+
+function showWelcome() {
+  current = null;
+  buildSidebar();
+  document.getElementById('welcome').style.display = 'block';
+  document.getElementById('lesson-page').style.display = 'none';
+  document.getElementById('done-page').style.display = 'none';
+  document.getElementById('main').scrollTop = 0;
+}
+
+function goLesson(idx) {
+  current = idx;
+  var l = LESSONS[idx];
+  buildSidebar();
+
+  var hasPrev = idx > 0;
+  var hasNext = idx < LESSONS.length - 1;
+  var isDone  = completed.indexOf(idx) !== -1;
+
+  var primaryLabel;
+  if (isDone) {
+    primaryLabel = hasNext ? 'Next Lesson →' : '✓ Finish Course';
+  } else {
+    primaryLabel = hasNext ? 'Mark Done & Next →' : '✓ Mark Complete';
+  }
+
+  var html = '<div class="lesson-badge">' + l.badge + '</div>' +
+    '<h1 class="lesson-title">' + l.title + '</h1>' +
+    '<p class="lesson-subtitle">' + l.subtitle + '</p>' +
+    l.body +
+    '<div class="section-label">Code Example</div>' +
+    '<div class="code-block-wrap">' +
+      '<div class="code-topbar">' +
+        '<div class="code-dots"><span></span><span></span><span></span></div>' +
+        '<span class="code-filename">example_' + String(idx+1).padStart(2,'0') + '.py</span>' +
+      '</div>' +
+      '<pre class="code">' + l.code + '</pre>' +
+      '<div class="output-label">▶ Output</div>' +
+      '<pre class="output">' + l.output + '</pre>' +
+    '</div>' +
+    '<div class="nav-row">' +
+      '<button class="nav-btn" onclick="goLesson(' + (idx-1) + ')" ' + (hasPrev ? '' : 'disabled') + '>← Previous</button>' +
+      '<button class="nav-btn primary" onclick="markDoneAndNext(' + idx + ')">' + primaryLabel + '</button>' +
+      '<button class="nav-btn" onclick="goLesson(' + (idx+1) + ')" ' + (hasNext ? '' : 'disabled') + '>Next →</button>' +
+    '</div>';
+
+  var page = document.getElementById('lesson-page');
+  page.innerHTML = html;
+  page.style.display = 'block';
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('done-page').style.display = 'none';
+  document.getElementById('main').scrollTop = 0;
+
+  // Scroll sidebar to active item
+  var activeItem = document.querySelector('.nav-item.active');
+  if (activeItem) activeItem.scrollIntoView({ block: 'nearest' });
+}
+
+function markDoneAndNext(idx) {
+  if (completed.indexOf(idx) === -1) completed.push(idx);
+  updateProgress();
+  buildSidebar();
+  if (idx < LESSONS.length - 1) {
+    goLesson(idx + 1);
+  } else {
+    showDone();
+  }
+}
+
+function showDone() {
+  current = null;
+  buildSidebar();
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('lesson-page').style.display = 'none';
+  document.getElementById('done-page').style.display = 'block';
+  document.getElementById('main').scrollTop = 0;
+}
+
+// Init
+buildSidebar();
+updateProgress();
+</script>
+</body>
+</html>
